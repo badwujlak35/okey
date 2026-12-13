@@ -733,6 +733,8 @@ MonoBehaviour:
   hedefAtmaAlani: {fileID: 991124097}
   hamleGecikmesi: 0.6
   hamleYapiliyor: 0
+  botSeriActiMi: 0
+  botCiftActiMi: 0
 --- !u!1 &472943794
 GameObject:
   m_ObjectHideFlags: 0
@@ -1305,6 +1307,8 @@ MonoBehaviour:
   hedefAtmaAlani: {fileID: 2044380040}
   hamleGecikmesi: 0.6
   hamleYapiliyor: 0
+  botSeriActiMi: 0
+  botCiftActiMi: 0
 --- !u!1001 &610481808
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1577,6 +1581,8 @@ GameObject:
   - component: {fileID: 737585862}
   - component: {fileID: 737585863}
   - component: {fileID: 737585864}
+  - component: {fileID: 737585865}
+  - component: {fileID: 737585866}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1631,6 +1637,12 @@ MonoBehaviour:
   desteYeri: {fileID: 1399881171}
   ortaAlan: {fileID: 472943795}
   slotlar: []
+  oyuncuTasCektiMi: 0
+  elAcildiMi: 0
+  gostergeSayi: 0
+  gostergeRenk: 0
+  okeySayi: 0
+  okeyRenk: 0
 --- !u!114 &737585859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1701,6 +1713,49 @@ MonoBehaviour:
   acilanTasBoyutu: {x: 68, y: 88}
   tasAraligiX: 74
   perAraligiY: -100
+  sutunAraligiX: 420
+  sutunBasinaSatir: 4
+--- !u!114 &737585865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f3198ecad8216545a709b6225e8d9b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AcmaEkraniYoneticisi
+  gizlenecekObjeler: []
+  acilanSeriAlani: {fileID: 0}
+  tamEkranKonum: {x: 0, y: 0}
+  tamEkranBoyut: {x: 1400, y: 750}
+  normalMasaKonum: {x: -480, y: 60}
+  normalMasaBoyut: {x: 720, y: 440}
+  normalMasaOlcek: 0.65
+  otomatikDonusSuresi: 2.5
+  masayaDonButonu: {fileID: 0}
+--- !u!114 &737585866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ccd095f931c00c4db01aeb18557a58a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CiftAcici
+  acilanCiftAlani: {fileID: 0}
+  acilanTasBoyutu: {x: 64, y: 84}
+  tasAraligiX: 68
+  ciftAraligiY: -98
+  sutunAraligiX: 240
+  sutunBasinaSatir: 4
+  minimumCiftSayisi: 5
+  ciftAcildiMi: 0
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0
@@ -2578,8 +2633,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 737585858}
-        m_TargetAssemblyTypeName: MasaYoneticisi, Assembly-CSharp
+      - m_Target: {fileID: 737585866}
+        m_TargetAssemblyTypeName: CiftAcici, Assembly-CSharp
         m_MethodName: CiftAc
         m_Mode: 1
         m_Arguments:
@@ -3083,6 +3138,8 @@ MonoBehaviour:
   hedefAtmaAlani: {fileID: 1010706699}
   hamleGecikmesi: 0.6
   hamleYapiliyor: 0
+  botSeriActiMi: 0
+  botCiftActiMi: 0
 --- !u!1 &1544053571
 GameObject:
   m_ObjectHideFlags: 0
