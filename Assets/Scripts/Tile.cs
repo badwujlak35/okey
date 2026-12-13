@@ -1,19 +1,24 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using TMPro;
-using System.Collections.Generic;
 
 public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     public int sayi;
     public int renk;
     public Transform slotParent;
+    [HideInInspector] public bool atildi = false;
+
+    [Header("Ayarlar")]
+    public float slotYakalamaMesafesi = 140f;
+    public Vector2 istakaTasBoyutu = new Vector2(80f, 100f);
 
     MasaYoneticisi masa;
     Canvas canvas;
     RectTransform rect;
     CanvasGroup cg;
     TextMeshProUGUI sayiText;
+    bool surukleniyor = false;
 
     void Awake()
     {
@@ -27,121 +32,207 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
 
     public void TasiAyarla(int s, int r)
     {
-        sayi = s; renk = r;
+        sayi = s;
+        renk = r;
         if (sayiText == null) sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
         if (sayiText == null) return;
 
-        if (s == 0) sayiText.text = "Sahte";
-        else sayiText.text = s.ToString();
-
-        Color[] renkler = new Color[4];
-        renkler[0] = new Color(0f, 0.4f, 1f);
-        renkler[1] = new Color(1f, 0f, 0f);
-        renkler[2] = new Color(1f, 0.75f, 0f);
-        renkler[3] = new Color(0f, 0f, 0f);
-
+        sayiText.text = s == 0 ? "Sahte" : s.ToString();
+        Color[] renkler =
+        {
+            new Color(0f, 0.4f, 1f),
+            new Color(1f, 0f, 0f),
+            new Color(1f, 0.75f, 0f),
+            Color.black
+        };
         if (r >= 0 && r < 4) sayiText.color = renkler[r];
-        else sayiText.color = Color.magenta;
+    }
+
+    bool YandanAlmaEngelliMi()
+    {
+        if (!atildi) return false;
+
+        // Kendi attigin tasi yerden alamazsin
+        if (transform.parent != null && transform.parent.name.ToLower().Contains("benimatilan"))
+            return true;
+
+        if (GameRules.Instance == null)
+            GameRules.Instance = FindObjectOfType<GameRules>();
+
+        if (GameRules.Instance != null)
+        {
+            if (!GameRules.Instance.SiraBenimdeMi())
+                return true;
+
+            if (GameRules.Instance.oyuncuTasCekti || GameRules.Instance.sonCekmeTuru != CekmeTuru.Yok)
+            {
+                if (GameRules.Instance.sonCekmeTuru == CekmeTuru.Ortadan)
+                    Debug.Log("Ortadan taş çektin, yandan taş alamazsın!");
+                else
+                    Debug.Log("Bu tur zaten taş aldın, şimdi taş atmalısın!");
+                return true;
+            }
+
+            if (!GameRules.Instance.YandanAlabilirMi())
+                return true;
+        }
+
+        return false;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (rect == null) rect = GetComponent<RectTransform>();
-        if (cg == null) cg = GetComponent<CanvasGroup>();
+        surukleniyor = false;
+        if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
         if (canvas == null) canvas = FindObjectOfType<Canvas>();
+        if (rect == null) rect = GetComponent<RectTransform>();
 
+        if (YandanAlmaEngelliMi())
+            return;
+
+        surukleniyor = true;
         slotParent = transform.parent;
+        transform.SetParent(canvas.transform, true);
+        transform.SetAsLastSibling();
 
         if (cg != null)
         {
             cg.blocksRaycasts = false;
-            cg.alpha = 0.7f;
-        }
-        if (canvas != null)
-        {
-            transform.SetParent(canvas.transform, true);
-            transform.SetAsLastSibling();
+            cg.alpha = 0.75f;
         }
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (rect == null || canvas == null) return;
+        if (!surukleniyor || rect == null || canvas == null) return;
         rect.anchoredPosition += eventData.delta / canvas.scaleFactor;
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        if (!surukleniyor) return;
+        surukleniyor = false;
+
         if (rect == null) rect = GetComponent<RectTransform>();
+        if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
+
         if (cg != null)
         {
             cg.blocksRaycasts = true;
             cg.alpha = 1f;
         }
 
-        // 1. ATMA ALANI KONTROLU - Artik sadece kontrol ediyoruz, atma isini AtmaAlani.cs yapiyor
-        List<RaycastResult> results = new List<RaycastResult>();
-        EventSystem.current.RaycastAll(eventData, results);
-
-        foreach (var result in results)
+        // 1) YANDAN ALMA
+        if (atildi)
         {
-            string name = result.gameObject.name.ToLower();
-            if (name.Contains("benim") && name.Contains("atilan"))
+            if (YandanAlmaEngelliMi())
             {
-                // Atma alanina birakildi, yetkili AtmaAlani.cs
-                // Tile olarak biz hicbir sey yapmiyoruz, geri cekmiyoruz
-                Debug.Log($"[TILE] Atma alanina birakildi, AtmaAlani karar verecek: {sayi}");
+                EskiYerineDon();
                 return;
             }
-        }
 
-        // 2. ATMA ALANI DEGILSE BOS SLOT ARA (EL ICINDE DIZME)
-        if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
-        if (masa == null || masa.slotlar == null)
-        {
-            transform.SetParent(slotParent, false);
-            if (rect != null) rect.anchoredPosition = Vector2.zero;
+            Transform hedefSlot = EnYakinBosSlotuBul();
+            if (hedefSlot != null)
+            {
+                SlotaYerlestir(hedefSlot, istakaTasBoyutu, Vector3.one);
+                atildi = false;
+
+                if (GameRules.Instance != null)
+                    GameRules.Instance.OyuncuYandanAldi();
+
+                Debug.Log("Yandan taş aldın! Bu tur ortadan çekemezsin.");
+            }
+            else
+            {
+                EskiYerineDon();
+            }
             return;
         }
 
-        Transform enYakin = null;
-        float enKisa = 500f;
-
-        foreach (var slot in masa.slotlar)
+        // 2) ATMA ALANINA BIRAKMA
+        AtmaAlani atmaAlani = AtmaAlaniUzerindeMi(eventData);
+        if (atmaAlani != null)
         {
-            if (slot == null) continue;
-            if (slot.childCount > 0) continue;
-            try
+            if (!atmaAlani.TasiBirak(this))
             {
-                float dist = Vector2.Distance(rect.position, slot.position);
-                if (dist < enKisa)
-                {
-                    enKisa = dist;
-                    enYakin = slot;
-                }
+                EskiYerineDon();
             }
-            catch { continue; }
+            return;
         }
 
-        if (enYakin != null)
+        // 3) ISTAKA ICI HAREKET
+        Transform enYakinSlot = EnYakinBosSlotuBul();
+        if (enYakinSlot != null)
         {
-            transform.SetParent(enYakin, false);
-            slotParent = enYakin;
+            SlotaYerlestir(enYakinSlot, istakaTasBoyutu, Vector3.one);
         }
         else
         {
-            if (slotParent != null)
+            EskiYerineDon();
+        }
+    }
+
+    Transform EnYakinBosSlotuBul()
+    {
+        if (masa == null || masa.slotlar == null) return null;
+
+        Transform enYakin = null;
+        float enKisaMesafe = slotYakalamaMesafesi;
+
+        foreach (var slot in masa.slotlar)
+        {
+            if (slot != null && slot.childCount == 0)
             {
-                try { transform.SetParent(slotParent, false); }
-                catch { transform.SetParent(masa.benimAlan, false); }
+                float mesafe = Vector2.Distance(rect.position, slot.position);
+                if (mesafe < enKisaMesafe)
+                {
+                    enKisaMesafe = mesafe;
+                    enYakin = slot;
+                }
+            }
+        }
+        return enYakin;
+    }
+
+    AtmaAlani AtmaAlaniUzerindeMi(PointerEventData eventData)
+    {
+        if (eventData.pointerEnter != null)
+        {
+            AtmaAlani alan = eventData.pointerEnter.GetComponentInParent<AtmaAlani>();
+            if (alan != null) return alan;
+        }
+
+        AtmaAlani sahnedekiAlan = FindObjectOfType<AtmaAlani>();
+        if (sahnedekiAlan != null)
+        {
+            RectTransform alanRect = sahnedekiAlan.GetComponent<RectTransform>();
+            if (alanRect != null &&
+                RectTransformUtility.RectangleContainsScreenPoint(alanRect, eventData.position, eventData.pressEventCamera))
+            {
+                return sahnedekiAlan;
             }
         }
 
-        if (rect != null)
+        return null;
+    }
+
+    void SlotaYerlestir(Transform hedefSlot, Vector2 boyut, Vector3 olcek)
+    {
+        transform.SetParent(hedefSlot, false);
+        slotParent = hedefSlot;
+        rect.anchoredPosition = Vector2.zero;
+        rect.localScale = olcek;
+        rect.sizeDelta = boyut;
+    }
+
+    void EskiYerineDon()
+    {
+        if (slotParent != null)
         {
-            rect.anchoredPosition = Vector2.zero;
-            rect.localScale = Vector3.one;
-            rect.sizeDelta = new Vector2(80, 100);
+            transform.SetParent(slotParent, false);
         }
+        rect.anchoredPosition = Vector2.zero;
+        rect.localScale = Vector3.one;
+        rect.sizeDelta = istakaTasBoyutu;
     }
 }

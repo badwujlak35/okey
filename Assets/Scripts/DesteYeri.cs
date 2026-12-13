@@ -14,6 +14,7 @@ public class DesteYeri : MonoBehaviour
     private readonly List<Tuple<int, int>> havuz = new List<Tuple<int, int>>();
     private TextMeshProUGUI sayacYazi;
     private MasaYoneticisi masa;
+    private bool cekmeKilidi = false;
 
     void Awake()
     {
@@ -24,6 +25,7 @@ public class DesteYeri : MonoBehaviour
 
     public void DesteyiKur(List<Tuple<int, int>> kalanTaslar)
     {
+        cekmeKilidi = false;
         havuz.Clear();
         if (kalanTaslar != null) havuz.AddRange(kalanTaslar);
 
@@ -78,15 +80,24 @@ public class DesteYeri : MonoBehaviour
 
     public void BenCek()
     {
+        if (cekmeKilidi) return;
         if (!GameRules.oyunBasladi) return;
+
+        if (GameRules.Instance == null)
+            GameRules.Instance = FindObjectOfType<GameRules>();
+
         if (GameRules.Instance != null && !GameRules.Instance.SiraBenimdeMi())
         {
             Debug.Log("Sıra sende değil!");
             return;
         }
-        if (GameRules.Instance != null && GameRules.Instance.oyuncuTasCekti)
+
+        if (GameRules.Instance != null && !GameRules.Instance.OrtadanCekebilirMi())
         {
-            Debug.Log("Zaten çektin, at!");
+            if (GameRules.Instance.sonCekmeTuru == CekmeTuru.Yandan)
+                Debug.Log("Yandan taş aldın, bu tur ortadan çekemezsin! Şimdi 1 taş at.");
+            else
+                Debug.Log("Bu tur zaten taş çektin! Şimdi 1 taş at.");
             return;
         }
 
@@ -95,24 +106,44 @@ public class DesteYeri : MonoBehaviour
 
         Transform bosSlot = null;
         foreach (var s in masa.slotlar)
+        {
             if (s != null && s.childCount == 0) { bosSlot = s; break; }
+        }
 
-        if (bosSlot == null) { Debug.Log("Boş slot yok!"); return; }
-        if (!DestedenTasAl(out var cekilen)) { Debug.Log("Deste bitti!"); return; }
+        if (bosSlot == null)
+        {
+            Debug.Log("Boş slot yok!");
+            return;
+        }
+
+        cekmeKilidi = true;
+
+        if (!DestedenTasAl(out var cekilen))
+        {
+            cekmeKilidi = false;
+            Debug.Log("Deste bitti!");
+            return;
+        }
 
         var obj = Instantiate(masa.tilePrefab, bosSlot, false);
         var r = obj.GetComponent<RectTransform>();
-        r.anchoredPosition = Vector2.zero; r.localScale = Vector3.one; r.sizeDelta = new Vector2(80, 100);
+        r.anchoredPosition = Vector2.zero;
+        r.localScale = Vector3.one;
+        r.sizeDelta = new Vector2(80, 100);
 
         var tile = obj.GetComponent<Tile>();
         if (tile != null)
         {
             tile.TasiAyarla(cekilen.Item1, cekilen.Item2);
             tile.slotParent = bosSlot;
+            tile.atildi = false;
         }
 
-        GameRules.Instance.OyuncuCekti();
-        Debug.Log($"Çekilen: ({cekilen.Item1},{cekilen.Item2})");
+        if (GameRules.Instance != null)
+            GameRules.Instance.OyuncuOrtadanCekti();
+
+        Debug.Log($"[OYUNCU] ORTADAN ÇEKTİ: ({cekilen.Item1},{cekilen.Item2}) - Artık yandan ve tekrar ortadan çekemez, sadece atabilir!");
+        cekmeKilidi = false;
     }
 
     void SayacHazirlaVeGuncelle()

@@ -1,15 +1,30 @@
 using UnityEngine;
 
+public enum CekmeTuru
+{
+    Yok,
+    Ortadan,
+    Yandan
+}
+
 public class GameRules : MonoBehaviour
 {
     public static GameRules Instance;
     public static bool oyunBasladi = false;
     public Transform[] istaKalar;
+
     public bool oyuncuTasCekti = false;
+    public CekmeTuru sonCekmeTuru = CekmeTuru.Yok;
+
     private int sira = 0;
 
     void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
         Instance = this;
         oyunBasladi = false;
         AlanlariOtomatikTamamla();
@@ -18,10 +33,10 @@ public class GameRules : MonoBehaviour
     void Start()
     {
         sira = 0;
-        oyuncuTasCekti = false;
+        TurBaslangiciniSifirla();
         AlanlariOtomatikTamamla();
         oyunBasladi = true;
-        Debug.Log("Oyun başladı, sıra sende! (0)");
+        Debug.Log("Oyun basladi, sira sende! (0)");
     }
 
     void AlanlariOtomatikTamamla()
@@ -35,27 +50,79 @@ public class GameRules : MonoBehaviour
     }
 
     public int GetSira() => sira;
-    public bool SiraBenimdeMi() => sira == 0;
-    public void OyuncuCekti() => oyuncuTasCekti = true;
-    public void OyuncuAtti() => oyuncuTasCekti = false;
+    public bool SiraBenimdeMi() => oyunBasladi && sira == 0;
+
+    public bool OrtadanCekebilirMi()
+    {
+        if (!SiraBenimdeMi()) return false;
+        if (oyuncuTasCekti || sonCekmeTuru != CekmeTuru.Yok) return false;
+        return true;
+    }
+
+    public bool YandanAlabilirMi()
+    {
+        if (!SiraBenimdeMi()) return false;
+        if (oyuncuTasCekti || sonCekmeTuru != CekmeTuru.Yok) return false;
+        return true;
+    }
+
+    public bool TasAtabilirMi()
+    {
+        return SiraBenimdeMi() && oyuncuTasCekti;
+    }
+
+    public void OyuncuOrtadanCekti()
+    {
+        oyuncuTasCekti = true;
+        sonCekmeTuru = CekmeTuru.Ortadan;
+    }
+
+    public void OyuncuYandanAldi()
+    {
+        oyuncuTasCekti = true;
+        sonCekmeTuru = CekmeTuru.Yandan;
+    }
+
+    // Eski cagrilari kirmamak icin uyumluluk metodu
+    public void OyuncuCekti()
+    {
+        if (sonCekmeTuru == CekmeTuru.Yok)
+            OyuncuOrtadanCekti();
+        else
+            oyuncuTasCekti = true;
+    }
+
+    public void OyuncuAtti()
+    {
+        oyuncuTasCekti = false;
+        sonCekmeTuru = CekmeTuru.Yok;
+    }
+
+    void TurBaslangiciniSifirla()
+    {
+        oyuncuTasCekti = false;
+        sonCekmeTuru = CekmeTuru.Yok;
+    }
 
     public void SiraGecti()
     {
         if (!oyunBasladi) return;
 
-        // Eğer bir bot halen oynuyorsa yeni sıra geçme
         var botlar = FindObjectsOfType<BotAI>();
         foreach (var b in botlar)
         {
-            if (b.hamleYapiliyor) return;
+            if (b != null && b.hamleYapiliyor) return;
         }
 
+        if (istaKalar == null || istaKalar.Length == 0)
+            AlanlariOtomatikTamamla();
+
         sira = (sira + 1) % istaKalar.Length;
-        Debug.Log("Sıra: " + sira + (sira == 0 ? " SENDE" : ""));
+        Debug.Log("Sira: " + sira + (sira == 0 ? " SENDE" : ""));
 
         if (sira == 0)
         {
-            oyuncuTasCekti = false;
+            TurBaslangiciniSifirla();
             return;
         }
 

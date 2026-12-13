@@ -1,17 +1,22 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Linq;
+using System.Collections.Generic;
 
 public class BotAI : MonoBehaviour
 {
     public Transform botAlan;
     public Transform hedefAtmaAlani;
     public float hamleGecikmesi = 0.6f;
-    public bool hamleYapiliyor = false; // <-- public oldu, kilit için gerekli
+    public bool hamleYapiliyor = false;
+    AkilliBot akilliBot;
 
     void Awake()
     {
         if (botAlan == null) botAlan = transform;
+        akilliBot = GetComponent<AkilliBot>();
+        if (akilliBot == null) akilliBot = gameObject.AddComponent<AkilliBot>();
         OtomatikAlanBul();
     }
 
@@ -19,21 +24,58 @@ public class BotAI : MonoBehaviour
     {
         var tum = FindObjectsOfType<Transform>();
         Transform benimAtilan = null, karsiAtilan = null, solAtilan = null, sagAtilan = null;
+        Transform benimAlan = null, karsiAlan = null, solAlan = null, sagAlan = null;
+
         foreach (var t in tum)
         {
             string n = t.name.ToLower().Replace("ı", "i").Replace("ş", "s").Replace("ğ", "g").Replace("ç", "c").Replace("ü", "u").Replace("ö", "o");
-            if (!n.Contains("atilan")) continue;
-            if (n.Contains("benim")) benimAtilan = t;
-            else if (n.Contains("karsi")) karsiAtilan = t;
-            else if (n.Contains("sol")) solAtilan = t;
-            else if (n.Contains("sag")) sagAtilan = t;
+            if (n.Contains("atilan"))
+            {
+                if (n.Contains("benim")) benimAtilan = t;
+                else if (n.Contains("karsi")) karsiAtilan = t;
+                else if (n.Contains("sol")) solAtilan = t;
+                else if (n.Contains("sag")) sagAtilan = t;
+            }
+            else if (n.Contains("alan"))
+            {
+                if (n.Contains("benim") && !n.Contains("atilan")) benimAlan = t;
+                else if (n.Contains("karsi") && !n.Contains("atilan")) karsiAlan = t;
+                else if (n.Contains("sol") && !n.Contains("atilan")) solAlan = t;
+                else if (n.Contains("sag") && !n.Contains("atilan")) sagAlan = t;
+            }
         }
-        string ad = botAlan.name.ToLower().Replace("ı", "i").Replace("ş", "s").Replace("ğ", "g").Replace("ç", "c").Replace("ü", "u").Replace("ö", "o");
+
+        // Bot Alanını otomatik bul
+        string ad = transform.name.ToLower().Replace("ı", "i").Replace("ş", "s").Replace("ğ", "g").Replace("ç", "c").Replace("ü", "u").Replace("ö", "o");
+        if (ad.Contains("sag")) botAlan = sagAlan ?? botAlan;
+        else if (ad.Contains("karsi")) botAlan = karsiAlan ?? botAlan;
+        else if (ad.Contains("sol")) botAlan = solAlan ?? botAlan;
+        else if (ad.Contains("benim")) botAlan = benimAlan ?? botAlan;
+
+        // Hedef atma alanı
         if (ad.Contains("karsi")) hedefAtmaAlani = karsiAtilan;
         else if (ad.Contains("sol")) hedefAtmaAlani = solAtilan;
         else if (ad.Contains("sag")) hedefAtmaAlani = sagAtilan;
         else hedefAtmaAlani = karsiAtilan ?? solAtilan ?? sagAtilan;
         if (hedefAtmaAlani == null) hedefAtmaAlani = benimAtilan;
+
+        Debug.Log($"[BOT BULUCU] {transform.name} -> BotAlan: {botAlan?.name}, AtmaAlan: {hedefAtmaAlani?.name}");
+    }
+
+    Tile YerdekiSonTasiBul()
+    {
+        string ad = botAlan != null ? botAlan.name.ToLower() : transform.name.ToLower();
+        ad = ad.Replace("ı", "i").Replace("ş", "s").Replace("ğ", "g").Replace("ç", "c").Replace("ü", "u").Replace("ö", "o");
+        var tum = FindObjectsOfType<Transform>();
+        Transform hedefAtilan = null;
+
+        if (ad.Contains("sag")) hedefAtilan = tum.FirstOrDefault(t => t.name.ToLower().Contains("benim") && t.name.ToLower().Contains("atilan"));
+        else if (ad.Contains("karsi")) hedefAtilan = tum.FirstOrDefault(t => t.name.ToLower().Contains("sag") && t.name.ToLower().Contains("atilan"));
+        else if (ad.Contains("sol")) hedefAtilan = tum.FirstOrDefault(t => t.name.ToLower().Contains("karsi") && t.name.ToLower().Contains("atilan"));
+        else if (ad.Contains("benim")) hedefAtilan = tum.FirstOrDefault(t => t.name.ToLower().Contains("sol") && t.name.ToLower().Contains("atilan"));
+
+        if (hedefAtilan == null || hedefAtilan.childCount == 0) return null;
+        return hedefAtilan.GetChild(hedefAtilan.childCount - 1).GetComponent<Tile>();
     }
 
     public void SiraylaOyna()
@@ -42,17 +84,37 @@ public class BotAI : MonoBehaviour
         if (hamleYapiliyor) return;
         CancelInvoke();
         hamleYapiliyor = true;
-
-        if (botAlan == null) botAlan = transform;
+        if (akilliBot == null) akilliBot = GetComponent<AkilliBot>();
         OtomatikAlanBul();
-        if (hedefAtmaAlani != null) hedefAtmaAlani.gameObject.SetActive(true);
 
-        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
         var masa = FindObjectOfType<MasaYoneticisi>();
-        if (deste != null && masa != null && deste.DestedenTasAl(out var cekilen))
+        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+
+        List<Tile> botEli = botAlan != null ? botAlan.GetComponentsInChildren<Tile>(true).ToList() : new List<Tile>();
+        Tile yerdekiTas = YerdekiSonTasiBul();
+        bool isineYaradi = false;
+
+        if (yerdekiTas != null && akilliBot != null && botEli.Count > 0)
         {
-            masa.BotTasiOlustur(botAlan, cekilen.Item1, cekilen.Item2);
-            Debug.Log($"[BOT] {botAlan.name} cekti");
+            if (akilliBot.YerdekiTasIsimeYararMi(botEli, yerdekiTas))
+            {
+                // DÜZELTİLDİ: Yerdeki taşı SİL, bot için KAPALI taş oluştur
+                int s = yerdekiTas.sayi;
+                int r = yerdekiTas.renk;
+                Destroy(yerdekiTas.gameObject);
+                masa.BotTasiOlustur(botAlan, s, r);
+                Debug.Log($"[AKILLI BOT] {botAlan.name} YERDEN ALDI: {s}");
+                isineYaradi = true;
+            }
+        }
+
+        if (!isineYaradi)
+        {
+            if (deste != null && masa != null && deste.DestedenTasAl(out var cekilen))
+            {
+                masa.BotTasiOlustur(botAlan, cekilen.Item1, cekilen.Item2);
+                Debug.Log($"[BOT] {botAlan.name} ortadan cekti");
+            }
         }
         Invoke(nameof(GarantiliAt), 0.4f);
     }
@@ -63,7 +125,18 @@ public class BotAI : MonoBehaviour
         if (botAlan == null || botAlan.childCount == 0) { SirayiDevret(); return; }
         if (hedefAtmaAlani == null) OtomatikAlanBul();
 
-        Transform atilacak = botAlan.GetChild(botAlan.childCount - 1);
+        Transform atilacak;
+        List<Tile> botEli = botAlan.GetComponentsInChildren<Tile>(true).ToList();
+        if (akilliBot != null && botEli.Count > 1)
+        {
+            Tile gereksiz = akilliBot.EnGereksizTasiBul(botEli);
+            atilacak = gereksiz != null ? gereksiz.transform : botAlan.GetChild(botAlan.childCount - 1);
+        }
+        else
+        {
+            atilacak = botAlan.GetChild(botAlan.childCount - 1);
+        }
+
         atilacak.SetParent(hedefAtmaAlani, false);
         atilacak.SetAsLastSibling();
         atilacak.gameObject.SetActive(true);
@@ -80,8 +153,6 @@ public class BotAI : MonoBehaviour
         }
         atilacak.rotation = Quaternion.identity;
         atilacak.localScale = Vector3.one;
-        foreach (var c in atilacak.GetComponentsInChildren<Transform>(true))
-            c.localRotation = Quaternion.identity;
 
         var kapali = atilacak.GetComponent<OkeyKapali>();
         if (kapali != null) Destroy(kapali);
@@ -90,29 +161,23 @@ public class BotAI : MonoBehaviour
         if (tile != null)
         {
             tile.enabled = true;
+            tile.atildi = true;
             tile.TasiAyarla(tile.sayi, tile.renk);
         }
 
+        var cg = atilacak.GetComponent<CanvasGroup>();
+        if (cg != null)
+        {
+            cg.blocksRaycasts = true;
+            cg.interactable = true;
+            cg.alpha = 1f;
+        }
+
         var img = atilacak.GetComponent<Image>();
-        if (img != null)
-        {
-            img.enabled = true;
-            img.color = Color.white;
-            img.raycastTarget = false;
-        }
-
-        foreach (var g in atilacak.GetComponentsInChildren<Graphic>(true))
-        {
-            g.enabled = true;
-            g.gameObject.SetActive(true);
-        }
-
+        if (img != null) { img.enabled = true; img.color = Color.white; img.raycastTarget = true; }
+        foreach (var g in atilacak.GetComponentsInChildren<Graphic>(true)) { g.enabled = true; g.gameObject.SetActive(true); }
         var txt = atilacak.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (txt != null)
-        {
-            txt.gameObject.SetActive(true);
-            txt.enabled = true;
-        }
+        if (txt != null) { txt.gameObject.SetActive(true); txt.enabled = true; }
 
         Invoke(nameof(SirayiDevret), hamleGecikmesi);
     }

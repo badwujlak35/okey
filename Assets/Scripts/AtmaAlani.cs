@@ -1,80 +1,70 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 public class AtmaAlani : MonoBehaviour, IDropHandler
 {
+    [Header("Alan Ayari")]
+    public bool benimAlanim = true;
+    public Vector2 atilanTasBoyutu = new Vector2(80f, 100f);
+    public float atilanTasOlcegi = 0.85f;
+
     public void OnDrop(PointerEventData eventData)
     {
         if (eventData.pointerDrag == null) return;
+        Tile tile = eventData.pointerDrag.GetComponent<Tile>();
+        if (tile == null) return;
 
-        if (GameRules.Instance == null)
-            GameRules.Instance = FindObjectOfType<GameRules>();
+        TasiBirak(tile);
+    }
+
+    public bool TasiBirak(Tile tile)
+    {
+        if (tile == null) return false;
+        if (GameRules.Instance == null) GameRules.Instance = FindObjectOfType<GameRules>();
+
+        if (!benimAlanim)
+            return false;
 
         if (GameRules.Instance != null)
         {
-            Debug.Log("KONTROL: SiraBenimdeMi=" + GameRules.Instance.SiraBenimdeMi() + " oyuncuTasCekti=" + GameRules.Instance.oyuncuTasCekti + " Alan=" + gameObject.name);
+            if (!GameRules.Instance.SiraBenimdeMi())
+            {
+                Debug.Log("Sira sende degil!");
+                return false;
+            }
 
             if (!GameRules.Instance.oyuncuTasCekti)
             {
-                Debug.Log("ENGELLENDI! Tas cekmeden atamazsin (101) - SIRA GECMIYOR");
-
-                // --- EKLENEN KISIM: Tasi eski yerine geri yolla ---
-                var tile = eventData.pointerDrag.GetComponent<Tile>();
-                if (tile != null)
-                {
-                    if (tile.slotParent != null)
-                        eventData.pointerDrag.transform.SetParent(tile.slotParent, false);
-
-                    var rt2 = eventData.pointerDrag.GetComponent<RectTransform>();
-                    if (rt2 != null)
-                    {
-                        rt2.anchoredPosition = Vector2.zero;
-                        rt2.localScale = Vector3.one;
-                        rt2.sizeDelta = new Vector2(80, 100);
-                    }
-                }
-                return;
+                Debug.Log("Once tas cekmelisin!");
+                return false;
             }
         }
-        else
-        {
-            Debug.LogError("GameRules.Instance NULL! O yuzden engellemiyor");
-        }
 
-        GameObject tasObj = eventData.pointerDrag;
-        tasObj.transform.SetParent(transform, false);
+        RectTransform rt = tile.GetComponent<RectTransform>();
+        tile.transform.SetParent(transform, false);
+        tile.slotParent = transform;
+        tile.atildi = true;
 
-        var rt = tasObj.GetComponent<RectTransform>();
         if (rt != null)
         {
             rt.anchoredPosition = Vector2.zero;
-            rt.localScale = Vector3.one * 0.85f;
-            rt.sizeDelta = new Vector2(80, 100);
+            rt.localScale = Vector3.one * atilanTasOlcegi;
+            rt.sizeDelta = atilanTasBoyutu;
         }
 
-        var cg = tasObj.GetComponent<CanvasGroup>();
+        CanvasGroup cg = tile.GetComponent<CanvasGroup>();
         if (cg != null)
         {
             cg.blocksRaycasts = true;
-            cg.interactable = true;
+            cg.alpha = 1f;
         }
 
-        var img = tasObj.GetComponent<Image>();
-        if (img != null) img.raycastTarget = true;
-
-        Debug.Log("[ATILDI] " + tasObj.name + " -> " + gameObject.name);
-
-        if (gameObject.name.ToLower().Contains("benim"))
+        if (GameRules.Instance != null)
         {
-            if (GameRules.Instance == null)
-                GameRules.Instance = FindObjectOfType<GameRules>();
-
-            if (GameRules.Instance != null)
-            {
-                GameRules.Instance.OyuncuAtti();
-                GameRules.Instance.SiraGecti();
-            }
+            GameRules.Instance.OyuncuAtti();
+            GameRules.Instance.SiraGecti();
         }
+
+        return true;
     }
 }

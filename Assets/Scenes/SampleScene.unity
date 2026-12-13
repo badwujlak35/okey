@@ -1127,8 +1127,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 737585858}
-        m_TargetAssemblyTypeName: MasaYoneticisi, Assembly-CSharp
+      - m_Target: {fileID: 737585864}
+        m_TargetAssemblyTypeName: SeriAcici, Assembly-CSharp
         m_MethodName: SeriAc
         m_Mode: 1
         m_Arguments:
@@ -1305,6 +1305,63 @@ MonoBehaviour:
   hedefAtmaAlani: {fileID: 2044380040}
   hamleGecikmesi: 0.6
   hamleYapiliyor: 0
+--- !u!1001 &610481808
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626744229, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3505299522626843525, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
+      propertyPath: m_Name
+      value: Table_New
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7d72879ba54738d42887f83754ca3b26, type: 3}
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -1390,7 +1447,11 @@ MonoBehaviour:
         m_SelectedSource:
           rid: -2
         m_Provider2DCache:
-          rid: -2
+          rid: 2852778860047761603
+    - rid: 2852778860047761603
+      type: {class: 'Provider2DCache`1[[UnityEngine.Rendering.Universal.Light2DProvider, Unity.RenderPipelines.Universal.2D.Runtime]]', ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Cache: []
 --- !u!4 &619394802
 Transform:
   m_ObjectHideFlags: 0
@@ -1515,6 +1576,7 @@ GameObject:
   - component: {fileID: 737585860}
   - component: {fileID: 737585862}
   - component: {fileID: 737585863}
+  - component: {fileID: 737585864}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1622,6 +1684,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameRules
   istaKalar: []
   oyuncuTasCekti: 0
+  sonCekmeTuru: 0
+--- !u!114 &737585864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b048437029e3904fb883d7149871756, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SeriAcici
+  acilanAlan: {fileID: 0}
+  acilanTasBoyutu: {x: 68, y: 88}
+  tasAraligiX: 74
+  perAraligiY: -100
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0
@@ -2139,6 +2218,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35648852fa9e2b24d82368bda010ec78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AtmaAlani
+  benimAlanim: 1
+  atilanTasBoyutu: {x: 80, y: 100}
+  atilanTasOlcegi: 0.85
 --- !u!1 &1058044035
 GameObject:
   m_ObjectHideFlags: 0
@@ -3524,3 +3606,4 @@ SceneRoots:
   - {fileID: 737585857}
   - {fileID: 741085372}
   - {fileID: 244896033}
+  - {fileID: 610481808}

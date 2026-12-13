@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 public class MasaYoneticisi : MonoBehaviour
 {
+    public static MasaYoneticisi Instance { get; private set; }
+
     public GameObject tilePrefab;
     public Transform benimAlan;
     public Transform karsiAlan;
@@ -15,10 +17,62 @@ public class MasaYoneticisi : MonoBehaviour
     public Transform ortaAlan;
     public List<Transform> slotlar = new List<Transform>();
 
+    [Header("Tur ve Acma Durumu")]
+    public bool oyuncuTasCektiMi = false;
+    public bool elAcildiMi = false;
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
+
     void Start()
     {
         SlotlariOlustur();
         TaslariDagit106();
+    }
+
+    public void TasCekildi()
+    {
+        oyuncuTasCektiMi = true;
+    }
+
+    public void TasAtildi()
+    {
+        oyuncuTasCektiMi = false;
+    }
+
+    public bool SeriAcabilirMi(int gerekliMinimumTas = 22)
+    {
+        if (!oyuncuTasCektiMi)
+        {
+            Debug.LogWarning("Tas cekmeden seri acamazsin! Once yerden veya yandan tas cek.");
+            return false;
+        }
+
+        int eldekiTasSayisi = EldekiTaslariAl().Count;
+        if (eldekiTasSayisi < gerekliMinimumTas)
+        {
+            Debug.LogWarning($"Seri acmak icin en az {gerekliMinimumTas} tas gerekir. Su an elinde {eldekiTasSayisi} tas var.");
+            return false;
+        }
+
+        return true;
+    }
+
+    public void SeriAcButonuTiklandi()
+    {
+        if (!SeriAcabilirMi(22))
+            return;
+
+        // Mevcut seri/per dogrulama ve acma mantigini buraya baglayabilirsin
+        elAcildiMi = true;
+        Debug.Log("Tas cekme kontrolu gecti, seri acma islemi baslatildi.");
     }
 
     void SlotlariOlustur()
@@ -48,6 +102,9 @@ public class MasaYoneticisi : MonoBehaviour
 
     public void TaslariDagit106()
     {
+        oyuncuTasCektiMi = false;
+        elAcildiMi = false;
+
         foreach (var s in slotlar) foreach (Transform c in s) Destroy(c.gameObject);
         foreach (var alan in new[] { karsiAlan, solAlan, sagAlan, desteYeri })
             if (alan != null) foreach (Transform c in alan) Destroy(c.gameObject);
@@ -100,7 +157,7 @@ public class MasaYoneticisi : MonoBehaviour
         }
         if (desteScript != null) desteScript.DesteyiKur(kalanList);
 
-        Debug.Log($"106 taş dağıtıldı! Deste: {kalanList.Count}");
+        Debug.Log($"106 tas dagitildi! Deste: {kalanList.Count}");
     }
 
     public void BotTasiOlustur(Transform alan, int sayi, int renk)
