@@ -21,6 +21,12 @@ public class MasaYoneticisi : MonoBehaviour
     public bool oyuncuTasCektiMi = false;
     public bool elAcildiMi = false;
 
+    [Header("Gosterge ve Okey Bilgisi")]
+    public int gostergeSayi;
+    public int gostergeRenk;
+    public int okeySayi;
+    public int okeyRenk;
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -70,9 +76,37 @@ public class MasaYoneticisi : MonoBehaviour
         if (!SeriAcabilirMi(22))
             return;
 
-        // Mevcut seri/per dogrulama ve acma mantigini buraya baglayabilirsin
         elAcildiMi = true;
         Debug.Log("Tas cekme kontrolu gecti, seri acma islemi baslatildi.");
+    }
+
+    void OkeyiBelirle(int gSayi, int gRenk)
+    {
+        gostergeSayi = gSayi;
+        gostergeRenk = gRenk;
+        okeyRenk = gRenk;
+        okeySayi = (gSayi == 13) ? 1 : (gSayi + 1);
+        Debug.Log($"[OKEY BELİRLENDİ] Gösterge: Renk {gostergeRenk} - Sayı {gostergeSayi} | Okey: Renk {okeyRenk} - Sayı {okeySayi}");
+    }
+
+    public void TasiOkeyKontrolEt(Tile tile)
+    {
+        if (tile == null) return;
+
+        if (tile.sahteOkeyMi || tile.sayi == 0)
+        {
+            tile.sahteOkeyMi = true;
+            tile.OkeyOlarakIsaretle(false);
+            tile.SahteOkeyDegeriAta(okeySayi, okeyRenk);
+        }
+        else if (tile.sayi == okeySayi && tile.renk == okeyRenk)
+        {
+            tile.OkeyOlarakIsaretle(true);
+        }
+        else
+        {
+            tile.OkeyOlarakIsaretle(false);
+        }
     }
 
     void SlotlariOlustur()
@@ -123,6 +157,24 @@ public class MasaYoneticisi : MonoBehaviour
             (tumTaslar[i], tumTaslar[r]) = (tumTaslar[r], tumTaslar[i]);
         }
 
+        int gostergeIdx = 84;
+        var gostergeTas = tumTaslar[gostergeIdx];
+        if (gostergeTas.Item1 == 0)
+        {
+            for (int k = gostergeIdx + 1; k < tumTaslar.Count; k++)
+            {
+                if (tumTaslar[k].Item1 != 0)
+                {
+                    gostergeTas = tumTaslar[k];
+                    break;
+                }
+            }
+        }
+        OkeyiBelirle(gostergeTas.Item1, gostergeTas.Item2);
+
+        if (GostergeYeri.Instance != null)
+            GostergeYeri.Instance.GostergeBelirle(gostergeTas.Item1, gostergeTas.Item2);
+
         int idx = 0;
         for (int i = 0; i < 21; i++, idx++)
         {
@@ -130,21 +182,17 @@ public class MasaYoneticisi : MonoBehaviour
             var rt = tas.GetComponent<RectTransform>();
             rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one; rt.sizeDelta = new Vector2(80, 100);
             var tile = tas.GetComponent<Tile>();
-            if (tile != null) { tile.TasiAyarla(tumTaslar[idx].Item1, tumTaslar[idx].Item2); tile.slotParent = slotlar[i]; }
+            if (tile != null)
+            {
+                tile.TasiAyarla(tumTaslar[idx].Item1, tumTaslar[idx].Item2);
+                TasiOkeyKontrolEt(tile);
+                tile.slotParent = slotlar[i];
+            }
         }
 
         DagitBota(karsiAlan, 21, tumTaslar, ref idx);
         DagitBota(solAlan, 21, tumTaslar, ref idx);
         DagitBota(sagAlan, 21, tumTaslar, ref idx);
-
-        var gostergeTas = tumTaslar[idx];
-        if (gostergeTas.Item1 == 0)
-        {
-            for (int k = idx + 1; k < tumTaslar.Count; k++)
-                if (tumTaslar[k].Item1 != 0) { gostergeTas = tumTaslar[k]; break; }
-        }
-        if (GostergeYeri.Instance != null)
-            GostergeYeri.Instance.GostergeBelirle(gostergeTas.Item1, gostergeTas.Item2);
 
         var kalanList = new List<Tuple<int, int>>();
         for (int k = idx; k < tumTaslar.Count; k++) kalanList.Add(tumTaslar[k]);
@@ -168,7 +216,12 @@ public class MasaYoneticisi : MonoBehaviour
         rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one * 0.45f; rt.sizeDelta = new Vector2(80, 100);
 
         var tile = obj.GetComponent<Tile>();
-        if (tile != null) { tile.TasiAyarla(sayi, renk); tile.enabled = false; }
+        if (tile != null)
+        {
+            tile.TasiAyarla(sayi, renk);
+            TasiOkeyKontrolEt(tile);
+            tile.enabled = false;
+        }
 
         var txt = obj.GetComponentInChildren<TextMeshProUGUI>(true);
         if (txt != null) txt.gameObject.SetActive(false);

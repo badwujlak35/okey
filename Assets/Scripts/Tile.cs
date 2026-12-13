@@ -6,6 +6,8 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
 {
     public int sayi;
     public int renk;
+    public bool okeyMi = false;
+    public bool sahteOkeyMi = false;
     public Transform slotParent;
     [HideInInspector] public bool atildi = false;
 
@@ -34,25 +36,47 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
     {
         sayi = s;
         renk = r;
-        if (sayiText == null) sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
-        if (sayiText == null) return;
+        sahteOkeyMi = (s == 0);
 
-        sayiText.text = s == 0 ? "Sahte" : s.ToString();
-        Color[] renkler =
+        if (sayiText == null) sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
+        if (sayiText != null)
         {
-            new Color(0f, 0.4f, 1f),
-            new Color(1f, 0f, 0f),
-            new Color(1f, 0.75f, 0f),
-            Color.black
-        };
-        if (r >= 0 && r < 4) sayiText.color = renkler[r];
+            sayiText.text = s == 0 ? "Sahte" : s.ToString();
+            Color[] renkler =
+            {
+                new Color(0f, 0.4f, 1f),
+                new Color(1f, 0f, 0f),
+                new Color(1f, 0.75f, 0f),
+                Color.black
+            };
+            if (r >= 0 && r < 4) sayiText.color = renkler[r];
+        }
+
+        if (MasaYoneticisi.Instance != null)
+            MasaYoneticisi.Instance.TasiOkeyKontrolEt(this);
+    }
+
+    public void OkeyOlarakIsaretle(bool durum)
+    {
+        okeyMi = durum;
+        if (durum)
+        {
+            gameObject.name = $"Okey_{renk}_{sayi}";
+        }
+    }
+
+    public void SahteOkeyDegeriAta(int okeySayi, int okeyRenk)
+    {
+        if (!sahteOkeyMi) return;
+        sayi = okeySayi;
+        renk = okeyRenk;
+        if (sayiText != null) sayiText.text = "Sahte";
     }
 
     bool YandanAlmaEngelliMi()
     {
         if (!atildi) return false;
 
-        // Kendi attigin tasi yerden alamazsin
         if (transform.parent != null && transform.parent.name.ToLower().Contains("benimatilan"))
             return true;
 
@@ -160,11 +184,33 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
             return;
         }
 
-        // 3) ISTAKA ICI HAREKET
-        Transform enYakinSlot = EnYakinBosSlotuBul();
+        // 3) ISTAKA ICI HAREKET (Taşın merkezini bıraktığın slota tam oturt)
+        Transform enYakinSlot = EnYakinSlotuBul();
         if (enYakinSlot != null)
         {
-            SlotaYerlestir(enYakinSlot, istakaTasBoyutu, Vector3.one);
+            if (enYakinSlot.childCount == 0)
+            {
+                SlotaYerlestir(enYakinSlot, istakaTasBoyutu, Vector3.one);
+            }
+            else if (slotParent != null && slotParent != enYakinSlot)
+            {
+                Transform digerTas = enYakinSlot.GetChild(0);
+                digerTas.SetParent(slotParent, false);
+                Tile digerTile = digerTas.GetComponent<Tile>();
+                if (digerTile != null) digerTile.slotParent = slotParent;
+                RectTransform digerRect = digerTas.GetComponent<RectTransform>();
+                if (digerRect != null)
+                {
+                    digerRect.anchoredPosition = Vector2.zero;
+                    digerRect.localScale = Vector3.one;
+                }
+
+                SlotaYerlestir(enYakinSlot, istakaTasBoyutu, Vector3.one);
+            }
+            else
+            {
+                EskiYerineDon();
+            }
         }
         else
         {
@@ -172,26 +218,56 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         }
     }
 
-    Transform EnYakinBosSlotuBul()
+    Transform EnYakinSlotuBul()
     {
         if (masa == null || masa.slotlar == null) return null;
 
+        Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            ? canvas.worldCamera
+            : null;
+
+        // 1. Önce taşın merkezinin (rect.position) doğrudan içinde bulunduğu slotu kontrol et
+        foreach (var slot in masa.slotlar)
+        {
+            if (slot == null) continue;
+            RectTransform slotRt = slot.GetComponent<RectTransform>();
+            if (slotRt != null && RectTransformUtility.RectangleContainsScreenPoint(slotRt, rect.position, cam))
+            {
+                return slot;
+            }
+        }
+
+        // 2. Tam içine denk gelmediyse sadece çok yakın (tek slot mesafesindeki) slota yakala
         Transform enYakin = null;
-        float enKisaMesafe = slotYakalamaMesafesi;
+        float enKisaMesafe = float.MaxValue;
 
         foreach (var slot in masa.slotlar)
         {
-            if (slot != null && slot.childCount == 0)
+            if (slot == null) continue;
+            float mesafe = Vector2.Distance(rect.position, slot.position);
+            if (mesafe < enKisaMesafe)
             {
-                float mesafe = Vector2.Distance(rect.position, slot.position);
-                if (mesafe < enKisaMesafe)
-                {
-                    enKisaMesafe = mesafe;
-                    enYakin = slot;
-                }
+                enKisaMesafe = mesafe;
+                enYakin = slot;
             }
         }
+
+        // Canvas ölçeğine göre yarım slot genişliği kadar (yaklaşık 45f) tolerans ver
+        float maxMesafe = 55f * (canvas != null ? canvas.scaleFactor : 1f);
+        if (enKisaMesafe > maxMesafe) return null;
+
         return enYakin;
+    }
+
+    Transform EnYakinBosSlotuBul()
+    {
+        if (masa == null || masa.slotlar == null) return null;
+        foreach (var slot in masa.slotlar)
+        {
+            if (slot != null && slot.childCount == 0)
+                return slot;
+        }
+        return null;
     }
 
     AtmaAlani AtmaAlaniUzerindeMi(PointerEventData eventData)
