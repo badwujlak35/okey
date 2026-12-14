@@ -21,6 +21,9 @@ public class MasaYoneticisi : MonoBehaviour
     public bool oyuncuTasCektiMi = false;
     public bool elAcildiMi = false;
 
+    [Header("Test Ayarlari")]
+    public bool testIcinIyiElVer = true;
+
     [Header("Gosterge ve Okey Bilgisi")]
     public int gostergeSayi;
     public int gostergeRenk;
@@ -93,6 +96,18 @@ public class MasaYoneticisi : MonoBehaviour
         Debug.Log($"[OKEY BELİRLENDİ] Gösterge: Renk {gostergeRenk} - Sayı {gostergeSayi} | Okey: Renk {okeyRenk} - Sayı {okeySayi}");
     }
 
+    void SahteOkeyEtiketiniUygula(GameObject tasObj, int temsilSayi)
+    {
+        if (tasObj == null) return;
+
+        var tmp = tasObj.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (tmp != null)
+        {
+            tmp.richText = true;
+            tmp.text = $"{temsilSayi}\n<b><i><u>S</u></i></b>";
+        }
+    }
+
     public void TasiOkeyKontrolEt(Tile tile)
     {
         if (tile == null) return;
@@ -100,9 +115,11 @@ public class MasaYoneticisi : MonoBehaviour
         if (tile.sahteOkeyMi || tile.sayi == 0 || tile.name.ToLower().Contains("sahte"))
         {
             tile.sahteOkeyMi = true;
+            tile.okeyMi = false;
             tile.OkeyOlarakIsaretle(false);
             tile.SahteOkeyDegeriAta(okeySayi, okeyRenk);
             OnYuzuAc(tile.gameObject);
+            SahteOkeyEtiketiniUygula(tile.gameObject, okeySayi > 0 ? okeySayi : 1);
         }
         else if (tile.sayi == okeySayi && tile.renk == okeyRenk)
         {
@@ -111,6 +128,7 @@ public class MasaYoneticisi : MonoBehaviour
         }
         else
         {
+            tile.okeyMi = false;
             tile.OkeyOlarakIsaretle(false);
         }
     }
@@ -163,6 +181,42 @@ public class MasaYoneticisi : MonoBehaviour
         }
     }
 
+    List<Tuple<int, int>> TestIcinHazirElOlustur(List<Tuple<int, int>> havuz)
+    {
+        // 10-11-12-13 Kirmizi (46) + 9-10-11 Mavi (30) + 12-12-12 (36) + 7-8-9 Sari (24) = 136 puan
+        var hedefler = new List<Tuple<int, int>>
+        {
+            new Tuple<int, int>(10, 1), new Tuple<int, int>(11, 1), new Tuple<int, int>(12, 1), new Tuple<int, int>(13, 1),
+            new Tuple<int, int>(9, 0),  new Tuple<int, int>(10, 0), new Tuple<int, int>(11, 0),
+            new Tuple<int, int>(12, 1), new Tuple<int, int>(12, 0), new Tuple<int, int>(12, 2),
+            new Tuple<int, int>(7, 2),  new Tuple<int, int>(8, 2),  new Tuple<int, int>(9, 2)
+        };
+
+        var secilenler = new List<Tuple<int, int>>();
+
+        foreach (var h in hedefler)
+        {
+            int eslesmeIdx = havuz.FindIndex(t => t.Item1 == h.Item1 && t.Item2 == h.Item2);
+            if (eslesmeIdx >= 0)
+            {
+                secilenler.Add(havuz[eslesmeIdx]);
+                havuz.RemoveAt(eslesmeIdx);
+            }
+            else if (havuz.Count > 0)
+            {
+                secilenler.Add(h);
+            }
+        }
+
+        while (secilenler.Count < 21 && havuz.Count > 0)
+        {
+            secilenler.Add(havuz[0]);
+            havuz.RemoveAt(0);
+        }
+
+        return secilenler;
+    }
+
     public void TaslariDagit106()
     {
         oyuncuTasCektiMi = false;
@@ -204,8 +258,24 @@ public class MasaYoneticisi : MonoBehaviour
         if (GostergeYeri.Instance != null)
             GostergeYeri.Instance.GostergeBelirle(gostergeTas.Item1, gostergeTas.Item2);
 
-        int idx = 0;
-        for (int i = 0; i < 21; i++, idx++)
+        var kalanHavuz = new List<Tuple<int, int>>(tumTaslar);
+        List<Tuple<int, int>> oyuncuEli;
+
+        if (testIcinIyiElVer)
+        {
+            oyuncuEli = TestIcinHazirElOlustur(kalanHavuz);
+        }
+        else
+        {
+            oyuncuEli = new List<Tuple<int, int>>();
+            for (int i = 0; i < 21 && kalanHavuz.Count > 0; i++)
+            {
+                oyuncuEli.Add(kalanHavuz[0]);
+                kalanHavuz.RemoveAt(0);
+            }
+        }
+
+        for (int i = 0; i < oyuncuEli.Count && i < slotlar.Count; i++)
         {
             var tas = Instantiate(tilePrefab, slotlar[i], false);
             OnYuzuAc(tas);
@@ -214,18 +284,19 @@ public class MasaYoneticisi : MonoBehaviour
             var tile = tas.GetComponent<Tile>();
             if (tile != null)
             {
-                tile.TasiAyarla(tumTaslar[idx].Item1, tumTaslar[idx].Item2);
+                tile.TasiAyarla(oyuncuEli[i].Item1, oyuncuEli[i].Item2);
                 TasiOkeyKontrolEt(tile);
                 tile.slotParent = slotlar[i];
             }
         }
 
-        DagitBota(karsiAlan, 21, tumTaslar, ref idx);
-        DagitBota(solAlan, 21, tumTaslar, ref idx);
-        DagitBota(sagAlan, 21, tumTaslar, ref idx);
+        int idx = 0;
+        DagitBota(karsiAlan, 21, kalanHavuz, ref idx);
+        DagitBota(solAlan, 21, kalanHavuz, ref idx);
+        DagitBota(sagAlan, 21, kalanHavuz, ref idx);
 
         var kalanList = new List<Tuple<int, int>>();
-        for (int k = idx; k < tumTaslar.Count; k++) kalanList.Add(tumTaslar[k]);
+        for (int k = idx; k < kalanHavuz.Count; k++) kalanList.Add(kalanHavuz[k]);
 
         var desteScript = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
         if (desteScript == null && desteYeri != null)

@@ -17,6 +17,7 @@ public class CiftAcici : MonoBehaviour
 
     [Header("101 Okey Çift Kuralı")]
     public int minimumCiftSayisi = 5;
+    public bool acilanTaslariSerbestSurukle = true;
 
     // Masada açık olan tüm çiftleri tutar (ÇİFT İŞLE ve BOTLAR için)
     public List<List<Tile>> acilanCiftler = new List<List<Tile>>();
@@ -206,6 +207,7 @@ public class CiftAcici : MonoBehaviour
                 Tile tile = cift[i];
                 if (tile == null) continue;
 
+                tile.enabled = true;
                 tile.transform.SetParent(acilanCiftAlani, false);
                 tile.slotParent = null;
                 tile.atildi = false;
@@ -225,13 +227,13 @@ public class CiftAcici : MonoBehaviour
                 var cg = tile.GetComponent<CanvasGroup>();
                 if (cg != null)
                 {
-                    cg.blocksRaycasts = false;
-                    cg.interactable = false;
+                    cg.blocksRaycasts = acilanTaslariSerbestSurukle;
+                    cg.interactable = acilanTaslariSerbestSurukle;
                     cg.alpha = 1f;
                 }
 
                 var img = tile.GetComponent<Image>();
-                if (img != null) img.raycastTarget = false;
+                if (img != null) img.raycastTarget = acilanTaslariSerbestSurukle;
             }
         }
     }

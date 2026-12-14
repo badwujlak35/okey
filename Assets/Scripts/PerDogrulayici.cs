@@ -11,11 +11,42 @@ public enum PerKontrolSonucu
 
 public static class PerDogrulayici
 {
-    public static bool JokerMi(Tile t, int okeySayi, int okeyRenk)
+    public static bool SahteOkeyMi(Tile t)
     {
         if (t == null) return false;
-        if (t.sahteOkeyMi || t.sayi == 0 || t.okeyMi) return true;
-        return t.sayi == okeySayi && t.renk == okeyRenk;
+        if (t.sahteOkeyMi || t.sayi == 0) return true;
+        string ad = t.name != null ? t.name.ToLower() : "";
+        return ad.Contains("sahte");
+    }
+
+    // Sadece gercek okey jokerdir; sahte okey joker degildir
+    public static bool GercekOkeyMi(Tile t, int okeySayi, int okeyRenk)
+    {
+        if (t == null) return false;
+        if (SahteOkeyMi(t)) return false;
+        if (t.okeyMi) return true;
+        return okeySayi > 0 && t.sayi == okeySayi && t.renk == okeyRenk;
+    }
+
+    public static bool JokerMi(Tile t, int okeySayi, int okeyRenk)
+    {
+        return GercekOkeyMi(t, okeySayi, okeyRenk);
+    }
+
+    public static int EtkinSayi(Tile t, int okeySayi)
+    {
+        if (t == null) return 0;
+        if (SahteOkeyMi(t))
+            return okeySayi > 0 ? okeySayi : (t.sayi > 0 ? t.sayi : 1);
+        return t.sayi;
+    }
+
+    public static int EtkinRenk(Tile t, int okeyRenk)
+    {
+        if (t == null) return -1;
+        if (SahteOkeyMi(t))
+            return okeyRenk >= 0 ? okeyRenk : t.renk;
+        return t.renk;
     }
 
     public static PerKontrolSonucu KontrolEt(List<Tile> taslar, int okeySayi, int okeyRenk, out int toplamPuan)
@@ -45,20 +76,25 @@ public static class PerDogrulayici
         bool aJoker = JokerMi(a, okeySayi, okeyRenk);
         bool bJoker = JokerMi(b, okeySayi, okeyRenk);
 
+        int aSayi = EtkinSayi(a, okeySayi);
+        int bSayi = EtkinSayi(b, okeySayi);
+        int aRenk = EtkinRenk(a, okeyRenk);
+        int bRenk = EtkinRenk(b, okeyRenk);
+
         int bazSayi = 0;
 
         if (!aJoker && !bJoker)
         {
-            if (a.sayi != b.sayi || a.renk != b.renk) return false;
-            bazSayi = a.sayi;
+            if (aSayi != bSayi || aRenk != bRenk) return false;
+            bazSayi = aSayi;
         }
         else if (aJoker && !bJoker)
         {
-            bazSayi = b.sayi;
+            bazSayi = bSayi;
         }
         else if (!aJoker && bJoker)
         {
-            bazSayi = a.sayi;
+            bazSayi = aSayi;
         }
         else
         {
@@ -74,47 +110,52 @@ public static class PerDogrulayici
         puan = 0;
         if (taslar == null || taslar.Count < 3 || taslar.Count > 13) return false;
 
-        var normalTaslar = new List<Tile>();
+        var normalSayilar = new List<int>();
+        var normalRenkler = new List<int>();
         int jokerSayisi = 0;
 
         foreach (var t in taslar)
         {
             if (t == null) return false;
             if (JokerMi(t, okeySayi, okeyRenk))
+            {
                 jokerSayisi++;
+            }
             else
-                normalTaslar.Add(t);
+            {
+                normalSayilar.Add(EtkinSayi(t, okeySayi));
+                normalRenkler.Add(EtkinRenk(t, okeyRenk));
+            }
         }
 
-        if (normalTaslar.Count == 0) return false;
+        if (normalSayilar.Count == 0) return false;
 
-        bool ayniSayi = normalTaslar.All(t => t.sayi == normalTaslar[0].sayi);
-        var renkler = normalTaslar.Select(t => t.renk).ToList();
-        bool farkliRenkler = renkler.Distinct().Count() == renkler.Count;
+        bool ayniSayi = normalSayilar.All(s => s == normalSayilar[0]);
+        bool farkliRenkler = normalRenkler.Distinct().Count() == normalRenkler.Count;
 
         if (ayniSayi && farkliRenkler && taslar.Count <= 4)
         {
-            puan = normalTaslar[0].sayi * taslar.Count;
+            puan = normalSayilar[0] * taslar.Count;
             return true;
         }
 
-        bool ayniRenk = normalTaslar.All(t => t.renk == normalTaslar[0].renk);
+        bool ayniRenk = normalRenkler.All(r => r == normalRenkler[0]);
         if (ayniRenk)
         {
-            var sayilar = normalTaslar.Select(t => t.sayi).OrderBy(x => x).ToList();
-            if (sayilar.Distinct().Count() != sayilar.Count) return false;
+            var sirali = normalSayilar.OrderBy(x => x).ToList();
+            if (sirali.Distinct().Count() != sirali.Count) return false;
 
             int eksikAraSayi = 0;
-            for (int i = 1; i < sayilar.Count; i++)
+            for (int i = 1; i < sirali.Count; i++)
             {
-                int fark = sayilar[i] - sayilar[i - 1];
+                int fark = sirali[i] - sirali[i - 1];
                 if (fark < 1) return false;
                 eksikAraSayi += (fark - 1);
             }
 
             if (eksikAraSayi <= jokerSayisi)
             {
-                int minSayi = Mathf.Max(1, sayilar.First() - (jokerSayisi - eksikAraSayi));
+                int minSayi = Mathf.Max(1, sirali.First() - (jokerSayisi - eksikAraSayi));
                 for (int k = 0; k < taslar.Count; k++)
                 {
                     int s = minSayi + k;
@@ -128,12 +169,13 @@ public static class PerDogrulayici
         return false;
     }
 
-    // Masada acik Cift grubu varsa elde herhangi bir cift grubu (ayni sayi + ayni renk 2 tas veya joker) islenebilir
     public static bool GrubaIslenebilirMi(MasadakiPerGrup grup, Tile eklenecekTas, int okeySayi, int okeyRenk)
     {
         if (grup == null || eklenecekTas == null) return false;
 
         bool eklenecekJoker = JokerMi(eklenecekTas, okeySayi, okeyRenk);
+        int eklenecekSayi = EtkinSayi(eklenecekTas, okeySayi);
+        int eklenecekRenk = EtkinRenk(eklenecekTas, okeyRenk);
 
         if (grup.tur == PerTuru.Cift)
         {
@@ -145,7 +187,9 @@ public static class PerDogrulayici
                 foreach (var t in MasaYoneticisi.Instance.EldekiTaslariAl())
                 {
                     if (t == null || !t.enabled || t.atildi) continue;
-                    if (t.sayi == eklenecekTas.sayi && t.renk == eklenecekTas.renk)
+                    int tSayi = EtkinSayi(t, okeySayi);
+                    int tRenk = EtkinRenk(t, okeyRenk);
+                    if (tSayi == eklenecekSayi && tRenk == eklenecekRenk)
                         ayniCiftAdet++;
                 }
             }
@@ -158,9 +202,13 @@ public static class PerDogrulayici
                     foreach (Transform child in slot)
                     {
                         var tile = child.GetComponent<Tile>();
-                        if (tile != null && tile.enabled && !tile.atildi &&
-                            tile.sayi == eklenecekTas.sayi && tile.renk == eklenecekTas.renk)
-                            ayniCiftAdet++;
+                        if (tile != null && tile.enabled && !tile.atildi)
+                        {
+                            int tSayi = EtkinSayi(tile, okeySayi);
+                            int tRenk = EtkinRenk(tile, okeyRenk);
+                            if (tSayi == eklenecekSayi && tRenk == eklenecekRenk)
+                                ayniCiftAdet++;
+                        }
                     }
                 }
             }
@@ -170,30 +218,73 @@ public static class PerDogrulayici
 
         if (grup.tur == PerTuru.Seri)
         {
-            if (grup.sayilar.Count < 3 || grup.sayilar.Count >= 13) return false;
+            int grupTasSayisi = grup.perTaslari != null && grup.perTaslari.Count > 0
+                ? grup.perTaslari.Count
+                : grup.sayilar.Count;
 
-            bool grupAyniSayi = grup.sayilar.All(s => s == grup.sayilar[0]);
+            if (grupTasSayisi < 3 || grupTasSayisi >= 13) return false;
 
-            if (grupAyniSayi && grup.sayilar.Count < 4)
+            if (GruptakiOkeyiBul(grup, eklenecekTas, okeySayi, okeyRenk) != null)
+                return true;
+
+            var normalSayilar = new List<int>();
+            var normalRenkler = new List<int>();
+            int gruptakiJokerSayisi = 0;
+
+            if (grup.perTaslari != null && grup.perTaslari.Count > 0)
             {
-                if (eklenecekJoker) return true;
-                if (eklenecekTas.sayi != grup.sayilar[0]) return false;
-                return !grup.renkler.Contains(eklenecekTas.renk);
+                foreach (var t in grup.perTaslari)
+                {
+                    if (t == null) continue;
+                    if (JokerMi(t, okeySayi, okeyRenk))
+                    {
+                        gruptakiJokerSayisi++;
+                    }
+                    else
+                    {
+                        normalSayilar.Add(EtkinSayi(t, okeySayi));
+                        normalRenkler.Add(EtkinRenk(t, okeyRenk));
+                    }
+                }
             }
 
-            bool grupAyniRenk = grup.renkler.All(r => r == grup.renkler[0]);
+            if (normalSayilar.Count == 0) return eklenecekJoker;
+
+            // 1. Ayni sayi / farkli renk grubu
+            bool grupAyniSayi = normalSayilar.All(s => s == normalSayilar[0]);
+            if (grupAyniSayi && grupTasSayisi < 4)
+            {
+                if (eklenecekJoker) return true;
+                if (eklenecekSayi != normalSayilar[0]) return false;
+                return !normalRenkler.Contains(eklenecekRenk);
+            }
+
+            // 2. Ayni renk ardisik seri grubu
+            bool grupAyniRenk = normalRenkler.Count > 0 && normalRenkler.All(r => r == normalRenkler[0]);
             if (grupAyniRenk)
             {
                 if (eklenecekJoker) return true;
-                if (eklenecekTas.renk != grup.renkler[0]) return false;
+                if (eklenecekRenk != normalRenkler[0]) return false;
 
-                var siraliSayilar = grup.sayilar.OrderBy(s => s).ToList();
-                if (siraliSayilar.Contains(eklenecekTas.sayi)) return false;
+                var siraliSayilar = normalSayilar.OrderBy(s => s).ToList();
+                if (siraliSayilar.Contains(eklenecekSayi)) return false;
 
-                int minSayi = siraliSayilar.First();
-                int maxSayi = siraliSayilar.Last();
+                var adaySayilar = new List<int>(siraliSayilar) { eklenecekSayi };
+                adaySayilar.Sort();
 
-                return eklenecekTas.sayi == minSayi - 1 || eklenecekTas.sayi == maxSayi + 1;
+                int eksikAraSayi = 0;
+                for (int i = 1; i < adaySayilar.Count; i++)
+                {
+                    int fark = adaySayilar[i] - adaySayilar[i - 1];
+                    if (fark < 1) return false;
+                    eksikAraSayi += (fark - 1);
+                }
+
+                int toplamUzunluk = grupTasSayisi + 1;
+                int minOlasilik = Mathf.Max(1, adaySayilar.First() - gruptakiJokerSayisi);
+                int maxOlasilik = Mathf.Min(13, adaySayilar.Last() + gruptakiJokerSayisi);
+
+                return eksikAraSayi <= gruptakiJokerSayisi && (maxOlasilik - minOlasilik + 1) >= toplamUzunluk;
             }
         }
 
@@ -205,33 +296,46 @@ public static class PerDogrulayici
         if (grup == null || grup.perTaslari == null || eldekiTas == null) return null;
         if (JokerMi(eldekiTas, okeySayi, okeyRenk)) return null;
 
-        Tile masadakiOkey = grup.perTaslari.FirstOrDefault(t => t != null && (t.okeyMi || (t.sayi == okeySayi && t.renk == okeyRenk)));
+        Tile masadakiOkey = grup.perTaslari.FirstOrDefault(t => t != null && JokerMi(t, okeySayi, okeyRenk));
         if (masadakiOkey == null) return null;
+
+        int eldekiSayi = EtkinSayi(eldekiTas, okeySayi);
+        int eldekiRenk = EtkinRenk(eldekiTas, okeyRenk);
+
+        var digerNormalTaslar = grup.perTaslari
+            .Where(t => t != null && t != masadakiOkey && !JokerMi(t, okeySayi, okeyRenk))
+            .ToList();
 
         if (grup.tur == PerTuru.Cift)
         {
-            return (eldekiTas.sayi == okeySayi && eldekiTas.renk == okeyRenk) ? masadakiOkey : null;
+            return digerNormalTaslar.Any(t => EtkinSayi(t, okeySayi) == eldekiSayi && EtkinRenk(t, okeyRenk) == eldekiRenk)
+                ? masadakiOkey
+                : null;
         }
 
-        if (grup.tur == PerTuru.Seri)
+        if (grup.tur == PerTuru.Seri && digerNormalTaslar.Count > 0)
         {
-            bool grupAyniSayi = grup.sayilar.All(s => s == grup.sayilar[0]);
-            if (grupAyniSayi)
+            bool ayniSayi = digerNormalTaslar.All(t => EtkinSayi(t, okeySayi) == EtkinSayi(digerNormalTaslar[0], okeySayi));
+            if (ayniSayi)
             {
-                return (eldekiTas.sayi == okeySayi && !grup.renkler.Contains(eldekiTas.renk)) ? masadakiOkey : null;
+                int grupSayi = EtkinSayi(digerNormalTaslar[0], okeySayi);
+                if (eldekiSayi != grupSayi) return null;
+                if (digerNormalTaslar.Any(t => EtkinRenk(t, okeyRenk) == eldekiRenk)) return null;
+
+                int kalanEksikRenk = 4 - (digerNormalTaslar.Select(t => EtkinRenk(t, okeyRenk)).Distinct().Count() + 1);
+                return kalanEksikRenk <= 0 ? masadakiOkey : null;
             }
 
-            bool grupAyniRenk = grup.renkler.All(r => r == grup.renkler[0]);
-            if (grupAyniRenk && eldekiTas.renk == grup.renkler[0])
+            bool ayniRenk = digerNormalTaslar.All(t => EtkinRenk(t, okeyRenk) == EtkinRenk(digerNormalTaslar[0], okeyRenk));
+            if (ayniRenk && eldekiRenk == EtkinRenk(digerNormalTaslar[0], okeyRenk))
             {
-                var sirali = grup.sayilar.OrderBy(s => s).ToList();
-                if (sirali.Count >= 2)
-                {
-                    int minS = sirali.First();
-                    int maxS = sirali.Last();
-                    if (eldekiTas.sayi >= minS - 1 && eldekiTas.sayi <= maxS + 1 && !sirali.Contains(eldekiTas.sayi))
-                        return masadakiOkey;
-                }
+                var sayilar = digerNormalTaslar.Select(t => EtkinSayi(t, okeySayi)).Append(eldekiSayi).OrderBy(s => s).ToList();
+                if (sayilar.Distinct().Count() != sayilar.Count) return null;
+
+                int minS = sayilar.First();
+                int maxS = sayilar.Last();
+                if (minS >= 1 && maxS <= 13 && (maxS - minS + 1) <= grup.perTaslari.Count)
+                    return masadakiOkey;
             }
         }
 

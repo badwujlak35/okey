@@ -14,7 +14,8 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
         Tile tile = eventData.pointerDrag.GetComponent<Tile>();
         if (tile == null) return;
 
-        TasiBirak(tile);
+        if (benimAlanim)
+            TasiBirak(tile);
     }
 
     public bool TasiBirak(Tile tile)
@@ -67,5 +68,31 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
         }
 
         return true;
+    }
+
+    // Botlar tas atarken kendi atma alanina bu metotla yerlestirirse renk ve sayi korunur
+    public void BotTasiBirak(Tile tile)
+    {
+        if (tile == null) return;
+
+        RectTransform rt = tile.GetComponent<RectTransform>();
+        tile.transform.SetParent(transform, false);
+        tile.slotParent = transform;
+        tile.atildi = true;
+        tile.RengiGuncelle();
+
+        if (rt != null)
+        {
+            rt.anchoredPosition = Vector2.zero;
+            rt.localScale = Vector3.one * atilanTasOlcegi;
+            rt.sizeDelta = atilanTasBoyutu;
+        }
+
+        CanvasGroup cg = tile.GetComponent<CanvasGroup>();
+        if (cg != null)
+        {
+            cg.blocksRaycasts = true;
+            cg.alpha = 1f;
+        }
     }
 }

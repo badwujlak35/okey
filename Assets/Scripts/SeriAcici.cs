@@ -11,9 +11,19 @@ public class SeriAcici : MonoBehaviour
     public Transform acilanAlan;
     public Vector2 acilanTasBoyutu = new Vector2(42f, 54f);
     public float tasAraligiX = 43f;
-    public float perAraligiY = -58f;
+    public float perAraligiY = -65f;
     public float sutunAraligiX = 285f;
     public int sutunBasinaSatir = 11;
+
+    [Header("Serbest Sürükleme")]
+    public bool acilanTaslariSerbestSurukle = true;
+
+    [Header("Alt Per (Örn: 1-2-3-4 Yerine 1-2-3) Ayarı")]
+    public bool altPerBoyutunuSinirla = false;
+    [Range(3, 13)] public int maksimumPerTasSayisi = 3;
+
+    [Header("Karşı Atma Alanı Kaydırma")]
+    public float karsiAtmaSolaKaymaMiktari = 180f;
 
     [Header("101 Okey Puan Kuralı")]
     public int minimumAcilisPuani = 101;
@@ -22,6 +32,9 @@ public class SeriAcici : MonoBehaviour
     public List<List<Tile>> acilanPerler = new List<List<Tile>>();
 
     MasaYoneticisi masa;
+    RectTransform karsiAtilanRect;
+    Vector2 karsiAtilanBaslangicPos;
+    bool karsiAtilanKaydedildi = false;
 
     void Awake()
     {
@@ -35,7 +48,7 @@ public class SeriAcici : MonoBehaviour
     {
         acilanTasBoyutu = new Vector2(42f, 54f);
         tasAraligiX = 43f;
-        perAraligiY = -58f;
+        perAraligiY = -65f;
         sutunAraligiX = 285f;
         sutunBasinaSatir = 11;
         minimumAcilisPuani = 101;
@@ -64,6 +77,43 @@ public class SeriAcici : MonoBehaviour
         rt.anchoredPosition = new Vector2(-590f, 115f);
         rt.sizeDelta = new Vector2(760f, 680f);
         acilanAlan = go.transform;
+    }
+
+    void KarsiAtmaAlaniniSolaKaydir()
+    {
+        if (karsiAtilanRect == null)
+        {
+            var karsiAtilan = GameObject.Find("KarsiAtilanAlani");
+            if (karsiAtilan != null)
+                karsiAtilanRect = karsiAtilan.GetComponent<RectTransform>();
+        }
+
+        if (karsiAtilanRect == null) return;
+
+        if (acilanAlan != null && karsiAtilanRect.IsChildOf(acilanAlan))
+        {
+            karsiAtilanRect.SetParent(acilanAlan.parent, true);
+        }
+
+        if (!karsiAtilanKaydedildi)
+        {
+            karsiAtilanBaslangicPos = karsiAtilanRect.anchoredPosition;
+            karsiAtilanKaydedildi = true;
+        }
+
+        float yeniY = Mathf.Max(karsiAtilanBaslangicPos.y, 540f);
+        float yeniX = karsiAtilanBaslangicPos.x - Mathf.Abs(karsiAtmaSolaKaymaMiktari);
+        karsiAtilanRect.anchoredPosition = new Vector2(yeniX, yeniY);
+
+        if (acilanAlan != null)
+        {
+            var seriRt = acilanAlan.GetComponent<RectTransform>();
+            if (seriRt != null)
+            {
+                seriRt.anchoredPosition = new Vector2(-590f, 115f);
+                seriRt.localScale = Vector3.one;
+            }
+        }
     }
 
     public bool TasSahteOkeyMi(Tile t)
@@ -96,6 +146,43 @@ public class SeriAcici : MonoBehaviour
         if (TasSahteOkeyMi(t) && MasaYoneticisi.Instance != null)
             return MasaYoneticisi.Instance.okeySayi;
         return t.sayi;
+    }
+
+    List<List<Tile>> AltPerleriUygula(List<List<Tile>> bulunanPerler)
+    {
+        if (bulunanPerler == null) return new List<List<Tile>>();
+        if (!altPerBoyutunuSinirla) return bulunanPerler;
+
+        int okeySayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeySayi : 0;
+        int okeyRenk = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeyRenk : -1;
+        int limit = Mathf.Max(3, maksimumPerTasSayisi);
+
+        var sonuc = new List<List<Tile>>();
+
+        foreach (var per in bulunanPerler)
+        {
+            if (per == null || per.Count < 3) continue;
+
+            if (per.Count <= limit)
+            {
+                sonuc.Add(per);
+                continue;
+            }
+
+            // Ornegin [1, 2, 3, 4] icinden ilk 3 tasi [1, 2, 3] al, gecerliyse ekle
+            var altGrup = per.Take(limit).ToList();
+            int puan;
+            if (PerDogrulayici.SeriMi(altGrup, okeySayi, okeyRenk, out puan))
+            {
+                sonuc.Add(altGrup);
+            }
+            else
+            {
+                sonuc.Add(per);
+            }
+        }
+
+        return sonuc;
     }
 
     public int PerlerinToplamPuaniniHesapla(List<List<Tile>> perler)
@@ -215,7 +302,8 @@ public class SeriAcici : MonoBehaviour
             return;
         }
 
-        List<List<Tile>> yeniSeriPerler = perBulucu.PerleriBul(eldekiTaslar);
+        List<List<Tile>> bulunanPerler = perBulucu.PerleriBul(eldekiTaslar);
+        List<List<Tile>> yeniSeriPerler = AltPerleriUygula(bulunanPerler);
 
         if (yeniSeriPerler.Count == 0)
         {
@@ -261,22 +349,16 @@ public class SeriAcici : MonoBehaviour
         if (acilanAlan == null) return;
         SabitOlculeriUygula();
 
-        if (acilanPerler.Count > 0)
-        {
-            var karsiAtilan = GameObject.Find("KarsiAtilanAlani");
-            if (karsiAtilan != null)
-            {
-                var kRt = karsiAtilan.GetComponent<RectTransform>();
-                if (kRt != null && kRt.anchoredPosition.y < 520f)
-                    kRt.anchoredPosition = new Vector2(kRt.anchoredPosition.x, 540f);
-            }
-        }
-
         RectTransform alanRt = acilanAlan.GetComponent<RectTransform>();
         if (alanRt != null)
         {
             alanRt.anchoredPosition = new Vector2(-590f, 115f);
             alanRt.localScale = Vector3.one;
+        }
+
+        if (acilanPerler.Count > 0)
+        {
+            KarsiAtmaAlaniniSolaKaydir();
         }
 
         int toplamSutun = Mathf.Max(1, Mathf.CeilToInt((float)acilanPerler.Count / sutunBasinaSatir));
@@ -299,6 +381,7 @@ public class SeriAcici : MonoBehaviour
                 Tile tile = per[i];
                 if (tile == null) continue;
 
+                tile.enabled = true;
                 tile.transform.SetParent(acilanAlan, false);
                 tile.slotParent = null;
                 tile.atildi = false;
@@ -318,13 +401,13 @@ public class SeriAcici : MonoBehaviour
                 var cg = tile.GetComponent<CanvasGroup>();
                 if (cg != null)
                 {
-                    cg.blocksRaycasts = false;
-                    cg.interactable = false;
+                    cg.blocksRaycasts = acilanTaslariSerbestSurukle;
+                    cg.interactable = acilanTaslariSerbestSurukle;
                     cg.alpha = 1f;
                 }
 
                 var img = tile.GetComponent<Image>();
-                if (img != null) img.raycastTarget = false;
+                if (img != null) img.raycastTarget = acilanTaslariSerbestSurukle;
             }
         }
     }

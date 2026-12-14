@@ -25,6 +25,16 @@ public class BotAI : MonoBehaviour
         OtomatikAlanBul();
     }
 
+    int BotIndexBul()
+    {
+        string ad = (botAlan != null ? botAlan.name : transform.name).ToLower()
+            .Replace("ı", "i").Replace("ş", "s").Replace("ğ", "g").Replace("ç", "c").Replace("ü", "u").Replace("ö", "o");
+        if (ad.Contains("sag")) return 1;
+        if (ad.Contains("karsi")) return 2;
+        if (ad.Contains("sol")) return 3;
+        return 1;
+    }
+
     void OtomatikAlanBul()
     {
         var tum = FindObjectsOfType<Transform>();
@@ -117,7 +127,7 @@ public class BotAI : MonoBehaviour
             }
         }
 
-        // Taş çektikten sonra el açma kontrolü yap, ardından taş at
+        // Taş çektikten sonra el açma ve işleme kontrolü yap, ardından taş at
         Invoke(nameof(BotElAcmaKontrolu), 0.35f);
     }
 
@@ -133,91 +143,144 @@ public class BotAI : MonoBehaviour
             .Where(t => t != null && !t.atildi)
             .ToList();
 
+        int botIdx = BotIndexBul();
+
         // Atacak en az 1 taş kalması için elde yeterince taş olmalı
-        if (botEli.Count < 4)
+        if (botEli.Count >= 4)
         {
-            GarantiliAt();
+            // 1. SERİ AÇMA DENEMESİ (Çift açmadıysa)
+            if (!botCiftActiMi && SeriAcici.Instance != null)
+            {
+                var perBulucu = FindObjectOfType<PerBulucu>();
+                if (perBulucu != null)
+                {
+                    List<List<Tile>> bulunanPerler = perBulucu.PerleriBul(botEli);
+                    int kullanilanTasSayisi = bulunanPerler.Sum(p => p.Count);
+
+                    if (bulunanPerler.Count > 0 && kullanilanTasSayisi >= botEli.Count)
+                    {
+                        bulunanPerler.RemoveAt(bulunanPerler.Count - 1);
+                    }
+
+                    if (bulunanPerler.Count > 0)
+                    {
+                        int botPuan = SeriAcici.Instance.PerlerinToplamPuaniniHesapla(bulunanPerler);
+
+                        if (botSeriActiMi || botPuan >= SeriAcici.Instance.minimumAcilisPuani)
+                        {
+                            foreach (var per in bulunanPerler)
+                            {
+                                foreach (var tile in per)
+                                    BotTasiMasayaAc(tile);
+
+                                SeriAcici.Instance.acilanPerler.Add(per);
+                                if (GameRules.Instance != null)
+                                    GameRules.Instance.PerGrubuKaydet(botIdx, PerTuru.Seri, per, SeriAcici.Instance.acilanAlan);
+                            }
+
+                            SeriAcici.Instance.TumAcilanPerleriHizala();
+                            botSeriActiMi = true;
+                            Debug.Log($"[BOT SERİ AÇTI] {botAlan.name} masaya {bulunanPerler.Count} seri per açtı ({botPuan} puan)!");
+                        }
+                    }
+                }
+            }
+
+            // 2. ÇİFT AÇMA DENEMESİ (Seri açmadıysa)
+            if (!botSeriActiMi && CiftAcici.Instance != null)
+            {
+                var ciftBulucu = FindObjectOfType<CiftBulucu>();
+                if (ciftBulucu != null)
+                {
+                    List<List<Tile>> bulunanCiftler = ciftBulucu.CiftleriBul(botEli);
+                    int minCift = CiftAcici.Instance.minimumCiftSayisi;
+
+                    if ((!botCiftActiMi && bulunanCiftler.Count >= minCift) || (botCiftActiMi && bulunanCiftler.Count > 0))
+                    {
+                        int kullanilanTasSayisi = bulunanCiftler.Sum(c => c.Count);
+                        if (kullanilanTasSayisi >= botEli.Count)
+                        {
+                            bulunanCiftler.RemoveAt(bulunanCiftler.Count - 1);
+                        }
+
+                        if (bulunanCiftler.Count > 0)
+                        {
+                            foreach (var cift in bulunanCiftler)
+                            {
+                                foreach (var tile in cift)
+                                    BotTasiMasayaAc(tile);
+
+                                CiftAcici.Instance.acilanCiftler.Add(cift);
+                                if (GameRules.Instance != null)
+                                    GameRules.Instance.PerGrubuKaydet(botIdx, PerTuru.Cift, cift, CiftAcici.Instance.acilanCiftAlani);
+                            }
+
+                            CiftAcici.Instance.TumAcilanCiftleriHizala();
+                            botCiftActiMi = true;
+                            Debug.Log($"[BOT ÇİFT AÇTI] {botAlan.name} masaya {bulunanCiftler.Count} çift açtı!");
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. MASADAKİ SERİ VE ÇİFT GRUPLARINA İŞLEME DENEMESİ
+        BotMasayaIslemeKontrolu(botIdx);
+
+        Invoke(nameof(GarantiliAt), 0.45f);
+    }
+
+    // Botun elindeki uygun taşları masadaki açık seri ve çift perlere işler (atacak en az 1 taş bırakır)
+    void BotMasayaIslemeKontrolu(int botIdx)
+    {
+        if (IslemeYoneticisi.Instance == null || GameRules.Instance == null || botAlan == null)
             return;
-        }
 
-        // 1. SERİ AÇMA DENEMESİ (Çift açmadıysa)
-        if (!botCiftActiMi && SeriAcici.Instance != null)
+        if (!botSeriActiMi && !botCiftActiMi)
+            return;
+
+        IslemeYoneticisi.Instance.MasadakiPerleriSenkronizeEt();
+
+        List<Tile> kalanEl = botAlan.GetComponentsInChildren<Tile>(true)
+            .Where(t => t != null && !t.atildi)
+            .ToList();
+
+        int islenenAdet = 0;
+
+        foreach (var tas in kalanEl)
         {
-            var perBulucu = FindObjectOfType<PerBulucu>();
-            if (perBulucu != null)
+            // Elinde atacak en az 1 taş kalsın
+            int mevcutTasSayisi = botAlan.GetComponentsInChildren<Tile>(true).Count(t => t != null && !t.atildi);
+            if (mevcutTasSayisi <= 1) break;
+
+            bool islendi = false;
+
+            if (!botCiftActiMi)
             {
-                List<List<Tile>> bulunanPerler = perBulucu.PerleriBul(botEli);
-                int kullanilanTasSayisi = bulunanPerler.Sum(p => p.Count);
-
-                // Bot elindeki tüm taşları tek seferde açıp atacak taş bırakmazsa son peri tut (1 taş atabilmesi için)
-                if (bulunanPerler.Count > 0 && kullanilanTasSayisi >= botEli.Count)
+                var uygunSeriler = IslemeYoneticisi.Instance.UygunGruplariBul(tas, PerTuru.Seri);
+                if (uygunSeriler.Count > 0)
                 {
-                    bulunanPerler.RemoveAt(bulunanPerler.Count - 1);
-                }
-
-                if (bulunanPerler.Count > 0)
-                {
-                    int botPuan = SeriAcici.Instance.PerlerinToplamPuaniniHesapla(bulunanPerler);
-
-                    // İlk açılışta en az 101 puan barajı kontrolü
-                    if (botSeriActiMi || botPuan >= SeriAcici.Instance.minimumAcilisPuani)
-                    {
-                        foreach (var per in bulunanPerler)
-                        {
-                            foreach (var tile in per)
-                                BotTasiMasayaAc(tile);
-
-                            SeriAcici.Instance.acilanPerler.Add(per);
-                        }
-
-                        SeriAcici.Instance.TumAcilanPerleriHizala();
-                        botSeriActiMi = true;
-                        Debug.Log($"[BOT SERİ AÇTI] {botAlan.name} masaya {bulunanPerler.Count} seri per açtı ({botPuan} puan)!");
-                        Invoke(nameof(GarantiliAt), 0.45f);
-                        return;
-                    }
+                    BotTasiMasayaAc(tas);
+                    islendi = IslemeYoneticisi.Instance.TasiGrubaIsle(tas, uygunSeriler[0], botIdx);
                 }
             }
-        }
 
-        // 2. ÇİFT AÇMA DENEMESİ (Seri açmadıysa)
-        if (!botSeriActiMi && CiftAcici.Instance != null)
-        {
-            var ciftBulucu = FindObjectOfType<CiftBulucu>();
-            if (ciftBulucu != null)
+            if (!islendi && !botSeriActiMi)
             {
-                List<List<Tile>> bulunanCiftler = ciftBulucu.CiftleriBul(botEli);
-                int minCift = CiftAcici.Instance.minimumCiftSayisi;
-
-                if ((!botCiftActiMi && bulunanCiftler.Count >= minCift) || (botCiftActiMi && bulunanCiftler.Count > 0))
+                var uygunCiftler = IslemeYoneticisi.Instance.UygunGruplariBul(tas, PerTuru.Cift);
+                if (uygunCiftler.Count > 0)
                 {
-                    int kullanilanTasSayisi = bulunanCiftler.Sum(c => c.Count);
-                    if (kullanilanTasSayisi >= botEli.Count)
-                    {
-                        bulunanCiftler.RemoveAt(bulunanCiftler.Count - 1);
-                    }
-
-                    if (bulunanCiftler.Count > 0)
-                    {
-                        foreach (var cift in bulunanCiftler)
-                        {
-                            foreach (var tile in cift)
-                                BotTasiMasayaAc(tile);
-
-                            CiftAcici.Instance.acilanCiftler.Add(cift);
-                        }
-
-                        CiftAcici.Instance.TumAcilanCiftleriHizala();
-                        botCiftActiMi = true;
-                        Debug.Log($"[BOT ÇİFT AÇTI] {botAlan.name} masaya {bulunanCiftler.Count} çift açtı!");
-                        Invoke(nameof(GarantiliAt), 0.45f);
-                        return;
-                    }
+                    BotTasiMasayaAc(tas);
+                    islendi = IslemeYoneticisi.Instance.CiftGrubunuMasayaIsle(tas, botIdx);
                 }
             }
+
+            if (islendi)
+                islenenAdet++;
         }
 
-        GarantiliAt();
+        if (islenenAdet > 0)
+            Debug.Log($"[BOT İŞLEDİ] {botAlan.name} masaya {islenenAdet} taş işledi.");
     }
 
     // Botun kapalı taşının kılıfını söküp masada görünür hale getirir
@@ -235,13 +298,7 @@ public class BotAI : MonoBehaviour
         tile.enabled = true;
         tile.atildi = false;
         tile.TasiAyarla(tile.sayi, tile.renk);
-
-        var img = tile.GetComponent<Image>();
-        if (img != null)
-        {
-            img.enabled = true;
-            img.color = Color.white;
-        }
+        tile.RengiGuncelle();
 
         foreach (var g in tile.GetComponentsInChildren<Graphic>(true))
         {
@@ -298,9 +355,11 @@ public class BotAI : MonoBehaviour
         var tile = atilacak.GetComponent<Tile>();
         if (tile != null)
         {
+            tile.slotParent = hedefAtmaAlani;
             tile.enabled = true;
             tile.atildi = true;
             tile.TasiAyarla(tile.sayi, tile.renk);
+            tile.RengiGuncelle();
         }
 
         var cg = atilacak.GetComponent<CanvasGroup>();
@@ -312,7 +371,11 @@ public class BotAI : MonoBehaviour
         }
 
         var img = atilacak.GetComponent<Image>();
-        if (img != null) { img.enabled = true; img.color = Color.white; img.raycastTarget = true; }
+        if (img != null)
+        {
+            img.enabled = true;
+            img.raycastTarget = true;
+        }
         foreach (var g in atilacak.GetComponentsInChildren<Graphic>(true)) { g.enabled = true; g.gameObject.SetActive(true); }
         var txt = atilacak.GetComponentInChildren<TextMeshProUGUI>(true);
         if (txt != null) { txt.gameObject.SetActive(true); txt.enabled = true; }

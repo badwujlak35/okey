@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,16 +14,16 @@ public class IslemeYoneticisi : MonoBehaviour
     public float tasAraligi = 86f;
     public float grupSatirAraligi = 120f;
 
-    [Header("Islek Tas Gostergesi (Kaldirma + Vurgu)")]
+    [Header("Islek Tas Gostergesi (Rakam Alti Turuncu)")]
     public bool islekTaslariIsaretle = true;
-    public float islekYukariKayma = 12f;
-    public Color seriIslekVurguRengi = new Color(0.10f, 0.85f, 1.00f, 0.28f);
-    public Color ciftIslekVurguRengi = new Color(1.00f, 0.78f, 0.10f, 0.32f);
-    public Color hemIslekVurguRengi = new Color(0.20f, 1.00f, 0.65f, 0.35f);
+    public float islekYukariKayma = 0f;
+    public Color seriIslekVurguRengi = new Color(1.00f, 0.52f, 0.05f, 0.85f);
+    public Color ciftIslekVurguRengi = new Color(1.00f, 0.65f, 0.10f, 0.85f);
+    public Color hemIslekVurguRengi = new Color(1.00f, 0.42f, 0.00f, 0.92f);
 
     [Header("Oyuncu Isleme Durumu")]
     public Tile seciliOyuncuTasi;
-    public bool testIcinAcilmisSay = false;
+    public bool testIcinAcilmisSay = true;
 
     private readonly List<GameObject> aktifVurgular = new List<GameObject>();
     private readonly Dictionary<Tile, float> kaldirilanTaslar = new Dictionary<Tile, float>();
@@ -43,6 +44,8 @@ public class IslemeYoneticisi : MonoBehaviour
     {
         AlanlariTamamla();
         ButonlariBagla();
+        BaslangictaAcikElAyarla();
+        MasadakiPerleriSenkronizeEt();
         IslekTaslariGuncelle();
     }
 
@@ -73,10 +76,23 @@ public class IslemeYoneticisi : MonoBehaviour
 
     void Update()
     {
+        BaslangictaAcikElAyarla();
+
         if (islekTaslariIsaretle)
             IslekTaslariGuncelle();
         else
             IsaretleriTemizle();
+    }
+
+    void BaslangictaAcikElAyarla()
+    {
+        if (!testIcinAcilmisSay) return;
+
+        if (GameRules.Instance != null)
+            GameRules.Instance.oyuncuActiMi = true;
+
+        if (MasaYoneticisi.Instance != null)
+            MasaYoneticisi.Instance.elAcildiMi = true;
     }
 
     void AlanlariTamamla()
@@ -87,6 +103,34 @@ public class IslemeYoneticisi : MonoBehaviour
                 islemeAlani = MasaYoneticisi.Instance.ortaAlan;
             else
                 islemeAlani = GameObject.Find("OrtaAlan")?.transform;
+        }
+    }
+
+    public void MasadakiPerleriSenkronizeEt()
+    {
+        if (GameRules.Instance == null || GameRules.Instance.masadakiPerler == null)
+            return;
+
+        if (SeriAcici.Instance != null && SeriAcici.Instance.acilanPerler != null)
+        {
+            foreach (var per in SeriAcici.Instance.acilanPerler)
+            {
+                if (per == null || per.Count < 3) continue;
+                bool zatenVar = GameRules.Instance.masadakiPerler.Exists(g => g != null && g.perTaslari == per);
+                if (!zatenVar)
+                    GameRules.Instance.PerGrubuKaydet(1, PerTuru.Seri, per, SeriAcici.Instance.acilanAlan);
+            }
+        }
+
+        if (CiftAcici.Instance != null && CiftAcici.Instance.acilanCiftler != null)
+        {
+            foreach (var cift in CiftAcici.Instance.acilanCiftler)
+            {
+                if (cift == null || cift.Count < 2) continue;
+                bool zatenVar = GameRules.Instance.masadakiPerler.Exists(g => g != null && g.perTaslari == cift);
+                if (!zatenVar)
+                    GameRules.Instance.PerGrubuKaydet(1, PerTuru.Cift, cift, CiftAcici.Instance.acilanCiftAlani);
+            }
         }
     }
 
@@ -103,6 +147,8 @@ public class IslemeYoneticisi : MonoBehaviour
         bool tasCekildi = GameRules.Instance.oyuncuTasCekti || MasaYoneticisi.Instance.oyuncuTasCektiMi;
         if (!tasCekildi)
             return;
+
+        MasadakiPerleriSenkronizeEt();
 
         bool acikMi = testIcinAcilmisSay || GameRules.Instance.oyuncuActiMi || MasaYoneticisi.Instance.elAcildiMi;
         if (!acikMi || GameRules.Instance.masadakiPerler.Count == 0)
@@ -129,13 +175,7 @@ public class IslemeYoneticisi : MonoBehaviour
             ? hemIslekVurguRengi
             : (seriUygun ? seriIslekVurguRengi : ciftIslekVurguRengi);
 
-        RectTransform tasRt = tas.GetComponent<RectTransform>();
-        if (tasRt != null && !kaldirilanTaslar.ContainsKey(tas))
-        {
-            kaldirilanTaslar[tas] = islekYukariKayma;
-            tasRt.anchoredPosition += new Vector2(0f, islekYukariKayma);
-        }
-
+        // Tasin pozisyonunu degistirmiyoruz ki titremesin
         Transform mevcut = tas.transform.Find("IslekVurgusu");
         GameObject vurguObj;
 
@@ -152,17 +192,26 @@ public class IslemeYoneticisi : MonoBehaviour
             vurguObj.transform.SetParent(tas.transform, false);
 
             var rt = vurguObj.GetComponent<RectTransform>();
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(-3f, -3f);
-            rt.offsetMax = new Vector2(3f, 3f);
+            rt.anchorMin = new Vector2(0.14f, 0.14f);
+            rt.anchorMax = new Vector2(0.86f, 0.28f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
 
             var img = vurguObj.GetComponent<Image>();
             img.color = vurguRengi;
             img.raycastTarget = false;
         }
 
-        vurguObj.transform.SetAsLastSibling();
+        var txt = tas.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (txt != null)
+        {
+            vurguObj.transform.SetSiblingIndex(Mathf.Max(0, txt.transform.GetSiblingIndex()));
+        }
+        else
+        {
+            vurguObj.transform.SetAsFirstSibling();
+        }
+
         if (!aktifVurgular.Contains(vurguObj))
             aktifVurgular.Add(vurguObj);
     }
@@ -175,17 +224,26 @@ public class IslemeYoneticisi : MonoBehaviour
                 Destroy(aktifVurgular[i]);
         }
         aktifVurgular.Clear();
-
-        foreach (var kvp in kaldirilanTaslar)
-        {
-            if (kvp.Key != null)
-            {
-                var rt = kvp.Key.GetComponent<RectTransform>();
-                if (rt != null)
-                    rt.anchoredPosition -= new Vector2(0f, kvp.Value);
-            }
-        }
         kaldirilanTaslar.Clear();
+    }
+
+    Tile IlkUygunIslekTasiBul(PerTuru tur)
+    {
+        if (MasaYoneticisi.Instance == null || GameRules.Instance == null)
+            return null;
+
+        if (!OyuncuIslemiKontrolEt(null, null, islekAramaModu: true))
+            return null;
+
+        var eldekiTaslar = MasaYoneticisi.Instance.EldekiTaslariAl();
+        foreach (var tas in eldekiTaslar)
+        {
+            if (tas == null || !tas.enabled || tas.atildi) continue;
+            if (UygunGruplariBul(tas, tur).Count > 0)
+                return tas;
+        }
+
+        return null;
     }
 
     public void TasiSec(Tile tas)
@@ -197,65 +255,69 @@ public class IslemeYoneticisi : MonoBehaviour
 
     public void SeciliIsle()
     {
-        if (seciliOyuncuTasi == null)
+        Tile hedefTas = seciliOyuncuTasi;
+        if (hedefTas == null || !OyuncuIslemiKontrolEt(hedefTas, null, islekAramaModu: true))
         {
-            Debug.LogWarning("Islemek icin once elinden bir tas sec veya tasi masaya surukle!");
+            hedefTas = IlkUygunIslekTasiBul(PerTuru.Seri) ?? IlkUygunIslekTasiBul(PerTuru.Cift);
+        }
+
+        if (hedefTas == null)
+        {
+            Debug.LogWarning("Elinde islenebilecek uygun bir tas bulunamadi.");
             return;
         }
 
-        OyuncuHerhangiTureIsle(seciliOyuncuTasi);
+        OyuncuHerhangiTureIsle(hedefTas);
     }
 
     public void SeriIsleButonuTiklandi()
     {
-        if (seciliOyuncuTasi == null)
+        Tile hedefTas = seciliOyuncuTasi;
+        if (hedefTas == null || !hedefTas.enabled || hedefTas.atildi || UygunGruplariBul(hedefTas, PerTuru.Seri).Count == 0)
         {
-            Debug.LogWarning("Seri islemek icin once elinden bir tas sec veya tasi masaya surukle!");
+            hedefTas = IlkUygunIslekTasiBul(PerTuru.Seri);
+        }
+
+        if (hedefTas == null)
+        {
+            Debug.LogWarning("Elinde seri grubuna islenebilecek uygun bir tas yok!");
             return;
         }
 
-        if (!OyuncuIslemiKontrolEt(seciliOyuncuTasi, PerTuru.Seri))
+        if (!OyuncuIslemiKontrolEt(hedefTas, PerTuru.Seri))
             return;
 
-        bool islendi = TasiTureGoreIsle(seciliOyuncuTasi, PerTuru.Seri, 0);
+        bool islendi = TasiTureGoreIsle(hedefTas, PerTuru.Seri, 0);
         if (islendi)
         {
-            seciliOyuncuTasi = null;
+            if (seciliOyuncuTasi == hedefTas)
+                seciliOyuncuTasi = null;
             IslekTaslariGuncelle();
         }
     }
 
     public void CiftIsleButonuTiklandi()
     {
-        Debug.Log($"[CIFT ISLE TIKLANDI] Secili: {(seciliOyuncuTasi != null ? seciliOyuncuTasi.renk + "-" + seciliOyuncuTasi.sayi : "YOK")}");
-
-        if (seciliOyuncuTasi == null)
+        Tile hedefTas = seciliOyuncuTasi;
+        if (hedefTas == null || !hedefTas.enabled || hedefTas.atildi || UygunGruplariBul(hedefTas, PerTuru.Cift).Count == 0)
         {
-            Debug.LogWarning("[CIFT ISLE ENGEL] Secili tas yok!");
+            hedefTas = IlkUygunIslekTasiBul(PerTuru.Cift);
+        }
+
+        if (hedefTas == null)
+        {
+            Debug.LogWarning("Elinde cift grubuna islenebilecek uygun bir tas yok!");
             return;
         }
 
-        if (GameRules.Instance == null || MasaYoneticisi.Instance == null)
-        {
-            Debug.LogWarning($"[CIFT ISLE ENGEL] GameRules null mi: {GameRules.Instance == null}, Masa null mi: {MasaYoneticisi.Instance == null}");
-            return;
-        }
-
-        bool siraBende = GameRules.Instance.SiraBenimdeMi();
-        bool cektiMi = GameRules.Instance.oyuncuTasCekti || MasaYoneticisi.Instance.oyuncuTasCektiMi;
-        bool acikMi = testIcinAcilmisSay || GameRules.Instance.oyuncuActiMi || MasaYoneticisi.Instance.elAcildiMi;
-        int perSayisi = GameRules.Instance.masadakiPerler != null ? GameRules.Instance.masadakiPerler.Count : -1;
-        int uygunCiftGrup = UygunGruplariBul(seciliOyuncuTasi, PerTuru.Cift).Count;
-
-        Debug.Log($"[CIFT ISLE DURUM] SiraBende:{siraBende}, Cekti:{cektiMi}, Acik:{acikMi}, MasadakiPer:{perSayisi}, UygunCiftGrubu:{uygunCiftGrup}");
-
-        if (!OyuncuIslemiKontrolEt(seciliOyuncuTasi, PerTuru.Cift))
+        if (!OyuncuIslemiKontrolEt(hedefTas, PerTuru.Cift))
             return;
 
-        bool islendi = CiftGrubunuMasayaIsle(seciliOyuncuTasi, 0);
+        bool islendi = CiftGrubunuMasayaIsle(hedefTas, 0);
         if (islendi)
         {
-            seciliOyuncuTasi = null;
+            if (seciliOyuncuTasi == hedefTas)
+                seciliOyuncuTasi = null;
             IslekTaslariGuncelle();
         }
     }
@@ -374,20 +436,25 @@ public class IslemeYoneticisi : MonoBehaviour
         return OyuncuHerhangiTureIsle(tas);
     }
 
-    bool OyuncuIslemiKontrolEt(Tile tas, PerTuru? beklenenTur)
+    bool OyuncuIslemiKontrolEt(Tile tas, PerTuru? beklenenTur, bool islekAramaModu = false)
     {
-        if (tas == null || GameRules.Instance == null || MasaYoneticisi.Instance == null)
+        if (GameRules.Instance == null || MasaYoneticisi.Instance == null)
+            return false;
+
+        if (!islekAramaModu && tas == null)
             return false;
 
         if (!GameRules.Instance.SiraBenimdeMi())
         {
-            Debug.LogWarning("Sira sende degil, isleme yapamazsin.");
+            if (!islekAramaModu)
+                Debug.LogWarning("Sira sende degil, isleme yapamazsin.");
             return false;
         }
 
         if (!GameRules.Instance.oyuncuTasCekti && !MasaYoneticisi.Instance.oyuncuTasCektiMi)
         {
-            Debug.LogWarning("Once yerden veya yandan tas cekmelisin.");
+            if (!islekAramaModu)
+                Debug.LogWarning("Once yerden veya yandan tas cekmelisin.");
             return false;
         }
 
@@ -397,9 +464,12 @@ public class IslemeYoneticisi : MonoBehaviour
         bool acikMi = GameRules.Instance.oyuncuActiMi || MasaYoneticisi.Instance.elAcildiMi;
         if (!acikMi)
         {
-            Debug.LogWarning("Isleme yapmak icin once elini (101) acmalisin!");
+            if (!islekAramaModu)
+                Debug.LogWarning("Isleme yapmak icin once elini (101) acmalisin!");
             return false;
         }
+
+        MasadakiPerleriSenkronizeEt();
 
         bool acilanCiftListesindeVar = CiftAcici.Instance != null &&
             CiftAcici.Instance.acilanCiftler != null &&
@@ -407,11 +477,12 @@ public class IslemeYoneticisi : MonoBehaviour
 
         if (GameRules.Instance.masadakiPerler.Count == 0 && !acilanCiftListesindeVar)
         {
-            Debug.LogWarning("Masada islenebilecek acik bir per yok.");
+            if (!islekAramaModu)
+                Debug.LogWarning("Masada islenebilecek acik bir per yok.");
             return false;
         }
 
-        if (beklenenTur.HasValue)
+        if (!islekAramaModu && tas != null && beklenenTur.HasValue)
         {
             var uygunlar = UygunGruplariBul(tas, beklenenTur.Value);
             if (uygunlar.Count == 0)
@@ -448,6 +519,8 @@ public class IslemeYoneticisi : MonoBehaviour
         var sonuc = new List<MasadakiPerGrup>();
         if (tas == null || GameRules.Instance == null || MasaYoneticisi.Instance == null)
             return sonuc;
+
+        MasadakiPerleriSenkronizeEt();
 
         int okeySayi = MasaYoneticisi.Instance.okeySayi;
         int okeyRenk = MasaYoneticisi.Instance.okeyRenk;
@@ -572,6 +645,32 @@ public class IslemeYoneticisi : MonoBehaviour
 
         if (hedefGrup.tur == PerTuru.Seri && SeriAcici.Instance != null)
         {
+            if (hedefGrup.perTaslari != null && hedefGrup.perTaslari.Count > 1)
+            {
+                bool ayniSayiGrubu = hedefGrup.sayilar.Count > 1 &&
+                    hedefGrup.sayilar.TrueForAll(s => s == hedefGrup.sayilar[0]);
+
+                if (!ayniSayiGrubu)
+                {
+                    hedefGrup.perTaslari.Sort((a, b) =>
+                    {
+                        if (a == null && b == null) return 0;
+                        if (a == null) return 1;
+                        if (b == null) return -1;
+                        return a.sayi.CompareTo(b.sayi);
+                    });
+
+                    hedefGrup.sayilar.Clear();
+                    hedefGrup.renkler.Clear();
+                    foreach (var pTas in hedefGrup.perTaslari)
+                    {
+                        if (pTas == null) continue;
+                        hedefGrup.sayilar.Add(pTas.sayi);
+                        hedefGrup.renkler.Add(pTas.renk);
+                    }
+                }
+            }
+
             SeriAcici.Instance.TumAcilanPerleriHizala();
         }
         else if (hedefGrup.tur == PerTuru.Cift && CiftAcici.Instance != null)

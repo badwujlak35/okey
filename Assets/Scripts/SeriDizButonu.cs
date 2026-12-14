@@ -15,8 +15,14 @@ public class SeriDizButonu : MonoBehaviour
 
     void OnClick()
     {
+        if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
+        if (perBulucu == null) perBulucu = FindObjectOfType<PerBulucu>();
+        if (masa == null || perBulucu == null) return;
+
         var taslar = masa.EldekiTaslariAl();
         var perler = perBulucu.PerleriBul(taslar);
         masa.PerleriDiz(perler);
+
+        // PerKenetleyici silindi
     }
 }
