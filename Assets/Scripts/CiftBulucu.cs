@@ -4,17 +4,31 @@ using UnityEngine;
 
 public class CiftBulucu : MonoBehaviour
 {
-    bool TasOkeyMi(Tile t)
+    MasaYoneticisi MasaBul()
+    {
+        return MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+    }
+
+    bool TasSahteOkeyMi(Tile t)
     {
         if (t == null) return false;
+        if (t.sahteOkeyMi) return true;
+        string ad = t.name.ToLower();
+        return ad.Contains("sahte") || t.sayi == 0;
+    }
+
+    bool TasGercekOkeyMi(Tile t)
+    {
+        if (t == null) return false;
+        if (TasSahteOkeyMi(t)) return false;
+
         if (t.okeyMi) return true;
         if (t.name.ToLower().Contains("okey")) return true;
 
-        if (!t.sahteOkeyMi && MasaYoneticisi.Instance != null)
-        {
-            if (t.sayi == MasaYoneticisi.Instance.okeySayi && t.renk == MasaYoneticisi.Instance.okeyRenk)
-                return true;
-        }
+        var m = MasaBul();
+        if (m != null && t.sayi == m.okeySayi && t.renk == m.okeyRenk)
+            return true;
+
         return false;
     }
 
@@ -24,13 +38,13 @@ public class CiftBulucu : MonoBehaviour
         if (taslar == null || taslar.Count == 0) return ciftler;
 
         var gecerliTaslar = taslar.Where(t => t != null && !t.atildi).ToList();
-        var okeyler = gecerliTaslar.Where(t => TasOkeyMi(t)).ToList();
-        var sahteOkeyler = gecerliTaslar.Where(t => !TasOkeyMi(t) && t.sahteOkeyMi).ToList();
-        var normalTaslar = gecerliTaslar.Where(t => !TasOkeyMi(t) && !t.sahteOkeyMi && t.sayi >= 1 && t.sayi <= 13).ToList();
+        var okeyler = gecerliTaslar.Where(t => TasGercekOkeyMi(t)).ToList();
+        var sahteOkeyler = gecerliTaslar.Where(t => TasSahteOkeyMi(t)).ToList();
+        var normalTaslar = gecerliTaslar.Where(t => !TasGercekOkeyMi(t) && !TasSahteOkeyMi(t) && t.sayi >= 1 && t.sayi <= 13).ToList();
 
         HashSet<Tile> kullanilan = new HashSet<Tile>();
 
-        // 1. Önce aynı sayı ve aynı renkteki gerçek çiftleri bul (Büyük sayıdan küçüğe)
+        // 1. Aynı sayı ve aynı renkteki gerçek çiftler
         var gruplar = normalTaslar
             .GroupBy(t => new { t.sayi, t.renk })
             .OrderByDescending(g => g.Key.sayi);
@@ -60,7 +74,7 @@ public class CiftBulucu : MonoBehaviour
             sahteOkeyler.RemoveRange(0, 2);
         }
 
-        // 3. Kalan tek taşları (en yüksek sayıdan başlayarak) eldeki Okey ile çift yap
+        // 3. Tek kalan taşları eldeki gerçek Okey ile çift yap (Okey boşta durmasın)
         var tekKalanlar = normalTaslar
             .Where(t => !kullanilan.Contains(t))
             .OrderByDescending(t => t.sayi)

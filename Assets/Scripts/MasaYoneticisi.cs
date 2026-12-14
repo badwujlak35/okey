@@ -93,19 +93,44 @@ public class MasaYoneticisi : MonoBehaviour
     {
         if (tile == null) return;
 
-        if (tile.sahteOkeyMi || tile.sayi == 0)
+        if (tile.sahteOkeyMi || tile.sayi == 0 || tile.name.ToLower().Contains("sahte"))
         {
             tile.sahteOkeyMi = true;
             tile.OkeyOlarakIsaretle(false);
             tile.SahteOkeyDegeriAta(okeySayi, okeyRenk);
+            OnYuzuAc(tile.gameObject);
         }
         else if (tile.sayi == okeySayi && tile.renk == okeyRenk)
         {
             tile.OkeyOlarakIsaretle(true);
+            OnYuzuAc(tile.gameObject);
         }
         else
         {
             tile.OkeyOlarakIsaretle(false);
+        }
+    }
+
+    void OnYuzuAc(GameObject tasObj)
+    {
+        if (tasObj == null) return;
+        tasObj.transform.localRotation = Quaternion.identity;
+
+        var kapali = tasObj.GetComponent<OkeyKapali>();
+        if (kapali != null) Destroy(kapali);
+
+        var img = tasObj.GetComponent<Image>();
+        if (img != null)
+        {
+            img.enabled = true;
+            img.color = Color.white;
+        }
+
+        foreach (Transform child in tasObj.transform)
+        {
+            string cAd = child.name.ToLower();
+            if (cAd.Contains("arka") || cAd.Contains("kapali") || cAd.Contains("back"))
+                child.gameObject.SetActive(false);
         }
     }
 
@@ -179,6 +204,7 @@ public class MasaYoneticisi : MonoBehaviour
         for (int i = 0; i < 21; i++, idx++)
         {
             var tas = Instantiate(tilePrefab, slotlar[i], false);
+            OnYuzuAc(tas);
             var rt = tas.GetComponent<RectTransform>();
             rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one; rt.sizeDelta = new Vector2(80, 100);
             var tile = tas.GetComponent<Tile>();

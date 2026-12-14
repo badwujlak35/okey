@@ -3,12 +3,8 @@
   "WorkspaceRootPath": "C:\\Users\\badwu\\Desktop\\okey\\okey\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey\\okey\\assets\\scripts\\ciftacici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\ciftacici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\AtmaAlani.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Scripts\\AtmaAlani.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\MasaYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Scripts\\MasaYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -23,28 +19,14 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "CiftAcici.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\CiftAcici.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\CiftAcici.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\CiftAcici.cs",
-              "RelativeToolTip": "Assets\\Scripts\\CiftAcici.cs",
-              "ViewState": "AgIAALkAAAAAAAAAAAAuwNoAAAABAAAAAAAAAA==",
+              "Title": "MasaYoneticisi.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\MasaYoneticisi.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\MasaYoneticisi.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\MasaYoneticisi.cs",
+              "RelativeToolTip": "Assets\\Scripts\\MasaYoneticisi.cs",
+              "ViewState": "AgIAABoBAAAAAAAAAAAuwDsBAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-13T22:39:03.303Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%3"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "AtmaAlani.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\AtmaAlani.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\AtmaAlani.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\AtmaAlani.cs",
-              "RelativeToolTip": "Assets\\Scripts\\AtmaAlani.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-13T22:49:47.031Z",
+              "WhenOpened": "2026-12-14T00:01:54.693Z",
               "EditorCaption": "",
               "OwnerCaption": "%3"
             }

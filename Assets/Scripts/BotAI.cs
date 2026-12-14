@@ -157,21 +157,25 @@ public class BotAI : MonoBehaviour
 
                 if (bulunanPerler.Count > 0)
                 {
-                    // İlk açılışta PerBulucu zaten 101 puan barajını kontrol ediyor;
-                    // eğer bot daha önce açtıysa 101'in altındaki perleri de açabilmesi için izin ver
-                    foreach (var per in bulunanPerler)
+                    int botPuan = SeriAcici.Instance.PerlerinToplamPuaniniHesapla(bulunanPerler);
+
+                    // İlk açılışta en az 101 puan barajı kontrolü
+                    if (botSeriActiMi || botPuan >= SeriAcici.Instance.minimumAcilisPuani)
                     {
-                        foreach (var tile in per)
-                            BotTasiMasayaAc(tile);
+                        foreach (var per in bulunanPerler)
+                        {
+                            foreach (var tile in per)
+                                BotTasiMasayaAc(tile);
 
-                        SeriAcici.Instance.acilanPerler.Add(per);
+                            SeriAcici.Instance.acilanPerler.Add(per);
+                        }
+
+                        SeriAcici.Instance.TumAcilanPerleriHizala();
+                        botSeriActiMi = true;
+                        Debug.Log($"[BOT SERİ AÇTI] {botAlan.name} masaya {bulunanPerler.Count} seri per açtı ({botPuan} puan)!");
+                        Invoke(nameof(GarantiliAt), 0.45f);
+                        return;
                     }
-
-                    SeriAcici.Instance.TumAcilanPerleriHizala();
-                    botSeriActiMi = true;
-                    Debug.Log($"[BOT SERİ AÇTI] {botAlan.name} masaya {bulunanPerler.Count} seri per açtı!");
-                    Invoke(nameof(GarantiliAt), 0.45f);
-                    return;
                 }
             }
         }

@@ -1715,6 +1715,7 @@ MonoBehaviour:
   perAraligiY: -100
   sutunAraligiX: 420
   sutunBasinaSatir: 4
+  minimumAcilisPuani: 101
 --- !u!114 &737585865
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1754,7 +1755,7 @@ MonoBehaviour:
   ciftAraligiY: -98
   sutunAraligiX: 240
   sutunBasinaSatir: 4
-  minimumCiftSayisi: 5
+  minimumCiftSayisi: 2
   ciftAcildiMi: 0
 --- !u!1 &741085368
 GameObject:

@@ -7,43 +7,29 @@ public class ElOkeyKontrol : MonoBehaviour
         Invoke(nameof(OkeyleriTersCevir), 0.6f);
     }
 
+    bool TasSahteOkeyMi(Tile t)
+    {
+        if (t == null) return false;
+        if (t.sahteOkeyMi) return true;
+        string ad = t.name.ToLower();
+        return ad.Contains("sahte") || t.sayi == 0;
+    }
+
     public void OkeyleriTersCevir()
     {
         var gosterge = FindObjectOfType<GostergeYeri>();
         if (gosterge == null) return;
-
-        int okeyBulundu = 0;
 
         foreach (Transform slot in transform)
         {
             foreach (Transform tasObj in slot)
             {
                 Tile tile = tasObj.GetComponent<Tile>();
-                if (tile != null && gosterge.BuTasOkeyMi(tile))
+                if (tile != null && !TasSahteOkeyMi(tile) && gosterge.BuTasOkeyMi(tile))
                 {
                     if (tasObj.GetComponent<OkeyKapali>() == null)
                     {
                         tasObj.gameObject.AddComponent<OkeyKapali>();
-                        okeyBulundu++;
-                    }
-                }
-            }
-        }
-
-        // EĞER HİÇ OKEY YOKSA, İLK TAŞI OKEY YAP (TEST İÇİN)
-        if (okeyBulundu == 0)
-        {
-            foreach (Transform slot in transform)
-            {
-                foreach (Transform tasObj in slot)
-                {
-                    Tile tile = tasObj.GetComponent<Tile>();
-                    if (tile != null)
-                    {
-                        tile.TasiAyarla(gosterge.okeyNumara, gosterge.okeyRenk);
-                        tasObj.gameObject.AddComponent<OkeyKapali>();
-                        Debug.Log("TEST İÇİN ZORLA OKEY VERİLDİ!");
-                        return;
                     }
                 }
             }

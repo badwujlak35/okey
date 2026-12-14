@@ -9,11 +9,11 @@ public class CiftAcici : MonoBehaviour
 
     [Header("Alan Ayarları (Sağ Taraf)")]
     public Transform acilanCiftAlani;
-    public Vector2 acilanTasBoyutu = new Vector2(64f, 84f);
-    public float tasAraligiX = 68f;
-    public float ciftAraligiY = -98f;
-    public float sutunAraligiX = 240f;
-    public int sutunBasinaSatir = 4;
+    public Vector2 acilanTasBoyutu = new Vector2(42f, 54f);
+    public float tasAraligiX = 43f;
+    public float ciftAraligiY = -58f;
+    public float sutunAraligiX = 135f;
+    public int sutunBasinaSatir = 11;
 
     [Header("101 Okey Çift Kuralı")]
     public int minimumCiftSayisi = 5;
@@ -28,22 +28,17 @@ public class CiftAcici : MonoBehaviour
     {
         Instance = this;
         masa = FindObjectOfType<MasaYoneticisi>();
+        SabitOlculeriUygula();
         AcilanCiftAlaniniHazirla();
     }
 
-    void Start()
+    void SabitOlculeriUygula()
     {
-        // Btn_CiftAc butonunu otomatik bulup bağla
-        var btnObj = GameObject.Find("Btn_CiftAc");
-        if (btnObj != null)
-        {
-            var btn = btnObj.GetComponent<Button>();
-            if (btn != null)
-            {
-                btn.onClick.RemoveListener(CiftAc);
-                btn.onClick.AddListener(CiftAc);
-            }
-        }
+        acilanTasBoyutu = new Vector2(42f, 54f);
+        tasAraligiX = 43f;
+        ciftAraligiY = -58f;
+        sutunAraligiX = 135f;
+        sutunBasinaSatir = 11;
     }
 
     void AcilanCiftAlaniniHazirla()
@@ -66,8 +61,8 @@ public class CiftAcici : MonoBehaviour
         rt.anchorMin = new Vector2(0.5f, 0.5f);
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(480f, 60f); // Göstergenin sağ tarafı
-        rt.sizeDelta = new Vector2(760f, 440f);
+        rt.anchoredPosition = new Vector2(560f, 115f);
+        rt.sizeDelta = new Vector2(760f, 680f);
         acilanCiftAlani = go.transform;
     }
 
@@ -103,7 +98,6 @@ public class CiftAcici : MonoBehaviour
             return;
         }
 
-        // Eğer bu elde daha önce SERİ açıldıysa çift açılamaz
         if (!ciftAcildiMi && masa != null && masa.elAcildiMi)
         {
             Debug.LogWarning("Bu elde seri açtığın için çift açamazsın!");
@@ -132,7 +126,6 @@ public class CiftAcici : MonoBehaviour
 
         List<List<Tile>> bulunanCiftler = ciftBulucu.CiftleriBul(eldekiTaslar);
 
-        // İlk açılışta en az 5 çift şartı
         if (!ciftAcildiMi && bulunanCiftler.Count < minimumCiftSayisi)
         {
             Debug.LogWarning($"Çift açmak için en az {minimumCiftSayisi} çiftin olmalı (şu an {bulunanCiftler.Count} çift var)!");
@@ -157,10 +150,9 @@ public class CiftAcici : MonoBehaviour
         ciftAcildiMi = true;
         if (masa != null) masa.elAcildiMi = true;
 
-        // Açma ekranı efektini sağ taraf (+480) konumuyla başlat
         if (AcmaEkraniYoneticisi.Instance != null)
         {
-            AcmaEkraniYoneticisi.Instance.AcmaAnimasyonunuBaslat(acilanCiftAlani, new Vector2(480f, 60f));
+            AcmaEkraniYoneticisi.Instance.AcmaAnimasyonunuBaslat(acilanCiftAlani, new Vector2(560f, 115f));
         }
 
         Debug.Log($"[ÇİFT AÇ] {bulunanCiftler.Count} çift açıldı ({acilanToplamTas} taş). Toplam açık çift: {acilanCiftler.Count}");
@@ -169,6 +161,26 @@ public class CiftAcici : MonoBehaviour
     public void TumAcilanCiftleriHizala()
     {
         if (acilanCiftAlani == null) return;
+        SabitOlculeriUygula();
+
+        // Masada çift açıldıysa KarsiAtilanAlani'nı yukarı kaydır
+        if (acilanCiftler.Count > 0)
+        {
+            var karsiAtilan = GameObject.Find("KarsiAtilanAlani");
+            if (karsiAtilan != null)
+            {
+                var kRt = karsiAtilan.GetComponent<RectTransform>();
+                if (kRt != null && kRt.anchoredPosition.y < 520f)
+                    kRt.anchoredPosition = new Vector2(kRt.anchoredPosition.x, 540f);
+            }
+        }
+
+        RectTransform alanRt = acilanCiftAlani.GetComponent<RectTransform>();
+        if (alanRt != null)
+        {
+            alanRt.anchoredPosition = new Vector2(560f, 115f);
+            alanRt.localScale = Vector3.one;
+        }
 
         int toplamSutun = Mathf.Max(1, Mathf.CeilToInt((float)acilanCiftler.Count / sutunBasinaSatir));
         float baslangicSutunX = -(toplamSutun - 1) * sutunAraligiX * 0.5f;
@@ -183,7 +195,7 @@ public class CiftAcici : MonoBehaviour
 
             float sutunMerkezX = baslangicSutunX + sutun * sutunAraligiX;
             float baslangicX = sutunMerkezX - (cift.Count - 1) * tasAraligiX * 0.5f;
-            float yPos = 150f + satir * ciftAraligiY;
+            float yPos = 310f + satir * ciftAraligiY;
 
             for (int i = 0; i < cift.Count; i++)
             {
@@ -201,6 +213,8 @@ public class CiftAcici : MonoBehaviour
                     rt.sizeDelta = acilanTasBoyutu;
                     rt.anchoredPosition = new Vector2(baslangicX + i * tasAraligiX, yPos);
                     rt.localScale = Vector3.one;
+                    rt.localRotation = Quaternion.identity;
+                    rt.localEulerAngles = Vector3.zero;
                 }
 
                 var cg = tile.GetComponent<CanvasGroup>();

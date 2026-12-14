@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
 
@@ -34,14 +35,31 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
 
     public void TasiAyarla(int s, int r)
     {
+        // Eğer daha önce Sahte Okey olarak işaretlendiyse veya s == 0 ise Sahte Okey özelliğini koru!
+        if (s == 0 || gameObject.name.ToLower().Contains("sahte"))
+        {
+            sahteOkeyMi = true;
+            okeyMi = false;
+        }
+
         sayi = s;
         renk = r;
-        sahteOkeyMi = (s == 0);
+
+        // Ön yüzü kesinlikle beyaz/dik olsun (arkası dönük kırmızı kalmasın)
+        var img = GetComponent<Image>();
+        if (img != null)
+        {
+            img.enabled = true;
+            img.color = Color.white;
+        }
+        transform.localRotation = Quaternion.identity;
 
         if (sayiText == null) sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
         if (sayiText != null)
         {
-            sayiText.text = s == 0 ? "Sahte" : s.ToString();
+            sayiText.gameObject.SetActive(true);
+            sayiText.enabled = true;
+            sayiText.text = sahteOkeyMi ? "Sahte" : s.ToString();
             Color[] renkler =
             {
                 new Color(0f, 0.4f, 1f),
@@ -50,14 +68,21 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
                 Color.black
             };
             if (r >= 0 && r < 4) sayiText.color = renkler[r];
+            else if (sahteOkeyMi) sayiText.color = new Color(0.55f, 0.1f, 0.75f);
         }
 
-        if (MasaYoneticisi.Instance != null)
+        if (!sahteOkeyMi && MasaYoneticisi.Instance != null)
             MasaYoneticisi.Instance.TasiOkeyKontrolEt(this);
     }
 
     public void OkeyOlarakIsaretle(bool durum)
     {
+        if (sahteOkeyMi)
+        {
+            okeyMi = false;
+            return;
+        }
+
         okeyMi = durum;
         if (durum)
         {
@@ -67,10 +92,34 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
 
     public void SahteOkeyDegeriAta(int okeySayi, int okeyRenk)
     {
-        if (!sahteOkeyMi) return;
+        sahteOkeyMi = true;
+        okeyMi = false;
+        gameObject.name = "SahteOkey";
         sayi = okeySayi;
         renk = okeyRenk;
-        if (sayiText != null) sayiText.text = "Sahte";
+
+        var img = GetComponent<Image>();
+        if (img != null)
+        {
+            img.enabled = true;
+            img.color = Color.white;
+        }
+
+        if (sayiText == null) sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
+        if (sayiText != null)
+        {
+            sayiText.gameObject.SetActive(true);
+            sayiText.enabled = true;
+            sayiText.text = "Sahte";
+            Color[] renkler =
+            {
+                new Color(0f, 0.4f, 1f),
+                new Color(1f, 0f, 0f),
+                new Color(1f, 0.75f, 0f),
+                Color.black
+            };
+            if (okeyRenk >= 0 && okeyRenk < 4) sayiText.color = renkler[okeyRenk];
+        }
     }
 
     bool YandanAlmaEngelliMi()
@@ -184,7 +233,7 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
             return;
         }
 
-        // 3) ISTAKA ICI HAREKET (Taşın merkezini bıraktığın slota tam oturt)
+        // 3) ISTAKA ICI HAREKET
         Transform enYakinSlot = EnYakinSlotuBul();
         if (enYakinSlot != null)
         {
@@ -226,7 +275,6 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
             ? canvas.worldCamera
             : null;
 
-        // 1. Önce taşın merkezinin (rect.position) doğrudan içinde bulunduğu slotu kontrol et
         foreach (var slot in masa.slotlar)
         {
             if (slot == null) continue;
@@ -237,7 +285,6 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
             }
         }
 
-        // 2. Tam içine denk gelmediyse sadece çok yakın (tek slot mesafesindeki) slota yakala
         Transform enYakin = null;
         float enKisaMesafe = float.MaxValue;
 
@@ -252,7 +299,6 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
             }
         }
 
-        // Canvas ölçeğine göre yarım slot genişliği kadar (yaklaşık 45f) tolerans ver
         float maxMesafe = 55f * (canvas != null ? canvas.scaleFactor : 1f);
         if (enKisaMesafe > maxMesafe) return null;
 
