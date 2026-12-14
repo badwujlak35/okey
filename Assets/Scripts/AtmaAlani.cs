@@ -44,6 +44,7 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
         tile.transform.SetParent(transform, false);
         tile.slotParent = transform;
         tile.atildi = true;
+        tile.RengiGuncelle();
 
         if (rt != null)
         {

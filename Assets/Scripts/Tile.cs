@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
 
-public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     public int sayi;
     public int renk;
@@ -23,6 +24,10 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
     TextMeshProUGUI sayiText;
     bool surukleniyor = false;
 
+    private Tile beraberSuruklenenEslenigim;
+    private Transform eslenikEskiSlot;
+    private Vector2 eslenikEskiPozisyon;
+
     void Awake()
     {
         masa = FindObjectOfType<MasaYoneticisi>();
@@ -33,9 +38,73 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
     }
 
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (atildi || !enabled) return;
+
+        if (IslemeYoneticisi.Instance != null)
+        {
+            IslemeYoneticisi.Instance.TasiSec(this);
+        }
+    }
+
+    // Açılan veya hizalanan taşın rengini mevcut değerlerine göre yeniden uygular
+    public void RengiGuncelle()
+    {
+        TasGorunumunuUygula(renk, sahteOkeyMi ? "Sahte" : sayi.ToString(), sahteOkeyMi);
+    }
+
+    // Taşın arka plan rengini (0: Mavi, 1: Kırmızı, 2: Sarı, 3: Siyah) ayarlar, sayıyı sabit/okunaklı tutar
+    void TasGorunumunuUygula(int r, string yazi, bool sahteMi)
+    {
+        var img = GetComponent<Image>();
+        Color[] tasZeminRenkleri =
+        {
+            new Color(0.22f, 0.58f, 1.00f, 1f), // 0 - Mavi
+            new Color(0.95f, 0.26f, 0.26f, 1f), // 1 - Kırmızı
+            new Color(1.00f, 0.85f, 0.18f, 1f), // 2 - Sarı
+            new Color(0.18f, 0.20f, 0.24f, 1f)  // 3 - Siyah (antrasit)
+        };
+
+        Color[] sabitSayiRenkleri =
+        {
+            new Color(0.06f, 0.08f, 0.12f, 1f), // 0 - Mavi taş üstünde koyu sabit sayı
+            new Color(0.06f, 0.08f, 0.12f, 1f), // 1 - Kırmızı taş üstünde koyu sabit sayı
+            new Color(0.06f, 0.08f, 0.12f, 1f), // 2 - Sarı taş üstünde koyu sabit sayı
+            new Color(0.96f, 0.96f, 0.96f, 1f)  // 3 - Siyah taş üstünde okunaklı açık sayı
+        };
+
+        if (img != null)
+        {
+            img.enabled = true;
+            if (sahteMi)
+                img.color = new Color(0.72f, 0.45f, 0.92f, 1f);
+            else if (r >= 0 && r < tasZeminRenkleri.Length)
+                img.color = tasZeminRenkleri[r];
+            else
+                img.color = Color.white;
+        }
+
+        transform.localRotation = Quaternion.identity;
+
+        if (sayiText == null) sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
+        if (sayiText != null)
+        {
+            sayiText.gameObject.SetActive(true);
+            sayiText.enabled = true;
+            sayiText.text = yazi;
+
+            if (sahteMi)
+                sayiText.color = Color.white;
+            else if (r >= 0 && r < sabitSayiRenkleri.Length)
+                sayiText.color = sabitSayiRenkleri[r];
+            else
+                sayiText.color = new Color(0.06f, 0.08f, 0.12f, 1f);
+        }
+    }
+
     public void TasiAyarla(int s, int r)
     {
-        // Eğer daha önce Sahte Okey olarak işaretlendiyse veya s == 0 ise Sahte Okey özelliğini koru!
         if (s == 0 || gameObject.name.ToLower().Contains("sahte"))
         {
             sahteOkeyMi = true;
@@ -45,31 +114,7 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         sayi = s;
         renk = r;
 
-        // Ön yüzü kesinlikle beyaz/dik olsun (arkası dönük kırmızı kalmasın)
-        var img = GetComponent<Image>();
-        if (img != null)
-        {
-            img.enabled = true;
-            img.color = Color.white;
-        }
-        transform.localRotation = Quaternion.identity;
-
-        if (sayiText == null) sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
-        if (sayiText != null)
-        {
-            sayiText.gameObject.SetActive(true);
-            sayiText.enabled = true;
-            sayiText.text = sahteOkeyMi ? "Sahte" : s.ToString();
-            Color[] renkler =
-            {
-                new Color(0f, 0.4f, 1f),
-                new Color(1f, 0f, 0f),
-                new Color(1f, 0.75f, 0f),
-                Color.black
-            };
-            if (r >= 0 && r < 4) sayiText.color = renkler[r];
-            else if (sahteOkeyMi) sayiText.color = new Color(0.55f, 0.1f, 0.75f);
-        }
+        TasGorunumunuUygula(r, sahteOkeyMi ? "Sahte" : s.ToString(), sahteOkeyMi);
 
         if (!sahteOkeyMi && MasaYoneticisi.Instance != null)
             MasaYoneticisi.Instance.TasiOkeyKontrolEt(this);
@@ -98,28 +143,7 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         sayi = okeySayi;
         renk = okeyRenk;
 
-        var img = GetComponent<Image>();
-        if (img != null)
-        {
-            img.enabled = true;
-            img.color = Color.white;
-        }
-
-        if (sayiText == null) sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
-        if (sayiText != null)
-        {
-            sayiText.gameObject.SetActive(true);
-            sayiText.enabled = true;
-            sayiText.text = "Sahte";
-            Color[] renkler =
-            {
-                new Color(0f, 0.4f, 1f),
-                new Color(1f, 0f, 0f),
-                new Color(1f, 0.75f, 0f),
-                Color.black
-            };
-            if (okeyRenk >= 0 && okeyRenk < 4) sayiText.color = renkler[okeyRenk];
-        }
+        TasGorunumunuUygula(okeyRenk, "Sahte", true);
     }
 
     bool YandanAlmaEngelliMi()
@@ -153,15 +177,35 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         return false;
     }
 
+    Tile EldekiEslenikCiftiBul()
+    {
+        if (atildi || masa == null) return null;
+        List<Tile> eldeki = masa.EldekiTaslariAl();
+        if (eldeki == null) return null;
+
+        foreach (var t in eldeki)
+        {
+            if (t == null || t == this || !t.enabled || t.atildi) continue;
+            if (t.sayi == sayi && t.renk == renk)
+                return t;
+        }
+        return null;
+    }
+
     public void OnBeginDrag(PointerEventData eventData)
     {
         surukleniyor = false;
+        beraberSuruklenenEslenigim = null;
+
         if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
         if (canvas == null) canvas = FindObjectOfType<Canvas>();
         if (rect == null) rect = GetComponent<RectTransform>();
 
         if (YandanAlmaEngelliMi())
             return;
+
+        if (IslemeYoneticisi.Instance != null && !atildi)
+            IslemeYoneticisi.Instance.TasiSec(this);
 
         surukleniyor = true;
         slotParent = transform.parent;
@@ -173,12 +217,43 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
             cg.blocksRaycasts = false;
             cg.alpha = 0.75f;
         }
+
+        Tile eslenik = EldekiEslenikCiftiBul();
+        if (eslenik != null)
+        {
+            RectTransform esRt = eslenik.GetComponent<RectTransform>();
+            if (esRt != null)
+            {
+                beraberSuruklenenEslenigim = eslenik;
+                eslenikEskiSlot = eslenik.transform.parent;
+                eslenikEskiPozisyon = esRt.anchoredPosition;
+
+                eslenik.transform.SetParent(canvas.transform, true);
+                eslenik.transform.SetAsLastSibling();
+                esRt.anchoredPosition = rect.anchoredPosition + new Vector2(46f, 0f);
+
+                var esCg = eslenik.GetComponent<CanvasGroup>();
+                if (esCg != null)
+                {
+                    esCg.blocksRaycasts = false;
+                    esCg.alpha = 0.75f;
+                }
+            }
+        }
     }
 
     public void OnDrag(PointerEventData eventData)
     {
         if (!surukleniyor || rect == null || canvas == null) return;
-        rect.anchoredPosition += eventData.delta / canvas.scaleFactor;
+        Vector2 delta = eventData.delta / canvas.scaleFactor;
+        rect.anchoredPosition += delta;
+
+        if (beraberSuruklenenEslenigim != null)
+        {
+            RectTransform esRt = beraberSuruklenenEslenigim.GetComponent<RectTransform>();
+            if (esRt != null)
+                esRt.anchoredPosition += delta;
+        }
     }
 
     public void OnEndDrag(PointerEventData eventData)
@@ -195,9 +270,19 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
             cg.alpha = 1f;
         }
 
-        // 1) YANDAN ALMA
+        if (beraberSuruklenenEslenigim != null)
+        {
+            var esCg = beraberSuruklenenEslenigim.GetComponent<CanvasGroup>();
+            if (esCg != null)
+            {
+                esCg.blocksRaycasts = true;
+                esCg.alpha = 1f;
+            }
+        }
+
         if (atildi)
         {
+            EslenigiEskiYerineDondur();
             if (YandanAlmaEngelliMi())
             {
                 EskiYerineDon();
@@ -222,10 +307,10 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
             return;
         }
 
-        // 2) ATMA ALANINA BIRAKMA
         AtmaAlani atmaAlani = AtmaAlaniUzerindeMi(eventData);
         if (atmaAlani != null)
         {
+            EslenigiEskiYerineDondur();
             if (!atmaAlani.TasiBirak(this))
             {
                 EskiYerineDon();
@@ -233,7 +318,21 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
             return;
         }
 
-        // 3) ISTAKA ICI HAREKET
+        if (IslemeYoneticisi.Instance != null)
+        {
+            Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                ? canvas.worldCamera
+                : eventData.pressEventCamera;
+
+            if (IslemeYoneticisi.Instance.MasayaBirakildigindaIsle(this, eventData.position, cam))
+            {
+                beraberSuruklenenEslenigim = null;
+                return;
+            }
+        }
+
+        EslenigiEskiYerineDondur();
+
         Transform enYakinSlot = EnYakinSlotuBul();
         if (enYakinSlot != null)
         {
@@ -265,6 +364,27 @@ public class Tile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         {
             EskiYerineDon();
         }
+    }
+
+    void EslenigiEskiYerineDondur()
+    {
+        if (beraberSuruklenenEslenigim == null) return;
+
+        if (eslenikEskiSlot != null)
+        {
+            beraberSuruklenenEslenigim.transform.SetParent(eslenikEskiSlot, false);
+            beraberSuruklenenEslenigim.slotParent = eslenikEskiSlot;
+        }
+
+        RectTransform esRt = beraberSuruklenenEslenigim.GetComponent<RectTransform>();
+        if (esRt != null)
+        {
+            esRt.anchoredPosition = eslenikEskiSlot != null ? Vector2.zero : eslenikEskiPozisyon;
+            esRt.localScale = Vector3.one;
+            esRt.sizeDelta = istakaTasBoyutu;
+        }
+
+        beraberSuruklenenEslenigim = null;
     }
 
     Transform EnYakinSlotuBul()

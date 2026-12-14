@@ -339,9 +339,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 737585858}
-        m_TargetAssemblyTypeName: MasaYoneticisi, Assembly-CSharp
-        m_MethodName: SeriIsle
+      - m_Target: {fileID: 737585867}
+        m_TargetAssemblyTypeName: IslemeYoneticisi, Assembly-CSharp
+        m_MethodName: SeriIsleButonuTiklandi
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1583,6 +1583,7 @@ GameObject:
   - component: {fileID: 737585864}
   - component: {fileID: 737585865}
   - component: {fileID: 737585866}
+  - component: {fileID: 737585867}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1697,6 +1698,8 @@ MonoBehaviour:
   istaKalar: []
   oyuncuTasCekti: 0
   sonCekmeTuru: 0
+  oyuncuActiMi: 0
+  masadakiPerler: []
 --- !u!114 &737585864
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1757,6 +1760,30 @@ MonoBehaviour:
   sutunBasinaSatir: 4
   minimumCiftSayisi: 2
   ciftAcildiMi: 0
+--- !u!114 &737585867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df75308df8c74b8419bffa510882a345, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IslemeYoneticisi
+  islemeAlani: {fileID: 0}
+  tasGenislik: 80
+  tasYukseklik: 100
+  tasAraligi: 86
+  grupSatirAraligi: 120
+  islekTaslariIsaretle: 1
+  islekYukariKayma: 12
+  seriIslekVurguRengi: {r: 0.1, g: 0.85, b: 1, a: 0.28}
+  ciftIslekVurguRengi: {r: 1, g: 0.78, b: 0.1, a: 0.32}
+  hemIslekVurguRengi: {r: 0.2, g: 1, b: 0.65, a: 0.35}
+  seciliOyuncuTasi: {fileID: 0}
+  testIcinAcilmisSay: 0
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0
@@ -2767,9 +2794,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 737585858}
-        m_TargetAssemblyTypeName: MasaYoneticisi, Assembly-CSharp
-        m_MethodName: CiftIsle
+      - m_Target: {fileID: 737585867}
+        m_TargetAssemblyTypeName: IslemeYoneticisi, Assembly-CSharp
+        m_MethodName: CiftIsleButonuTiklandi
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

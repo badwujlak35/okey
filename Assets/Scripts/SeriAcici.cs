@@ -77,7 +77,7 @@ public class SeriAcici : MonoBehaviour
     public bool TasOkeyMi(Tile t)
     {
         if (t == null) return false;
-        if (TasSahteOkeyMi(t)) return false; // Sahte Okey joker değildir!
+        if (TasSahteOkeyMi(t)) return false;
 
         if (t.okeyMi) return true;
         if (t.name.ToLower().Contains("okey")) return true;
@@ -98,7 +98,6 @@ public class SeriAcici : MonoBehaviour
         return t.sayi;
     }
 
-    // Perlerin toplam 101 Okey puanını Okey ve Sahte Okey dahil doğru hesaplar
     public int PerlerinToplamPuaniniHesapla(List<List<Tile>> perler)
     {
         if (perler == null || perler.Count == 0) return 0;
@@ -111,7 +110,6 @@ public class SeriAcici : MonoBehaviour
             var normalTaslar = per.Where(t => !TasOkeyMi(t)).ToList();
             if (normalTaslar.Count == 0) continue;
 
-            // Aynı sayı farklı renk per mi? (ör: 12-12-12)
             bool ayniSayiPeri = normalTaslar.Select(TasGercekSayisi).Distinct().Count() == 1;
             if (ayniSayiPeri)
             {
@@ -120,7 +118,6 @@ public class SeriAcici : MonoBehaviour
             }
             else
             {
-                // Ardışık aynı renk seri per (ör: 10-11-Okey -> 10+11+12)
                 var sirali = normalTaslar.OrderBy(TasGercekSayisi).ToList();
                 int okeySayisi = per.Count - normalTaslar.Count;
 
@@ -226,7 +223,6 @@ public class SeriAcici : MonoBehaviour
             return;
         }
 
-        // İlk açılışta 101 puan barajı kontrolü!
         int toplamPuan = PerlerinToplamPuaniniHesapla(yeniSeriPerler);
         if (!masa.elAcildiMi && toplamPuan < minimumAcilisPuani)
         {
@@ -240,6 +236,11 @@ public class SeriAcici : MonoBehaviour
         {
             acilanPerler.Add(per);
             acilanToplamTas += per.Count;
+
+            if (GameRules.Instance != null)
+            {
+                GameRules.Instance.PerGrubuKaydet(0, PerTuru.Seri, per, acilanAlan);
+            }
         }
 
         TumAcilanPerleriHizala();
@@ -260,7 +261,6 @@ public class SeriAcici : MonoBehaviour
         if (acilanAlan == null) return;
         SabitOlculeriUygula();
 
-        // Masada taş açıldıysa KarsiAtilanAlani'nı biraz yukarı kaydır ki üstte yer açılsın
         if (acilanPerler.Count > 0)
         {
             var karsiAtilan = GameObject.Find("KarsiAtilanAlani");
@@ -302,6 +302,7 @@ public class SeriAcici : MonoBehaviour
                 tile.transform.SetParent(acilanAlan, false);
                 tile.slotParent = null;
                 tile.atildi = false;
+                tile.RengiGuncelle();
 
                 RectTransform rt = tile.GetComponent<RectTransform>();
                 if (rt != null)

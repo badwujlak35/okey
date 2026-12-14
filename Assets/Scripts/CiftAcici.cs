@@ -143,6 +143,11 @@ public class CiftAcici : MonoBehaviour
         {
             acilanCiftler.Add(cift);
             acilanToplamTas += cift.Count;
+
+            if (GameRules.Instance != null)
+            {
+                GameRules.Instance.PerGrubuKaydet(0, PerTuru.Cift, cift, acilanCiftAlani);
+            }
         }
 
         TumAcilanCiftleriHizala();
@@ -163,7 +168,6 @@ public class CiftAcici : MonoBehaviour
         if (acilanCiftAlani == null) return;
         SabitOlculeriUygula();
 
-        // Masada çift açıldıysa KarsiAtilanAlani'nı yukarı kaydır
         if (acilanCiftler.Count > 0)
         {
             var karsiAtilan = GameObject.Find("KarsiAtilanAlani");
@@ -205,6 +209,7 @@ public class CiftAcici : MonoBehaviour
                 tile.transform.SetParent(acilanCiftAlani, false);
                 tile.slotParent = null;
                 tile.atildi = false;
+                tile.RengiGuncelle();
 
                 RectTransform rt = tile.GetComponent<RectTransform>();
                 if (rt != null)

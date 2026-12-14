@@ -46,11 +46,15 @@ public class MasaYoneticisi : MonoBehaviour
     public void TasCekildi()
     {
         oyuncuTasCektiMi = true;
+        if (GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti)
+            GameRules.Instance.OyuncuOrtadanCekti();
     }
 
     public void TasAtildi()
     {
         oyuncuTasCektiMi = false;
+        if (GameRules.Instance != null && GameRules.Instance.oyuncuTasCekti)
+            GameRules.Instance.OyuncuAtti();
     }
 
     public bool SeriAcabilirMi(int gerekliMinimumTas = 22)

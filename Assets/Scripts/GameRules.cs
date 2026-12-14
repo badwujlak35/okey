@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum CekmeTuru
@@ -5,6 +6,23 @@ public enum CekmeTuru
     Yok,
     Ortadan,
     Yandan
+}
+
+public enum PerTuru
+{
+    Seri,
+    Cift
+}
+
+[System.Serializable]
+public class MasadakiPerGrup
+{
+    public int acanOyuncuIndex;
+    public PerTuru tur;
+    public List<int> sayilar = new List<int>();
+    public List<int> renkler = new List<int>();
+    public List<Tile> perTaslari = new List<Tile>();
+    public Transform grupContainer;
 }
 
 public class GameRules : MonoBehaviour
@@ -15,6 +33,9 @@ public class GameRules : MonoBehaviour
 
     public bool oyuncuTasCekti = false;
     public CekmeTuru sonCekmeTuru = CekmeTuru.Yok;
+
+    public bool oyuncuActiMi = false;
+    public List<MasadakiPerGrup> masadakiPerler = new List<MasadakiPerGrup>();
 
     private int sira = 0;
 
@@ -33,6 +54,8 @@ public class GameRules : MonoBehaviour
     void Start()
     {
         sira = 0;
+        oyuncuActiMi = false;
+        masadakiPerler.Clear();
         TurBaslangiciniSifirla();
         AlanlariOtomatikTamamla();
         oyunBasladi = true;
@@ -71,6 +94,38 @@ public class GameRules : MonoBehaviour
         return SiraBenimdeMi() && oyuncuTasCekti;
     }
 
+    public bool TasIsleyebilirMi()
+    {
+        if (!SiraBenimdeMi() || !oyuncuTasCekti) return false;
+        if (!oyuncuActiMi) return false;
+        return masadakiPerler.Count > 0;
+    }
+
+    public void PerGrubuKaydet(int oyuncuIndex, PerTuru tur, List<Tile> taslar, Transform container)
+    {
+        if (taslar == null || taslar.Count == 0) return;
+
+        var grup = new MasadakiPerGrup
+        {
+            acanOyuncuIndex = oyuncuIndex,
+            tur = tur,
+            perTaslari = taslar,
+            grupContainer = container
+        };
+
+        foreach (var t in taslar)
+        {
+            if (t == null) continue;
+            grup.sayilar.Add(t.sayi);
+            grup.renkler.Add(t.renk);
+        }
+
+        masadakiPerler.Add(grup);
+
+        if (oyuncuIndex == 0)
+            oyuncuActiMi = true;
+    }
+
     public void OyuncuOrtadanCekti()
     {
         oyuncuTasCekti = true;
@@ -83,7 +138,6 @@ public class GameRules : MonoBehaviour
         sonCekmeTuru = CekmeTuru.Yandan;
     }
 
-    // Eski cagrilari kirmamak icin uyumluluk metodu
     public void OyuncuCekti()
     {
         if (sonCekmeTuru == CekmeTuru.Yok)
@@ -137,5 +191,5 @@ public class GameRules : MonoBehaviour
 
     public static int CezaHesapla(params object[] args) => 0;
     public static int GetAcmaBaraji() => 101;
-    public static bool BirisiActi() => false;
+    public static bool BirisiActi() => Instance != null && Instance.masadakiPerler.Count > 0;
 }
