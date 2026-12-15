@@ -7,7 +7,6 @@ using UnityEngine.UI;
 public class MasaYoneticisi : MonoBehaviour
 {
     public static MasaYoneticisi Instance { get; private set; }
-
     public GameObject tilePrefab;
     public Transform benimAlan;
     public Transform karsiAlan;
@@ -16,163 +15,83 @@ public class MasaYoneticisi : MonoBehaviour
     public Transform desteYeri;
     public Transform ortaAlan;
     public List<Transform> slotlar = new List<Transform>();
-
-    [Header("Tur ve Acma Durumu")]
-    public bool oyuncuTasCektiMi = false;
-    public bool elAcildiMi = false;
-
-    [Header("Test Ayarlari")]
-    public bool testIcinIyiElVer = true;
-
-    [Header("Gosterge ve Okey Bilgisi")]
-    public int gostergeSayi;
-    public int gostergeRenk;
-    public int okeySayi;
-    public int okeyRenk;
-
-    void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-    }
-
-    void Start()
-    {
-        SlotlariOlustur();
-        TaslariDagit106();
-    }
-
-    public void TasCekildi()
-    {
-        oyuncuTasCektiMi = true;
-        if (GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti)
-            GameRules.Instance.OyuncuOrtadanCekti();
-    }
-
-    public void TasAtildi()
-    {
-        oyuncuTasCektiMi = false;
-        if (GameRules.Instance != null && GameRules.Instance.oyuncuTasCekti)
-            GameRules.Instance.OyuncuAtti();
-    }
-
+    [Header("Tur ve Acma Durumu")] public bool oyuncuTasCektiMi = false; public bool elAcildiMi = false;
+    [Header("Test Ayarlari")] public bool testIcinIyiElVer = true;
+    [Header("Gosterge ve Okey Bilgisi")] public int gostergeSayi; public int gostergeRenk; public int okeySayi; public int okeyRenk;
+    void Awake() { if (Instance != null && Instance != this) { Destroy(gameObject); return; } Instance = this; }
+    void Start() { SlotlariOlustur(); TaslariDagit106(); }
+    public void TasCekildi() { oyuncuTasCektiMi = true; if (GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti) GameRules.Instance.OyuncuOrtadanCekti(); }
+    public void TasAtildi() { oyuncuTasCektiMi = false; if (GameRules.Instance != null && GameRules.Instance.oyuncuTasCekti) GameRules.Instance.OyuncuAtti(); }
     public bool SeriAcabilirMi(int gerekliMinimumTas = 22)
     {
-        if (!oyuncuTasCektiMi)
-        {
-            Debug.LogWarning("Tas cekmeden seri acamazsin! Once yerden veya yandan tas cek.");
-            return false;
-        }
-
+        if (!oyuncuTasCektiMi) { Debug.LogWarning("Tas cekmeden seri acamazsin! Once yerden veya yandan tas cek."); return false; }
         int eldekiTasSayisi = EldekiTaslariAl().Count;
-        if (eldekiTasSayisi < gerekliMinimumTas)
-        {
-            Debug.LogWarning($"Seri acmak icin en az {gerekliMinimumTas} tas gerekir. Su an elinde {eldekiTasSayisi} tas var.");
-            return false;
-        }
-
+        if (eldekiTasSayisi < gerekliMinimumTas) { Debug.LogWarning($"Seri acmak icin en az {gerekliMinimumTas} tas gerekir. Su an elinde {eldekiTasSayisi} tas var."); return false; }
         return true;
     }
-
-    public void SeriAcButonuTiklandi()
-    {
-        if (!SeriAcabilirMi(22))
-            return;
-
-        elAcildiMi = true;
-        Debug.Log("Tas cekme kontrolu gecti, seri acma islemi baslatildi.");
-    }
-
+    public void SeriAcButonuTiklandi() { if (!SeriAcabilirMi(22)) return; elAcildiMi = true; Debug.Log("Tas cekme kontrolu gecti, seri acma islemi baslatildi."); }
     void OkeyiBelirle(int gSayi, int gRenk)
     {
-        gostergeSayi = gSayi;
-        gostergeRenk = gRenk;
-        okeyRenk = gRenk;
-        okeySayi = (gSayi == 13) ? 1 : (gSayi + 1);
+        gostergeSayi = gSayi; gostergeRenk = gRenk; okeyRenk = gRenk; okeySayi = (gSayi == 13) ? 1 : (gSayi + 1);
         Debug.Log($"[OKEY BELİRLENDİ] Gösterge: Renk {gostergeRenk} - Sayı {gostergeSayi} | Okey: Renk {okeyRenk} - Sayı {okeySayi}");
     }
-
     void SahteOkeyEtiketiniUygula(GameObject tasObj, int temsilSayi)
     {
         if (tasObj == null) return;
-
         var tmp = tasObj.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (tmp != null)
-        {
-            tmp.richText = true;
-            tmp.text = $"{temsilSayi}\n<b><i><u>S</u></i></b>";
-        }
+        if (tmp != null) { tmp.richText = true; tmp.text = $"{temsilSayi}\n<b><i><u>S</u></i></b>"; }
     }
-
     public void TasiOkeyKontrolEt(Tile tile)
     {
         if (tile == null) return;
-
         if (tile.sahteOkeyMi || tile.sayi == 0 || tile.name.ToLower().Contains("sahte"))
         {
-            tile.sahteOkeyMi = true;
-            tile.okeyMi = false;
-            tile.OkeyOlarakIsaretle(false);
-            tile.SahteOkeyDegeriAta(okeySayi, okeyRenk);
-            OnYuzuAc(tile.gameObject);
+            tile.sahteOkeyMi = true; tile.okeyMi = false; tile.OkeyOlarakIsaretle(false);
+            tile.SahteOkeyDegeriAta(okeySayi, okeyRenk); OnYuzuAc(tile.gameObject);
             SahteOkeyEtiketiniUygula(tile.gameObject, okeySayi > 0 ? okeySayi : 1);
         }
         else if (tile.sayi == okeySayi && tile.renk == okeyRenk)
         {
-            tile.OkeyOlarakIsaretle(true);
-            OnYuzuAc(tile.gameObject);
+            tile.OkeyOlarakIsaretle(true); OnYuzuAc(tile.gameObject);
         }
-        else
-        {
-            tile.okeyMi = false;
-            tile.OkeyOlarakIsaretle(false);
-        }
+        else { tile.okeyMi = false; tile.OkeyOlarakIsaretle(false); }
     }
-
+    // DEĞİŞTİ - OKEY SARI KALIYOR, BEYAZA ÇEVİRMİYOR
     void OnYuzuAc(GameObject tasObj)
     {
         if (tasObj == null) return;
+        var tile = tasObj.GetComponent<Tile>();
+        bool okeyMi = tile != null && tile.okeyMi;
         tasObj.transform.localRotation = Quaternion.identity;
-
         var kapali = tasObj.GetComponent<OkeyKapali>();
-        if (kapali != null) Destroy(kapali);
-
+        if (kapali != null && !okeyMi) Destroy(kapali);
         var img = tasObj.GetComponent<Image>();
         if (img != null)
         {
             img.enabled = true;
-            img.color = Color.white;
+            // Okey ise rengini Tile.cs ayarlasın, beyaz yapma!
+            if (!okeyMi) img.color = Color.white;
         }
-
         foreach (Transform child in tasObj.transform)
         {
             string cAd = child.name.ToLower();
             if (cAd.Contains("arka") || cAd.Contains("kapali") || cAd.Contains("back"))
-                child.gameObject.SetActive(false);
+                if (!okeyMi) child.gameObject.SetActive(false);
         }
     }
-
     void SlotlariOlustur()
     {
         var silinecek = new List<GameObject>();
-        foreach (Transform c in benimAlan)
-            if (c.name.StartsWith("Slot_")) silinecek.Add(c.gameObject);
+        foreach (Transform c in benimAlan) if (c.name.StartsWith("Slot_")) silinecek.Add(c.gameObject);
         foreach (var o in silinecek) Destroy(o);
         slotlar.Clear();
-
         float solX = -680f, adim = 96f, ustY = 60f, altY = -60f;
         for (int i = 0; i < 30; i++)
         {
             int row = i / 15, col = i % 15;
             var slot = new GameObject($"Slot_{i}", typeof(RectTransform), typeof(Image));
             slot.transform.SetParent(benimAlan, false);
-            var img = slot.GetComponent<Image>();
-            img.color = new Color(0, 0, 0, 0);
-            img.raycastTarget = true;
+            var img = slot.GetComponent<Image>(); img.color = new Color(0, 0, 0, 0); img.raycastTarget = true;
             var rt = slot.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(90, 110);
@@ -180,10 +99,8 @@ public class MasaYoneticisi : MonoBehaviour
             slotlar.Add(slot.transform);
         }
     }
-
     List<Tuple<int, int>> TestIcinHazirElOlustur(List<Tuple<int, int>> havuz)
     {
-        // 10-11-12-13 Kirmizi (46) + 9-10-11 Mavi (30) + 12-12-12 (36) + 7-8-9 Sari (24) = 136 puan
         var hedefler = new List<Tuple<int, int>>
         {
             new Tuple<int, int>(10, 1), new Tuple<int, int>(11, 1), new Tuple<int, int>(12, 1), new Tuple<int, int>(13, 1),
@@ -191,173 +108,72 @@ public class MasaYoneticisi : MonoBehaviour
             new Tuple<int, int>(12, 1), new Tuple<int, int>(12, 0), new Tuple<int, int>(12, 2),
             new Tuple<int, int>(7, 2),  new Tuple<int, int>(8, 2),  new Tuple<int, int>(9, 2)
         };
-
         var secilenler = new List<Tuple<int, int>>();
-
         foreach (var h in hedefler)
         {
             int eslesmeIdx = havuz.FindIndex(t => t.Item1 == h.Item1 && t.Item2 == h.Item2);
-            if (eslesmeIdx >= 0)
-            {
-                secilenler.Add(havuz[eslesmeIdx]);
-                havuz.RemoveAt(eslesmeIdx);
-            }
-            else if (havuz.Count > 0)
-            {
-                secilenler.Add(h);
-            }
+            if (eslesmeIdx >= 0) { secilenler.Add(havuz[eslesmeIdx]); havuz.RemoveAt(eslesmeIdx); }
+            else if (havuz.Count > 0) secilenler.Add(h);
         }
-
-        while (secilenler.Count < 21 && havuz.Count > 0)
-        {
-            secilenler.Add(havuz[0]);
-            havuz.RemoveAt(0);
-        }
-
+        while (secilenler.Count < 21 && havuz.Count > 0) { secilenler.Add(havuz[0]); havuz.RemoveAt(0); }
         return secilenler;
     }
-
     public void TaslariDagit106()
     {
-        oyuncuTasCektiMi = false;
-        elAcildiMi = false;
-
+        oyuncuTasCektiMi = false; elAcildiMi = false;
         foreach (var s in slotlar) foreach (Transform c in s) Destroy(c.gameObject);
-        foreach (var alan in new[] { karsiAlan, solAlan, sagAlan, desteYeri })
-            if (alan != null) foreach (Transform c in alan) Destroy(c.gameObject);
-
+        foreach (var alan in new[] { karsiAlan, solAlan, sagAlan, desteYeri }) if (alan != null) foreach (Transform c in alan) Destroy(c.gameObject);
         var tumTaslar = new List<Tuple<int, int>>();
-        for (int set = 0; set < 2; set++)
-            for (int renk = 0; renk < 4; renk++)
-                for (int sayi = 1; sayi <= 13; sayi++)
-                    tumTaslar.Add(new Tuple<int, int>(sayi, renk));
-        tumTaslar.Add(new Tuple<int, int>(0, 0));
-        tumTaslar.Add(new Tuple<int, int>(0, 0));
-
-        for (int i = 0; i < tumTaslar.Count; i++)
-        {
-            int r = UnityEngine.Random.Range(i, tumTaslar.Count);
-            (tumTaslar[i], tumTaslar[r]) = (tumTaslar[r], tumTaslar[i]);
-        }
-
-        int gostergeIdx = 84;
-        var gostergeTas = tumTaslar[gostergeIdx];
-        if (gostergeTas.Item1 == 0)
-        {
-            for (int k = gostergeIdx + 1; k < tumTaslar.Count; k++)
-            {
-                if (tumTaslar[k].Item1 != 0)
-                {
-                    gostergeTas = tumTaslar[k];
-                    break;
-                }
-            }
-        }
+        for (int set = 0; set < 2; set++) for (int renk = 0; renk < 4; renk++) for (int sayi = 1; sayi <= 13; sayi++) tumTaslar.Add(new Tuple<int, int>(sayi, renk));
+        tumTaslar.Add(new Tuple<int, int>(0, 0)); tumTaslar.Add(new Tuple<int, int>(0, 0));
+        for (int i = 0; i < tumTaslar.Count; i++) { int r = UnityEngine.Random.Range(i, tumTaslar.Count); (tumTaslar[i], tumTaslar[r]) = (tumTaslar[r], tumTaslar[i]); }
+        int gostergeIdx = 84; var gostergeTas = tumTaslar[gostergeIdx];
+        if (gostergeTas.Item1 == 0) { for (int k = gostergeIdx + 1; k < tumTaslar.Count; k++) { if (tumTaslar[k].Item1 != 0) { gostergeTas = tumTaslar[k]; break; } } }
         OkeyiBelirle(gostergeTas.Item1, gostergeTas.Item2);
-
-        if (GostergeYeri.Instance != null)
-            GostergeYeri.Instance.GostergeBelirle(gostergeTas.Item1, gostergeTas.Item2);
-
+        if (GostergeYeri.Instance != null) GostergeYeri.Instance.GostergeBelirle(gostergeTas.Item1, gostergeTas.Item2);
         var kalanHavuz = new List<Tuple<int, int>>(tumTaslar);
         List<Tuple<int, int>> oyuncuEli;
-
-        if (testIcinIyiElVer)
-        {
-            oyuncuEli = TestIcinHazirElOlustur(kalanHavuz);
-        }
-        else
-        {
-            oyuncuEli = new List<Tuple<int, int>>();
-            for (int i = 0; i < 21 && kalanHavuz.Count > 0; i++)
-            {
-                oyuncuEli.Add(kalanHavuz[0]);
-                kalanHavuz.RemoveAt(0);
-            }
-        }
-
+        if (testIcinIyiElVer) oyuncuEli = TestIcinHazirElOlustur(kalanHavuz);
+        else { oyuncuEli = new List<Tuple<int, int>>(); for (int i = 0; i < 21 && kalanHavuz.Count > 0; i++) { oyuncuEli.Add(kalanHavuz[0]); kalanHavuz.RemoveAt(0); } }
         for (int i = 0; i < oyuncuEli.Count && i < slotlar.Count; i++)
         {
-            var tas = Instantiate(tilePrefab, slotlar[i], false);
-            OnYuzuAc(tas);
-            var rt = tas.GetComponent<RectTransform>();
-            rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one; rt.sizeDelta = new Vector2(80, 100);
-            var tile = tas.GetComponent<Tile>();
-            if (tile != null)
-            {
-                tile.TasiAyarla(oyuncuEli[i].Item1, oyuncuEli[i].Item2);
-                TasiOkeyKontrolEt(tile);
-                tile.slotParent = slotlar[i];
-            }
+            var tas = Instantiate(tilePrefab, slotlar[i], false); OnYuzuAc(tas);
+            var rt = tas.GetComponent<RectTransform>(); rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one; rt.sizeDelta = new Vector2(80, 100);
+            var tile = tas.GetComponent<Tile>(); if (tile != null) { tile.TasiAyarla(oyuncuEli[i].Item1, oyuncuEli[i].Item2); TasiOkeyKontrolEt(tile); tile.slotParent = slotlar[i]; }
         }
-
-        int idx = 0;
-        DagitBota(karsiAlan, 21, kalanHavuz, ref idx);
-        DagitBota(solAlan, 21, kalanHavuz, ref idx);
-        DagitBota(sagAlan, 21, kalanHavuz, ref idx);
-
-        var kalanList = new List<Tuple<int, int>>();
-        for (int k = idx; k < kalanHavuz.Count; k++) kalanList.Add(kalanHavuz[k]);
-
+        int idx = 0; DagitBota(karsiAlan, 21, kalanHavuz, ref idx); DagitBota(solAlan, 21, kalanHavuz, ref idx); DagitBota(sagAlan, 21, kalanHavuz, ref idx);
+        var kalanList = new List<Tuple<int, int>>(); for (int k = idx; k < kalanHavuz.Count; k++) kalanList.Add(kalanHavuz[k]);
         var desteScript = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
-        if (desteScript == null && desteYeri != null)
-        {
-            desteScript = desteYeri.gameObject.AddComponent<DesteYeri>();
-            desteScript.desteAlan = desteYeri;
-        }
+        if (desteScript == null && desteYeri != null) { desteScript = desteYeri.gameObject.AddComponent<DesteYeri>(); desteScript.desteAlan = desteYeri; }
         if (desteScript != null) desteScript.DesteyiKur(kalanList);
-
+        foreach (var tile in EldekiTaslariAl()) { if (tile != null && tile.okeyMi && !tile.sahteOkeyMi) { tile.tersDonmusMu = true; if (tile.GetComponent<OkeyKapali>() == null) tile.gameObject.AddComponent<OkeyKapali>(); } }
         Debug.Log($"106 tas dagitildi! Deste: {kalanList.Count}");
     }
-
     public void BotTasiOlustur(Transform alan, int sayi, int renk)
     {
         if (alan == null || tilePrefab == null) return;
         var obj = Instantiate(tilePrefab, alan, false);
-        var rt = obj.GetComponent<RectTransform>();
-        rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one * 0.45f; rt.sizeDelta = new Vector2(80, 100);
-
-        var tile = obj.GetComponent<Tile>();
-        if (tile != null)
-        {
-            tile.TasiAyarla(sayi, renk);
-            TasiOkeyKontrolEt(tile);
-            tile.enabled = false;
-        }
-
-        var txt = obj.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (txt != null) txt.gameObject.SetActive(false);
-
-        var img = obj.GetComponent<Image>();
-        if (img != null) { img.color = new Color(0.85f, 0.82f, 0.72f, 1f); img.raycastTarget = false; }
+        var rt = obj.GetComponent<RectTransform>(); rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one * 0.45f; rt.sizeDelta = new Vector2(80, 100);
+        var tile = obj.GetComponent<Tile>(); if (tile != null) { tile.TasiAyarla(sayi, renk); TasiOkeyKontrolEt(tile); tile.enabled = false; }
+        var txt = obj.GetComponentInChildren<TextMeshProUGUI>(true); if (txt != null) txt.gameObject.SetActive(false);
+        var img = obj.GetComponent<Image>(); if (img != null) { img.color = new Color(0.85f, 0.82f, 0.72f, 1f); img.raycastTarget = false; }
     }
-
     void DagitBota(Transform alan, int adet, List<Tuple<int, int>> liste, ref int idx)
     {
         if (alan == null) return;
-        for (int i = 0; i < adet && idx < liste.Count; i++, idx++)
-            BotTasiOlustur(alan, liste[idx].Item1, liste[idx].Item2);
+        for (int i = 0; i < adet && idx < liste.Count; i++, idx++) BotTasiOlustur(alan, liste[idx].Item1, liste[idx].Item2);
     }
-
     public List<Tile> EldekiTaslariAl()
     {
         var l = new List<Tile>();
-        foreach (var s in slotlar)
-            if (s != null) foreach (Transform c in s)
-            {
-                var t = c.GetComponent<Tile>();
-                if (t != null) l.Add(t);
-            }
+        foreach (var s in slotlar) if (s != null) foreach (Transform c in s) { var t = c.GetComponent<Tile>(); if (t != null) l.Add(t); }
         return l;
     }
-
     public void PerleriDiz(List<List<Tile>> perler)
     {
         if (perler == null || perler.Count == 0) return;
-        var tumTaslar = EldekiTaslariAl();
-        if (tumTaslar.Count == 0) return;
-
+        var tumTaslar = EldekiTaslariAl(); if (tumTaslar.Count == 0) return;
         foreach (var t in tumTaslar) if (t != null) t.transform.SetParent(benimAlan, false);
-
         int slotIndex = 0;
         foreach (var per in perler)
         {
@@ -367,24 +183,17 @@ public class MasaYoneticisi : MonoBehaviour
                 if (tile == null) continue;
                 while (slotIndex < slotlar.Count && (slotlar[slotIndex] == null || slotlar[slotIndex].childCount > 0)) slotIndex++;
                 if (slotIndex >= slotlar.Count) break;
-                tile.transform.SetParent(slotlar[slotIndex], false);
-                tile.slotParent = slotlar[slotIndex];
-                tile.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
-                slotIndex++;
+                tile.transform.SetParent(slotlar[slotIndex], false); tile.slotParent = slotlar[slotIndex]; tile.GetComponent<RectTransform>().anchoredPosition = Vector2.zero; slotIndex++;
             }
             slotIndex++;
         }
-
         foreach (var tile in tumTaslar)
         {
             if (tile != null && tile.transform.parent == benimAlan)
             {
                 while (slotIndex < slotlar.Count && (slotlar[slotIndex] == null || slotlar[slotIndex].childCount > 0)) slotIndex++;
                 if (slotIndex >= slotlar.Count) break;
-                tile.transform.SetParent(slotlar[slotIndex], false);
-                tile.slotParent = slotlar[slotIndex];
-                tile.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
-                slotIndex++;
+                tile.transform.SetParent(slotlar[slotIndex], false); tile.slotParent = slotlar[slotIndex]; tile.GetComponent<RectTransform>().anchoredPosition = Vector2.zero; slotIndex++;
             }
         }
     }

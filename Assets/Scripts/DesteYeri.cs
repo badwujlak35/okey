@@ -137,6 +137,7 @@ public class DesteYeri : MonoBehaviour
             tile.TasiAyarla(cekilen.Item1, cekilen.Item2);
             tile.slotParent = bosSlot;
             tile.atildi = false;
+            masa.TasiOkeyKontrolEt(tile);
         }
 
         if (GameRules.Instance != null)

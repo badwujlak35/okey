@@ -1584,6 +1584,7 @@ GameObject:
   - component: {fileID: 737585865}
   - component: {fileID: 737585866}
   - component: {fileID: 737585867}
+  - component: {fileID: 737585868}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1763,7 +1764,7 @@ MonoBehaviour:
   ciftAraligiY: -98
   sutunAraligiX: 240
   sutunBasinaSatir: 4
-  minimumCiftSayisi: 2
+  minimumCiftSayisi: 5
   acilanTaslariSerbestSurukle: 1
   ciftAcildiMi: 0
 --- !u!114 &737585867
@@ -1790,6 +1791,28 @@ MonoBehaviour:
   hemIslekVurguRengi: {r: 0.2, g: 1, b: 0.65, a: 0.35}
   seciliOyuncuTasi: {fileID: 0}
   testIcinAcilmisSay: 0
+--- !u!114 &737585868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a17c7d77d4b60a469ef7e9f45b4ede8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OkeyButonStili
+  butonIsimleri:
+  - Btn_SeriAc
+  - Btn_CiftAc
+  - Btn_SeriIsle
+  - Btn_CiftIsle
+  - Btn_SeriDiz
+  - Btn_CiftDiz
+  cuhaYesili: {r: 0.08627451, g: 0.3529412, b: 0.21568628, a: 1}
+  altinRengi: {r: 0.83137256, g: 0.6862745, b: 0.21568628, a: 1}
+  yaziRengi: {r: 1, g: 0.972549, b: 0.8627451, a: 1}
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0
@@ -1908,7 +1931,6 @@ GameObject:
   - component: {fileID: 911208028}
   - component: {fileID: 911208027}
   - component: {fileID: 911208030}
-  - component: {fileID: 911208031}
   m_Layer: 5
   m_Name: Btn_SeriDiz
   m_TagString: Untagged
@@ -2042,20 +2064,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6552b09cab4313e4299c052fe583e065, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SeriDizButonu
---- !u!114 &911208031
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 911208025}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 488b5b89d5348d24883bd31a19f7a5ce, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::YuvarlakButonYap
-  boyut: 128
-  renk: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &991124096
 GameObject:
   m_ObjectHideFlags: 0

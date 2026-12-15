@@ -14,7 +14,7 @@ public class IslemeYoneticisi : MonoBehaviour
     public float tasAraligi = 86f;
     public float grupSatirAraligi = 120f;
 
-    [Header("Islek Tas Gostergesi (Rakam Alti Turuncu)")]
+    [Header("Islek Tas Gostergesi (Yuvarlak - Tam Ortada En Altta)")]
     public bool islekTaslariIsaretle = true;
     public float islekYukariKayma = 0f;
     public Color seriIslekVurguRengi = new Color(1.00f, 0.52f, 0.05f, 0.85f);
@@ -118,30 +118,30 @@ public class IslemeYoneticisi : MonoBehaviour
         }
     }
 
+    // DEĞİŞTİ - Artık turuncu yanıp sönen dikdörtgen yok, Tile'deki sarı yuvarlak var
     void TasaIslekVurgusuKoy(Tile tas, bool seriUygun, bool ciftUygun)
     {
         if (tas == null) return;
-        Color vurguRengi = (seriUygun && ciftUygun) ? hemIslekVurguRengi : (seriUygun ? seriIslekVurguRengi : ciftIslekVurguRengi);
-        Transform mevcut = tas.transform.Find("IslekVurgusu");
-        GameObject vurguObj;
-        if (mevcut != null) { vurguObj = mevcut.gameObject; vurguObj.SetActive(true); var img = vurguObj.GetComponent<Image>(); if (img != null) img.color = vurguRengi; }
-        else
-        {
-            vurguObj = new GameObject("IslekVurgusu", typeof(RectTransform), typeof(Image));
-            vurguObj.transform.SetParent(tas.transform, false);
-            var rt = vurguObj.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.14f, 0.14f); rt.anchorMax = new Vector2(0.86f, 0.28f); rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
-            var img = vurguObj.GetComponent<Image>(); img.color = vurguRengi; img.raycastTarget = false;
-        }
-        var txt = tas.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (txt != null) vurguObj.transform.SetSiblingIndex(Mathf.Max(0, txt.transform.GetSiblingIndex())); else vurguObj.transform.SetAsFirstSibling();
-        if (!aktifVurgular.Contains(vurguObj)) aktifVurgular.Add(vurguObj);
+        // Tile.cs'deki tam ortada en alttaki yuvarlağı göster
+        tas.IslekIsaretiniGoster(true);
+        // Eski vurgu varsa sil, çakışmasın
+        Transform eski = tas.transform.Find("IslekVurgusu");
+        if (eski != null) Destroy(eski.gameObject);
     }
 
+    // DEĞİŞTİ - Artık yuvarlakları da temizliyor
     public void IsaretleriTemizle()
     {
         for (int i = aktifVurgular.Count - 1; i >= 0; i--) if (aktifVurgular[i] != null) Destroy(aktifVurgular[i]);
         aktifVurgular.Clear(); kaldirilanTaslar.Clear();
+        // Tile'deki yuvarlakları da gizle
+        if (MasaYoneticisi.Instance != null)
+        {
+            foreach (var t in MasaYoneticisi.Instance.EldekiTaslariAl())
+            {
+                if (t != null) t.IslekIsaretiniGoster(false);
+            }
+        }
     }
 
     Tile IlkUygunIslekTasiBul(PerTuru tur)

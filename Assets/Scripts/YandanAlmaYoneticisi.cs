@@ -148,7 +148,7 @@ public class YandanAlmaYoneticisi : MonoBehaviour
         if (yandanTasKullanildiMi) return false;
 
         YandanTasiEskiYerineDondur();
-        return true;
+        return false;
     }
 
     void BuTurAcilanGruplariGeriAl(MasaYoneticisi masa)
@@ -237,6 +237,16 @@ public class YandanAlmaYoneticisi : MonoBehaviour
 
     public void YandanTasiEskiYerineDondur()
     {
+        if (!alanBotMu)
+        {
+            if (GameRules.Instance != null)
+                GameRules.Instance.YandanCekmeyiIptalEt();
+
+            MasaYoneticisi m = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+            if (m != null)
+                m.oyuncuTasCektiMi = false;
+        }
+
         if (yandanAlinanTas == null)
         {
             DurumuTemizle();
@@ -264,17 +274,6 @@ public class YandanAlmaYoneticisi : MonoBehaviour
         }
 
         TasiAtmaAlaninaYerlestir(tas, hedefAlan, hedefPos, hedefBoyut, hedefOlcek);
-
-        if (!alanBotMu && GameRules.Instance != null)
-        {
-            GameRules.Instance.oyuncuTasCekti = false;
-            GameRules.Instance.sonCekmeTuru = CekmeTuru.Yok;
-        }
-
-        if (!alanBotMu && masa != null)
-        {
-            masa.oyuncuTasCektiMi = false;
-        }
 
         StartCoroutine(GeriDonusuBirFrameSonraSabitle(tas, hedefAlan, hedefPos, hedefBoyut, hedefOlcek));
 

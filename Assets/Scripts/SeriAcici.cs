@@ -28,7 +28,6 @@ public class SeriAcici : MonoBehaviour
     [Header("101 Okey Puan Kuralı")]
     public int minimumAcilisPuani = 101;
 
-    // Masada açık olan tüm perleri saklar (SERİ İŞLE ve BOTLAR için)
     public List<List<Tile>> acilanPerler = new List<List<Tile>>();
 
     MasaYoneticisi masa;
@@ -148,6 +147,28 @@ public class SeriAcici : MonoBehaviour
         return t.sayi;
     }
 
+    // DEĞİŞTİ - 101 KURALI: Per içini okeyin gerçek yerine göre sırala
+    void Peri101KuralinaGoreSirala(List<Tile> per)
+    {
+        if (per == null || per.Count < 2) return;
+        int okeySayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeySayi : 0;
+        int okeyRenk = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeyRenk : -1;
+
+        // Aynı sayı grubuysa (7-7-7) sıralama değişmez
+        var normal = per.Where(t => t != null && !PerDogrulayici.JokerMi(t, okeySayi, okeyRenk)).ToList();
+        if (normal.Count > 0 && normal.All(t => t.sayi == normal[0].sayi)) return;
+
+        per.Sort((a, b) =>
+        {
+            if (a == null && b == null) return 0;
+            if (a == null) return 1;
+            if (b == null) return -1;
+            int aSayi = PerDogrulayici.JokerMi(a, okeySayi, okeyRenk) ? PerDogrulayici.JokerinPerdekiSayisi(per, okeySayi, okeyRenk) : a.sayi;
+            int bSayi = PerDogrulayici.JokerMi(b, okeySayi, okeyRenk) ? PerDogrulayici.JokerinPerdekiSayisi(per, okeySayi, okeyRenk) : b.sayi;
+            return aSayi.CompareTo(bSayi);
+        });
+    }
+
     List<List<Tile>> AltPerleriUygula(List<List<Tile>> bulunanPerler)
     {
         if (bulunanPerler == null) return new List<List<Tile>>();
@@ -169,7 +190,6 @@ public class SeriAcici : MonoBehaviour
                 continue;
             }
 
-            // Ornegin [1, 2, 3, 4] icinden ilk 3 tasi [1, 2, 3] al, gecerliyse ekle
             var altGrup = per.Take(limit).ToList();
             int puan;
             if (PerDogrulayici.SeriMi(altGrup, okeySayi, okeyRenk, out puan))
@@ -185,6 +205,7 @@ public class SeriAcici : MonoBehaviour
         return sonuc;
     }
 
+    // DEĞİŞTİ - 101: Okey 14 olamaz, puan 13'ü geçemez
     public int PerlerinToplamPuaniniHesapla(List<List<Tile>> perler)
     {
         if (perler == null || perler.Count == 0) return 0;
@@ -193,6 +214,16 @@ public class SeriAcici : MonoBehaviour
         foreach (var per in perler)
         {
             if (per == null || per.Count < 3) continue;
+
+            // PerDogrulayici'nin 101 hesabını kullan, 14 hatası olmasın
+            int okeySayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeySayi : 0;
+            int okeyRenk = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeyRenk : -1;
+            int puan;
+            if (PerDogrulayici.SeriMi(per, okeySayi, okeyRenk, out puan))
+            {
+                toplamPuan += puan;
+                continue;
+            }
 
             var normalTaslar = per.Where(t => !TasOkeyMi(t)).ToList();
             if (normalTaslar.Count == 0) continue;
@@ -225,7 +256,13 @@ public class SeriAcici : MonoBehaviour
                 int ilkSayi = TasGercekSayisi(sirali[0]);
                 for (int k = 0; k < kalanOkey; k++)
                 {
-                    if (sonSayi + 1 <= 13)
+                    // 101: 13'ten sonraya okey konmaz, önce başa bak
+                    if (ilkSayi - 1 >= 1 && sonSayi == 13)
+                    {
+                        ilkSayi--;
+                        perPuani += ilkSayi;
+                    }
+                    else if (sonSayi + 1 <= 13)
                     {
                         sonSayi++;
                         perPuani += sonSayi;
@@ -322,6 +359,8 @@ public class SeriAcici : MonoBehaviour
 
         foreach (var per in yeniSeriPerler)
         {
+            // DEĞİŞTİ - Açmadan önce 101'e göre sırala
+            Peri101KuralinaGoreSirala(per);
             acilanPerler.Add(per);
             acilanToplamTas += per.Count;
 
@@ -347,6 +386,7 @@ public class SeriAcici : MonoBehaviour
 
     public void TumAcilanPerleriHizala()
     {
+        acilanPerler.RemoveAll(p => p == null || p.Count == 0);
         if (acilanAlan == null) return;
         SabitOlculeriUygula();
 
@@ -369,6 +409,9 @@ public class SeriAcici : MonoBehaviour
         {
             var per = acilanPerler[perIndex];
             if (per == null || per.Count == 0) continue;
+
+            // DEĞİŞTİ - Dizmeden önce 101'e göre sırala (okey 11 olarak başta)
+            Peri101KuralinaGoreSirala(per);
 
             int sutun = perIndex / sutunBasinaSatir;
             int satir = perIndex % sutunBasinaSatir;

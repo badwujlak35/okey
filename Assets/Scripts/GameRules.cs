@@ -43,7 +43,7 @@ public class GameRules : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
         Instance = this;
@@ -130,12 +130,16 @@ public class GameRules : MonoBehaviour
     {
         oyuncuTasCekti = true;
         sonCekmeTuru = CekmeTuru.Ortadan;
+        if (MasaYoneticisi.Instance != null)
+            MasaYoneticisi.Instance.oyuncuTasCektiMi = true;
     }
 
     public void OyuncuYandanAldi()
     {
         oyuncuTasCekti = true;
         sonCekmeTuru = CekmeTuru.Yandan;
+        if (MasaYoneticisi.Instance != null)
+            MasaYoneticisi.Instance.oyuncuTasCektiMi = true;
     }
 
     public void OyuncuCekti()
@@ -143,19 +147,35 @@ public class GameRules : MonoBehaviour
         if (sonCekmeTuru == CekmeTuru.Yok)
             OyuncuOrtadanCekti();
         else
+        {
             oyuncuTasCekti = true;
+            if (MasaYoneticisi.Instance != null)
+                MasaYoneticisi.Instance.oyuncuTasCektiMi = true;
+        }
     }
 
     public void OyuncuAtti()
     {
         oyuncuTasCekti = false;
         sonCekmeTuru = CekmeTuru.Yok;
+        if (MasaYoneticisi.Instance != null)
+            MasaYoneticisi.Instance.oyuncuTasCektiMi = false;
+    }
+
+    public void YandanCekmeyiIptalEt()
+    {
+        oyuncuTasCekti = false;
+        sonCekmeTuru = CekmeTuru.Yok;
+        if (MasaYoneticisi.Instance != null)
+            MasaYoneticisi.Instance.oyuncuTasCektiMi = false;
     }
 
     void TurBaslangiciniSifirla()
     {
         oyuncuTasCekti = false;
         sonCekmeTuru = CekmeTuru.Yok;
+        if (MasaYoneticisi.Instance != null)
+            MasaYoneticisi.Instance.oyuncuTasCektiMi = false;
     }
 
     public void SiraGecti()

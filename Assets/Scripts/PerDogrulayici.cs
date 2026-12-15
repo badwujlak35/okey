@@ -35,6 +35,7 @@ public static class PerDogrulayici
         puan = bazSayi * 2; return true;
     }
 
+    // 101 KURALI: 1 = 14 DEĞİL, 13'ten sonraya okey konmaz, 12-13-1 per değil
     public static bool SeriMi(List<Tile> taslar, int okeySayi, int okeyRenk, out int puan)
     {
         puan = 0;
@@ -72,35 +73,35 @@ public static class PerDogrulayici
             return true;
         }
 
-        // Aynı renk, ardışık seri (1..13 aralığı; 13'ten 1'e geçiş YOK)
+        // Aynı renk, ardışık seri - 101 KURALI
         bool ayniRenk = normalRenkler.All(r => r == normalRenkler[0]);
         if (ayniRenk)
         {
             var sirali = normalSayilar.OrderBy(x => x).ToList();
             if (sirali.Distinct().Count() != sirali.Count) return false;
+            // 101: 1 ve 13 aynı per'de olamaz (12-13-1 yasak)
             if (sirali.Contains(1) && sirali.Contains(13)) return false;
 
-            int eksikAraSayi = 0;
-            for (int i = 1; i < sirali.Count; i++)
-            {
-                int fark = sirali[i] - sirali[i - 1];
-                if (fark < 1) return false;
-                eksikAraSayi += (fark - 1);
-            }
+            int toplam = taslar.Count;
+            int minNormal = sirali.First();
+            int maxNormal = sirali.Last();
 
-            if (eksikAraSayi <= jokerSayisi)
+            // 101: Joker ile 1..13 içinde bitişik bir aralık var mı?
+            // Örn: 12-13+okey -> aralık 11-13 olur, okey=11, 14 olmaz
+            // 1-2+okey -> aralık 1-3 olur, okey=3
+            // 11-12+okey -> aralık 11-13 olur, okey=13
+            for (int baslangic = 1; baslangic <= 14 - toplam; baslangic++)
             {
-                int minSayi = sirali.First();
-                int maxSayi = sirali.Last();
-                if (minSayi < 1 || maxSayi > 13) return false;
-
+                int bitis = baslangic + toplam - 1;
+                if (bitis > 13) break;
+                if (minNormal < baslangic || maxNormal > bitis) continue;
+                // Bu aralık tüm normal taşları kapsıyor mu?
+                bool kapsiyor = true;
+                foreach (var s in sirali) { if (s < baslangic || s > bitis) { kapsiyor = false; break; } }
+                if (!kapsiyor) continue;
+                // Boşluklar joker ile doluyor mu? (zaten aralık uzunluğu = toplam)
                 puan = 0;
-                for (int k = 0; k < taslar.Count; k++)
-                {
-                    int deger = minSayi + k;
-                    if (deger < 1 || deger > 13) return false;
-                    puan += deger;
-                }
+                for (int k = 0; k < toplam; k++) puan += baslangic + k;
                 return true;
             }
         }
@@ -118,8 +119,6 @@ public static class PerDogrulayici
         if (grup.tur == PerTuru.Cift)
         {
             if (eklenecekJoker) return true;
-
-            // *** YENİ FIX: Çiftte okey varsa 1 taşla okeyi alabilirsin ***
             if (grup.perTaslari != null)
             {
                 bool gruptaOkeyVar = false;
@@ -133,7 +132,6 @@ public static class PerDogrulayici
                     }
                 }
             }
-
             int ayniCiftAdet = 0;
             if (MasaYoneticisi.Instance != null)
             {
@@ -159,9 +157,26 @@ public static class PerDogrulayici
             bool grupAyniRenk = normalRenkler.All(r => r == normalRenkler[0]);
             if (grupAyniRenk)
             {
-                if (eklenecekJoker) return true; if (eklenecekRenk != normalRenkler[0]) return false;
+                // 101: Joker 14 olamaz, 1-13 aralığını aşamaz
+                if (eklenecekJoker)
+                {
+                    // Grup + joker ile 1..13 içinde aralık var mı?
+                    var testSayilar = new List<int>(normalSayilar);
+                    int toplam = grupTasSayisi + 1;
+                    int minN = testSayilar.Min(); int maxN = testSayilar.Max();
+                    if (testSayilar.Contains(1) && testSayilar.Contains(13)) return false;
+                    for (int bas = 1; bas <= 14 - toplam; bas++)
+                    {
+                        int bit = bas + toplam - 1;
+                        if (bit > 13) break;
+                        if (minN >= bas && maxN <= bit) return true;
+                    }
+                    return false;
+                }
+                if (eklenecekRenk != normalRenkler[0]) return false;
                 var siraliSayilar = normalSayilar.OrderBy(s => s).ToList(); if (siraliSayilar.Contains(eklenecekSayi)) return false;
                 var adaySayilar = new List<int>(siraliSayilar) { eklenecekSayi }; adaySayilar.Sort();
+                // 101: 1 ve 13 aynı per'de olamaz
                 if (adaySayilar.Contains(1) && adaySayilar.Contains(13)) return false;
                 int eksikAraSayi = 0; for (int i = 1; i < adaySayilar.Count; i++) { int fark = adaySayilar[i] - adaySayilar[i - 1]; if (fark < 1) return false; eksikAraSayi += (fark - 1); }
                 return eksikAraSayi <= gruptakiJokerSayisi;
@@ -192,5 +207,31 @@ public static class PerDogrulayici
             }
         }
         return null;
+    }
+
+    // 101: Okeyin per'de kaç olması gerektiğini bulur - 13'ten sonraya konmaz
+    public static int JokerinPerdekiSayisi(List<Tile> per, int okeySayi, int okeyRenk)
+    {
+        var normal = new List<int>();
+        foreach (var t in per)
+        {
+            if (t == null) continue;
+            if (JokerMi(t, okeySayi, okeyRenk)) continue;
+            normal.Add(EtkinSayi(t, okeySayi));
+        }
+        if (normal.Count == 0) return okeySayi;
+        normal.Sort();
+        if (normal.All(s => s == normal[0])) return normal[0];
+        // Boşluk var mı? 5-7 => 6
+        for (int i = 1; i < normal.Count; i++)
+            if (normal[i] - normal[i - 1] > 1) return normal[i - 1] + 1;
+        // 101: 13'ten sonraya okey konmaz, 12-13 => okey 11 olur
+        if (normal[normal.Count - 1] == 13)
+        {
+            if (normal[0] > 1) return normal[0] - 1;
+            return normal[0];
+        }
+        // 1-2 => 3, 11-12 => 13
+        return normal[normal.Count - 1] + 1;
     }
 }

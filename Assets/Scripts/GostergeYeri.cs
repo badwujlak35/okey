@@ -75,14 +75,15 @@ public class GostergeYeri : MonoBehaviour
         gostergeYazi.color = RenkKoduGetir(gostergeRenk);
     }
 
+    // DÜZELTİLDİ - Tile.cs ile aynı tablo
     Color RenkKoduGetir(int renk)
     {
         return renk switch
         {
-            0 => new Color(0f, 0.4f, 1f),        // Mavi
-            1 => new Color(0.9f, 0.05f, 0.05f), // Kırmızı
-            2 => new Color(0.95f, 0.7f, 0f),    // Sarı
-            3 => new Color(0.08f, 0.08f, 0.08f),// Siyah
+            0 => new Color32(20, 90, 210, 255),   // 0 = MAVİ
+            1 => new Color32(15, 15, 15, 255),   // 1 = SİYAH
+            2 => new Color32(210, 15, 30, 255),  // 2 = KIRMIZI
+            3 => new Color32(225, 165, 0, 255),  // 3 = SARI
             _ => Color.black
         };
     }
