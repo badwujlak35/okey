@@ -149,6 +149,7 @@ public class CiftAcici : MonoBehaviour
             {
                 GameRules.Instance.PerGrubuKaydet(0, PerTuru.Cift, cift, acilanCiftAlani);
             }
+            if (YandanAlmaYoneticisi.Instance != null) YandanAlmaYoneticisi.Instance.AcilanCiftGrubuKaydet(cift);
         }
 
         TumAcilanCiftleriHizala();

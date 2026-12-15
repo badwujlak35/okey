@@ -10,18 +10,24 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
 
     public void OnDrop(PointerEventData eventData)
     {
-        if (eventData.pointerDrag == null) return;
+        if (eventData == null || eventData.pointerDrag == null) return;
         Tile tile = eventData.pointerDrag.GetComponent<Tile>();
         if (tile == null) return;
 
-        if (benimAlanim)
-            TasiBirak(tile);
+        TasiBirak(tile);
     }
 
     public bool TasiBirak(Tile tile)
     {
         if (tile == null) return false;
         if (GameRules.Instance == null) GameRules.Instance = FindObjectOfType<GameRules>();
+
+        // Yandan tas alindiysa ve acmada/islemede kullanilmadiysa atmaya izin verme, ilk aldigi alana (SolAtilanAlani) geri dondur
+        if (YandanAlmaYoneticisi.Instance != null &&
+            YandanAlmaYoneticisi.Instance.AcilmadanTasAtilamazKontrolVeGeriDonus())
+        {
+            return false;
+        }
 
         if (!benimAlanim)
             return false;
@@ -61,6 +67,11 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
             cg.alpha = 1f;
         }
 
+        if (YandanAlmaYoneticisi.Instance != null)
+        {
+            YandanAlmaYoneticisi.Instance.TurBittiDurumuTemizle();
+        }
+
         if (GameRules.Instance != null)
         {
             GameRules.Instance.OyuncuAtti();
@@ -70,10 +81,15 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
         return true;
     }
 
-    // Botlar tas atarken kendi atma alanina bu metotla yerlestirirse renk ve sayi korunur
     public void BotTasiBirak(Tile tile)
     {
         if (tile == null) return;
+
+        if (YandanAlmaYoneticisi.Instance != null &&
+            YandanAlmaYoneticisi.Instance.AcilmadanTasAtilamazKontrolVeGeriDonus())
+        {
+            return;
+        }
 
         RectTransform rt = tile.GetComponent<RectTransform>();
         tile.transform.SetParent(transform, false);
@@ -93,6 +109,11 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
         {
             cg.blocksRaycasts = true;
             cg.alpha = 1f;
+        }
+
+        if (YandanAlmaYoneticisi.Instance != null)
+        {
+            YandanAlmaYoneticisi.Instance.TurBittiDurumuTemizle();
         }
     }
 }

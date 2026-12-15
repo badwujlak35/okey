@@ -329,6 +329,7 @@ public class SeriAcici : MonoBehaviour
             {
                 GameRules.Instance.PerGrubuKaydet(0, PerTuru.Seri, per, acilanAlan);
             }
+            if (YandanAlmaYoneticisi.Instance != null) YandanAlmaYoneticisi.Instance.AcilanSeriGrubuKaydet(per);
         }
 
         TumAcilanPerleriHizala();

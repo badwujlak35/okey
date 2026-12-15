@@ -3,8 +3,8 @@
   "WorkspaceRootPath": "C:\\Users\\badwu\\Desktop\\okey\\okey\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey\\okey\\assets\\scripts\\tile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\tile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\YandanAlmaYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Scripts\\YandanAlmaYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -19,14 +19,14 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "Tile.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\Tile.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\Tile.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\Tile.cs",
-              "RelativeToolTip": "Assets\\Scripts\\Tile.cs",
-              "ViewState": "AgIAAEEAAAAAAAAAAAAuwGIAAAABAAAAAAAAAA==",
+              "Title": "YandanAlmaYoneticisi.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\YandanAlmaYoneticisi.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\YandanAlmaYoneticisi.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\YandanAlmaYoneticisi.cs",
+              "RelativeToolTip": "Assets\\Scripts\\YandanAlmaYoneticisi.cs",
+              "ViewState": "AgIAAEQBAAAAAAAAAAAuwGUBAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-14T18:31:28.915Z",
+              "WhenOpened": "2026-12-15T00:43:09.67Z",
               "EditorCaption": "",
               "OwnerCaption": "%3"
             }

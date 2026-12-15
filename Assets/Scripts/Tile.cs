@@ -9,6 +9,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
 {
     public int sayi; public int renk; public bool okeyMi = false; public bool sahteOkeyMi = false;
     public Transform slotParent; [HideInInspector] public bool atildi = false;
+    [HideInInspector] public Transform ilkKaynakAtmaAlani;
     [Header("Ayarlar")] public float slotYakalamaMesafesi = 140f; public Vector2 istakaTasBoyutu = new Vector2(80f, 100f);
     [Header("Per Surukleme ve Acma Ayarlari")] public bool perGrubunuBeraberSurukle = true; public bool altPerUzunluguAktif = false; [Range(3, 13)] public int hedefPerUzunlugu = 3;
     [Header("Yazi Stili")] public float normalYaziBoyutu = 42f; public float sahteYaziBoyutu = 32f; [Range(0f, 0.25f)] public float yaziOutlineKalinligi = 0.18f;
@@ -54,8 +55,6 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
             { myIndex = i; break; }
         }
         if (myIndex < 0) return sonuc;
-
-        // SADECE SOLA BAK - SAĞDAKİ TAŞ TUTULUNCA ÇİFT KALKAR
         if (myIndex > 0)
         {
             var solSlot = masa.slotlar[myIndex - 1];
@@ -64,26 +63,75 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
                 var t = solSlot.GetChild(0).GetComponent<Tile>();
                 if (t != null && t.sayi == this.sayi && t.renk == this.renk)
                 {
-                    sonuc.Add(t); // soldaki
-                    sonuc.Add(this); // sağdaki (tuttuğun)
-                    return sonuc;
+                    sonuc.Add(t); sonuc.Add(this); return sonuc;
                 }
             }
         }
-        return new List<Tile>(); // Soldan tuttuysan boş döner, tek kalkar
+        return new List<Tile>();
     }
 
     bool PerAcmaAlanindaMi(PointerEventData eventData) { Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : eventData.pressEventCamera; if (SeriAcici.Instance != null && SeriAcici.Instance.acilanAlan != null) { RectTransform seriRect = SeriAcici.Instance.acilanAlan.GetComponent<RectTransform>(); if (seriRect != null && RectTransformUtility.RectangleContainsScreenPoint(seriRect, eventData.position, cam)) return true; } if (masa != null && masa.ortaAlan != null) { RectTransform ortaRect = masa.ortaAlan.GetComponent<RectTransform>(); if (ortaRect != null && RectTransformUtility.RectangleContainsScreenPoint(ortaRect, eventData.position, cam)) return true; } return false; }
-    bool PerGrubunuMasadaAc() { if (beraberSuruklenenGrup.Count < 3 || masa == null) return false; int okeySayi = masa.okeySayi; int okeyRenk = masa.okeyRenk; int puan; if (!PerDogrulayici.SeriMi(beraberSuruklenenGrup, okeySayi, okeyRenk, out puan)) return false; if (SeriAcici.Instance == null) return false; var acilacakPer = new List<Tile>(beraberSuruklenenGrup); foreach (var t in acilacakPer) { if (t == null) continue; Transform vurgu = t.transform.Find("IslekVurgusu"); if (vurgu != null) Destroy(vurgu.gameObject); t.slotParent = null; t.atildi = false; } SeriAcici.Instance.acilanPerler.Add(acilacakPer); if (GameRules.Instance != null) { GameRules.Instance.PerGrubuKaydet(0, PerTuru.Seri, acilacakPer, SeriAcici.Instance.acilanAlan); GameRules.Instance.oyuncuActiMi = true; } masa.elAcildiMi = true; SeriAcici.Instance.TumAcilanPerleriHizala(); if (AcmaEkraniYoneticisi.Instance != null) { AcmaEkraniYoneticisi.Instance.acilanSeriAlani = SeriAcici.Instance.acilanAlan; AcmaEkraniYoneticisi.Instance.AcmaAnimasyonunuBaslat(SeriAcici.Instance.acilanAlan, new Vector2(-590f, 115f)); } beraberSuruklenenGrup.Clear(); grupEskiDurumlari.Clear(); return true; }
+    bool PerGrubunuMasadaAc() { if (beraberSuruklenenGrup.Count < 3 || masa == null) return false; int okeySayi = masa.okeySayi; int okeyRenk = masa.okeyRenk; int puan; if (!PerDogrulayici.SeriMi(beraberSuruklenenGrup, okeySayi, okeyRenk, out puan)) return false; if (SeriAcici.Instance == null) return false; var acilacakPer = new List<Tile>(beraberSuruklenenGrup); foreach (var t in acilacakPer) { if (t == null) continue; Transform vurgu = t.transform.Find("IslekVurgusu"); if (vurgu != null) Destroy(vurgu.gameObject); t.slotParent = null; t.atildi = false; } SeriAcici.Instance.acilanPerler.Add(acilacakPer); if (YandanAlmaYoneticisi.Instance != null) YandanAlmaYoneticisi.Instance.GrupAcmaVeyaIslemedeKullanildi(acilacakPer); if (GameRules.Instance != null) { GameRules.Instance.PerGrubuKaydet(0, PerTuru.Seri, acilacakPer, SeriAcici.Instance.acilanAlan); GameRules.Instance.oyuncuActiMi = true; } masa.elAcildiMi = true; SeriAcici.Instance.TumAcilanPerleriHizala(); if (AcmaEkraniYoneticisi.Instance != null) { AcmaEkraniYoneticisi.Instance.acilanSeriAlani = SeriAcici.Instance.acilanAlan; AcmaEkraniYoneticisi.Instance.AcmaAnimasyonunuBaslat(SeriAcici.Instance.acilanAlan, new Vector2(-590f, 115f)); } beraberSuruklenenGrup.Clear(); grupEskiDurumlari.Clear(); return true; }
     void GrubuEskiYerineDondur() { foreach (var kvp in grupEskiDurumlari) { Tile t = kvp.Key; if (t == null) continue; var (eskiSlot, eskiPos, eskiBoyut, eskiOlcek) = kvp.Value; t.transform.SetParent(eskiSlot != null ? eskiSlot : t.slotParent, false); t.slotParent = eskiSlot; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { tRt.anchoredPosition = eskiSlot != null ? Vector2.zero : eskiPos; tRt.sizeDelta = eskiBoyut; tRt.localScale = eskiOlcek; } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = true; tCg.interactable = true; tCg.alpha = 1f; } } beraberSuruklenenGrup.Clear(); grupEskiDurumlari.Clear(); }
     void GrubuIstakadaSlotlaraYerlestir() { if (beraberSuruklenenGrup.Count == 0 || masa == null || masa.slotlar == null) { GrubuEskiYerineDondur(); return; } Transform hedefSlot = EnYakinSlotuBul() ?? EnYakinBosSlotuBul(); if (hedefSlot == null) { GrubuEskiYerineDondur(); return; } int baslangicIdx = masa.slotlar.IndexOf(hedefSlot); if (baslangicIdx < 0) baslangicIdx = 0; int anaIdx = beraberSuruklenenGrup.IndexOf(this); if (anaIdx < 0) anaIdx = 0; int ilkSlotIdx = Mathf.Clamp(baslangicIdx - anaIdx, 0, Mathf.Max(0, masa.slotlar.Count - beraberSuruklenenGrup.Count)); foreach (var t in beraberSuruklenenGrup) { if (t == null) continue; t.transform.SetParent(masa.benimAlan != null ? masa.benimAlan : canvas.transform, false); } int yerlestirilen = 0; for (int i = 0; i < beraberSuruklenenGrup.Count; i++) { Tile t = beraberSuruklenenGrup[i]; if (t == null) continue; Transform uygunSlot = null; for (int sIdx = ilkSlotIdx + i; sIdx < masa.slotlar.Count; sIdx++) { var aday = masa.slotlar[sIdx]; if (aday != null && aday.childCount == 0) { uygunSlot = aday; break; } } if (uygunSlot == null) uygunSlot = EnYakinBosSlotuBul(); if (uygunSlot == null) { GrubuEskiYerineDondur(); return; } t.transform.SetParent(uygunSlot, false); t.slotParent = uygunSlot; t.atildi = false; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { tRt.anchoredPosition = Vector2.zero; tRt.sizeDelta = istakaTasBoyutu; tRt.localScale = Vector3.one; tRt.localRotation = Quaternion.identity; } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = true; tCg.interactable = true; tCg.alpha = 1f; } yerlestirilen++; } if (yerlestirilen == 0) { GrubuEskiYerineDondur(); return; } beraberSuruklenenGrup.Clear(); grupEskiDurumlari.Clear(); }
     bool ArayaKaydirarakYerlestir(int hedefIndex) { if (masa == null || masa.slotlar == null) return false; if (hedefIndex < 0 || hedefIndex >= masa.slotlar.Count) return false; if (masa.slotlar[hedefIndex].childCount == 0) { SlotaYerlestir(masa.slotlar[hedefIndex], istakaTasBoyutu, Vector3.one); return true; } int bosIndex = -1; for (int i = hedefIndex; i < masa.slotlar.Count; i++) { if (masa.slotlar[i].childCount == 0) { bosIndex = i; break; } } if (bosIndex != -1) { for (int i = bosIndex; i > hedefIndex; i--) { var onceki = masa.slotlar[i - 1]; var simdiki = masa.slotlar[i]; if (onceki.childCount > 0) { Transform t = onceki.GetChild(0); t.SetParent(simdiki, false); var tc = t.GetComponent<Tile>(); if (tc != null) tc.slotParent = simdiki; RectTransform rt = t.GetComponent<RectTransform>(); if (rt != null) { rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one; rt.sizeDelta = istakaTasBoyutu; } } } SlotaYerlestir(masa.slotlar[hedefIndex], istakaTasBoyutu, Vector3.one); return true; } bosIndex = -1; for (int i = hedefIndex; i >= 0; i--) { if (masa.slotlar[i].childCount == 0) { bosIndex = i; break; } } if (bosIndex != -1) { for (int i = bosIndex; i < hedefIndex; i++) { var sonraki = masa.slotlar[i + 1]; var simdiki = masa.slotlar[i]; if (sonraki.childCount > 0) { Transform t = sonraki.GetChild(0); t.SetParent(simdiki, false); var tc = t.GetComponent<Tile>(); if (tc != null) tc.slotParent = simdiki; RectTransform rt = t.GetComponent<RectTransform>(); if (rt != null) { rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one; rt.sizeDelta = istakaTasBoyutu; } } } SlotaYerlestir(masa.slotlar[hedefIndex], istakaTasBoyutu, Vector3.one); return true; } Transform hedefSlot = masa.slotlar[hedefIndex]; if (hedefSlot.childCount > 0 && slotParent != null) { Transform digerTas = hedefSlot.GetChild(0); digerTas.SetParent(slotParent, false); Tile digerTile = digerTas.GetComponent<Tile>(); if (digerTile != null) digerTile.slotParent = slotParent; RectTransform digerRect = digerTas.GetComponent<RectTransform>(); if (digerRect != null) { digerRect.anchoredPosition = Vector2.zero; digerRect.localScale = Vector3.one; digerRect.sizeDelta = istakaTasBoyutu; } SlotaYerlestir(hedefSlot, istakaTasBoyutu, Vector3.one); return true; } return false; }
 
+    bool MasadaAcikPerTasiMi()
+    {
+        if (transform.parent == null) return false;
+        if (SeriAcici.Instance != null && SeriAcici.Instance.acilanAlan != null)
+            if (transform.IsChildOf(SeriAcici.Instance.acilanAlan)) return true;
+        if (CiftAcici.Instance != null && CiftAcici.Instance.acilanCiftAlani != null)
+            if (transform.IsChildOf(CiftAcici.Instance.acilanCiftAlani)) return true;
+        if (MasaYoneticisi.Instance != null && MasaYoneticisi.Instance.ortaAlan != null)
+            if (transform.IsChildOf(MasaYoneticisi.Instance.ortaAlan)) return true;
+        if (IslemeYoneticisi.Instance != null && IslemeYoneticisi.Instance.islemeAlani != null)
+            if (transform.IsChildOf(IslemeYoneticisi.Instance.islemeAlani)) return true;
+        if (GameRules.Instance != null && GameRules.Instance.masadakiPerler != null)
+        {
+            foreach (var g in GameRules.Instance.masadakiPerler)
+                if (g != null && g.perTaslari != null && g.perTaslari.Contains(this)) return true;
+        }
+        return false;
+    }
+
+    public void EtkilesimiAc()
+    {
+        enabled = true;
+        gameObject.SetActive(true);
+        if (cg == null) cg = GetComponent<CanvasGroup>();
+        if (cg != null)
+        {
+            cg.blocksRaycasts = true;
+            cg.interactable = true;
+            cg.alpha = 1f;
+        }
+        var img = GetComponent<Image>();
+        if (img != null)
+        {
+            img.enabled = true;
+            img.raycastTarget = true;
+        }
+    }
+
     public void OnBeginDrag(PointerEventData eventData)
     {
+        if (MasadaAcikPerTasiMi())
+        {
+            surukleniyor = false;
+            return;
+        }
+
         surukleniyor = false; beraberSuruklenenGrup.Clear(); grupEskiDurumlari.Clear();
         if (masa == null) masa = FindObjectOfType<MasaYoneticisi>(); if (canvas == null) canvas = FindObjectOfType<Canvas>(); if (rect == null) rect = GetComponent<RectTransform>();
         if (YandanAlmaEngelliMi()) return;
+
+        if (atildi && transform.parent != null &&
+            (transform.parent.GetComponent<AtmaAlani>() != null || transform.parent.name.ToLower().Contains("atilan")))
+        {
+            ilkKaynakAtmaAlani = transform.parent;
+        }
+
         if (IslemeYoneticisi.Instance != null && !atildi) IslemeYoneticisi.Instance.TasiSec(this);
         surukleniyor = true; slotParent = transform.parent;
 
@@ -107,10 +155,79 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
     }
 
     public void OnDrag(PointerEventData eventData) { if (!surukleniyor || rect == null || canvas == null) return; Vector2 delta = eventData.delta / canvas.scaleFactor; if (beraberSuruklenenGrup.Count > 0) { foreach (var t in beraberSuruklenenGrup) { if (t == null) continue; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) tRt.anchoredPosition += delta; } return; } rect.anchoredPosition += delta; }
-    public void OnEndDrag(PointerEventData eventData) { if (!surukleniyor) return; surukleniyor = false; if (rect == null) rect = GetComponent<RectTransform>(); if (masa == null) masa = FindObjectOfType<MasaYoneticisi>(); if (beraberSuruklenenGrup.Count > 0) { if (PerAcmaAlanindaMi(eventData) && PerGrubunuMasadaAc()) return; GrubuIstakadaSlotlaraYerlestir(); return; } if (cg != null) { cg.blocksRaycasts = true; cg.alpha = 1f; } if (atildi) { if (YandanAlmaEngelliMi()) { EskiYerineDon(); return; } Transform hedefSlot = EnYakinBosSlotuBul(); if (hedefSlot != null) { SlotaYerlestir(hedefSlot, istakaTasBoyutu, Vector3.one); atildi = false; if (GameRules.Instance != null) GameRules.Instance.OyuncuYandanAldi(); } else EskiYerineDon(); return; } AtmaAlani atmaAlani = AtmaAlaniUzerindeMi(eventData); if (atmaAlani != null) { if (!atmaAlani.TasiBirak(this)) EskiYerineDon(); return; } if (IslemeYoneticisi.Instance != null) { Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : eventData.pressEventCamera; if (IslemeYoneticisi.Instance.MasayaBirakildigindaIsle(this, eventData.position, cam)) { return; } } Transform enYakinSlot = EnYakinSlotuBul(); if (enYakinSlot != null) { int hedefIdx = masa.slotlar.IndexOf(enYakinSlot); if (hedefIdx >= 0) { if (!ArayaKaydirarakYerlestir(hedefIdx)) EskiYerineDon(); } else SlotaYerlestir(enYakinSlot, istakaTasBoyutu, Vector3.one); } else EskiYerineDon(); }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        if (!surukleniyor) return;
+        surukleniyor = false;
+        if (rect == null) rect = GetComponent<RectTransform>();
+        if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
+        if (beraberSuruklenenGrup.Count > 0) { if (PerAcmaAlanindaMi(eventData) && PerGrubunuMasadaAc()) return; GrubuIstakadaSlotlaraYerlestir(); return; }
+        EtkilesimiAc();
+
+        if (atildi)
+        {
+            if (YandanAlmaEngelliMi()) { EskiYerineDon(); return; }
+            Transform hedefSlot = EnYakinBosSlotuBul();
+            if (hedefSlot != null)
+            {
+                if (YandanAlmaYoneticisi.Instance != null)
+                    YandanAlmaYoneticisi.Instance.YandanTasAlindi(this, botMu: false);
+                SlotaYerlestir(hedefSlot, istakaTasBoyutu, Vector3.one);
+                atildi = false;
+                if (GameRules.Instance != null) GameRules.Instance.OyuncuYandanAldi();
+                if (masa != null) masa.TasCekildi();
+            }
+            else EskiYerineDon();
+            return;
+        }
+
+        AtmaAlani atmaAlani = AtmaAlaniUzerindeMi(eventData);
+        if (atmaAlani != null)
+        {
+            if (YandanAlmaYoneticisi.Instance != null &&
+                YandanAlmaYoneticisi.Instance.AcilmadanTasAtilamazKontrolVeGeriDonus())
+            {
+                return;
+            }
+
+            if (!atmaAlani.TasiBirak(this)) EskiYerineDon();
+            return;
+        }
+
+        if (IslemeYoneticisi.Instance != null) { Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : eventData.pressEventCamera; if (IslemeYoneticisi.Instance.MasayaBirakildigindaIsle(this, eventData.position, cam)) { return; } }
+        Transform enYakinSlot = EnYakinSlotuBul();
+        if (enYakinSlot != null) { int hedefIdx = masa.slotlar.IndexOf(enYakinSlot); if (hedefIdx >= 0) { if (!ArayaKaydirarakYerlestir(hedefIdx)) EskiYerineDon(); } else SlotaYerlestir(enYakinSlot, istakaTasBoyutu, Vector3.one); }
+        else EskiYerineDon();
+    }
+
     Transform EnYakinSlotuBul() { if (masa == null || masa.slotlar == null) return null; Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : null; foreach (var slot in masa.slotlar) { if (slot == null) continue; RectTransform slotRt = slot.GetComponent<RectTransform>(); if (slotRt != null && RectTransformUtility.RectangleContainsScreenPoint(slotRt, rect.position, cam)) return slot; } Transform enYakin = null; float enKisaMesafe = float.MaxValue; foreach (var slot in masa.slotlar) { if (slot == null) continue; float mesafe = Vector2.Distance(rect.position, slot.position); if (mesafe < enKisaMesafe) { enKisaMesafe = mesafe; enYakin = slot; } } float maxMesafe = 120f * (canvas != null ? canvas.scaleFactor : 1f); if (enKisaMesafe > maxMesafe) return null; return enYakin; }
     Transform EnYakinBosSlotuBul() { if (masa == null || masa.slotlar == null) return null; foreach (var slot in masa.slotlar) { if (slot != null && slot.childCount == 0) return slot; } return null; }
-    AtmaAlani AtmaAlaniUzerindeMi(PointerEventData eventData) { if (eventData.pointerEnter != null) { AtmaAlani alan = eventData.pointerEnter.GetComponentInParent<AtmaAlani>(); if (alan != null) return alan; } AtmaAlani sahnedekiAlan = FindObjectOfType<AtmaAlani>(); if (sahnedekiAlan != null) { RectTransform alanRect = sahnedekiAlan.GetComponent<RectTransform>(); if (alanRect != null && RectTransformUtility.RectangleContainsScreenPoint(alanRect, eventData.position, eventData.pressEventCamera)) return sahnedekiAlan; } return null; }
+
+    AtmaAlani AtmaAlaniUzerindeMi(PointerEventData eventData)
+    {
+        if (eventData.pointerEnter != null)
+        {
+            AtmaAlani alan = eventData.pointerEnter.GetComponentInParent<AtmaAlani>();
+            if (alan != null) return alan;
+        }
+
+        Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            ? canvas.worldCamera
+            : eventData.pressEventCamera;
+
+        AtmaAlani[] tumAlanlar = FindObjectsOfType<AtmaAlani>();
+        foreach (var alan in tumAlanlar)
+        {
+            if (alan == null) continue;
+            RectTransform alanRect = alan.GetComponent<RectTransform>();
+            if (alanRect != null && RectTransformUtility.RectangleContainsScreenPoint(alanRect, eventData.position, cam))
+                return alan;
+        }
+
+        return null;
+    }
+
     void SlotaYerlestir(Transform hedefSlot, Vector2 boyut, Vector3 olcek) { transform.SetParent(hedefSlot, false); slotParent = hedefSlot; rect.anchoredPosition = Vector2.zero; rect.localScale = olcek; rect.sizeDelta = boyut; }
-    void EskiYerineDon() { if (slotParent != null) transform.SetParent(slotParent, false); rect.anchoredPosition = Vector2.zero; rect.localScale = Vector3.one; rect.sizeDelta = istakaTasBoyutu; }
+    void EskiYerineDon() { EtkilesimiAc(); if (slotParent != null) transform.SetParent(slotParent, false); rect.anchoredPosition = Vector2.zero; rect.localScale = Vector3.one; rect.sizeDelta = istakaTasBoyutu; }
 }
