@@ -1723,6 +1723,7 @@ GameObject:
   - component: {fileID: 737585867}
   - component: {fileID: 737585868}
   - component: {fileID: 737585869}
+  - component: {fileID: 737585870}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1784,6 +1785,9 @@ MonoBehaviour:
   gostergeRenk: 0
   okeySayi: 0
   okeyRenk: 0
+  neonMavi: {r: 0.05, g: 0.75, b: 1, a: 1}
+  istakaKoyuLacivert: {r: 0.02, g: 0.08, b: 0.22, a: 1}
+  botTasArkasi: {r: 0.05, g: 0.45, b: 0.25, a: 1}
 --- !u!114 &737585859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1977,6 +1981,25 @@ MonoBehaviour:
   isimGirmeKutusu: {fileID: 0}
   altinRengi: {r: 0.83137256, g: 0.6862745, b: 0.21568628, a: 1}
   avatarArkaPlan: {r: 0.1764706, g: 0.43137255, b: 0.27450982, a: 1}
+--- !u!114 &737585870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12e54a015e2c1d946b68f46566d6bc8b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElBitmeYoneticisi
+  elBittiMi: 0
+  bitenOyuncuIndex: -1
+  bitenOyuncuAdi: 
+  bitmeTuru: 0
+  otomatikPanelOlustur: 1
+  bitisPaneli: {fileID: 0}
+  bitisBilgiYazisi: {fileID: 0}
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0

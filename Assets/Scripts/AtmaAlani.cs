@@ -88,6 +88,8 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
         if (GameRules.Instance != null)
         {
             GameRules.Instance.OyuncuAtti();
+            if (ElBitmeYoneticisi.Instance != null)
+                ElBitmeYoneticisi.Instance.OyuncuTasAttiKontrol(0, MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.benimAlan : null);
             GameRules.Instance.SiraGecti();
         }
 
