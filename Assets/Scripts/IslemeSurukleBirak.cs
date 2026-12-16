@@ -39,7 +39,6 @@ public class IslemeSurukleBirak : MonoBehaviour, IPointerDownHandler, IBeginDrag
             foreach (var g in GameRules.Instance.masadakiPerler)
                 if (g != null && g.perTaslari != null && g.perTaslari.Contains(tile)) return true;
         }
-        // YENİ EKLENEN KISIM - BURASI TIKLANIR BUG'INI ÇÖZÜYOR
         if (tile != null && tile.transform.parent != null)
         {
             string parentName = tile.transform.parent.name.ToLower();
@@ -52,7 +51,6 @@ public class IslemeSurukleBirak : MonoBehaviour, IPointerDownHandler, IBeginDrag
     {
         if (tile == null || !tile.enabled) return;
 
-        // *** FIX: Masadaki taşı sürüklemeyi engelle! ***
         if (MasadaAcikPerTasiMi())
         {
             return;
@@ -69,7 +67,6 @@ public class IslemeSurukleBirak : MonoBehaviour, IPointerDownHandler, IBeginDrag
     public void OnDrag(PointerEventData eventData)
     {
         if (tile == null || !tile.enabled || rectTransform == null) return;
-        // Masadaysa sürükleme
         if (MasadaAcikPerTasiMi()) return;
         float olcek = kokCanvas != null ? kokCanvas.scaleFactor : 1f;
         rectTransform.anchoredPosition += eventData.delta / olcek;

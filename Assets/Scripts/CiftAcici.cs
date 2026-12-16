@@ -19,7 +19,6 @@ public class CiftAcici : MonoBehaviour
     public int minimumCiftSayisi = 5;
     public bool acilanTaslariSerbestSurukle = true;
 
-    // Masada açık olan tüm çiftleri tutar (ÇİFT İŞLE ve BOTLAR için)
     public List<List<Tile>> acilanCiftler = new List<List<Tile>>();
     public bool ciftAcildiMi = false;
 
@@ -65,6 +64,165 @@ public class CiftAcici : MonoBehaviour
         rt.anchoredPosition = new Vector2(560f, 115f);
         rt.sizeDelta = new Vector2(760f, 680f);
         acilanCiftAlani = go.transform;
+    }
+
+    public bool TasGercekOkeyMi(Tile t)
+    {
+        if (t == null || t.sahteOkeyMi) return false;
+        int okeySayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeySayi : 0;
+        int okeyRenk = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeyRenk : -1;
+        return t.okeyMi || (t.sayi == okeySayi && t.renk == okeyRenk);
+    }
+
+    // Istakada okey yanındaki taşın çift sayılabilmesi için kontrol (açık çiftlere eklemez)
+    public bool IstakadaCiftSayilirMi(Tile tasA, Tile tasB)
+    {
+        if (tasA == null || tasB == null || tasA == tasB) return false;
+        if (TasGercekOkeyMi(tasA) || TasGercekOkeyMi(tasB)) return true;
+        return tasA.sayi == tasB.sayi && tasA.renk == tasB.renk;
+    }
+
+    public bool ElleCiftIsle(Tile gelenTas, Vector2 ekranPozisyonu, Camera kam)
+    {
+        if (gelenTas == null) return false;
+        acilanCiftler.RemoveAll(c => c == null || c.Count == 0);
+        if (acilanCiftAlani == null || acilanCiftler.Count == 0) return false;
+
+        // Sadece gerçekten açılmış (AcilanCiftAlani altında duran) bir çiftin üzerine bırakıldıysa çalışsın
+        List<Tile> hedefCift = null;
+        float enKisaMesafe = 110f;
+
+        foreach (var cift in acilanCiftler)
+        {
+            if (cift == null || cift.Count == 0) continue;
+            bool acilmisCiftMi = cift.Any(t => t != null && t.transform.parent == acilanCiftAlani);
+            if (!acilmisCiftMi) continue;
+
+            foreach (var ciftTasi in cift)
+            {
+                if (ciftTasi == null || ciftTasi == gelenTas) continue;
+                var rt = ciftTasi.GetComponent<RectTransform>();
+                if (rt == null) continue;
+
+                Vector2 tasEkranPos = RectTransformUtility.WorldToScreenPoint(kam, rt.position);
+                float mesafe = Vector2.Distance(ekranPozisyonu, tasEkranPos);
+                if (mesafe < enKisaMesafe)
+                {
+                    enKisaMesafe = mesafe;
+                    hedefCift = cift;
+                }
+            }
+        }
+
+        if (hedefCift == null) return false;
+
+        if (CiftTasIsleVeOkeyAl(gelenTas, hedefCift))
+            return true;
+
+        bool hedefeOkeyVar = hedefCift.Any(TasGercekOkeyMi);
+        var normalTas = hedefCift.FirstOrDefault(t => t != null && !TasGercekOkeyMi(t));
+
+        bool eslesiyorMu = TasGercekOkeyMi(gelenTas)
+            || hedefeOkeyVar
+            || (normalTas != null && gelenTas.sayi == normalTas.sayi && gelenTas.renk == normalTas.renk);
+
+        if (!eslesiyorMu) return false;
+
+        if (!hedefCift.Contains(gelenTas))
+            hedefCift.Add(gelenTas);
+
+        gelenTas.atildi = false;
+        gelenTas.slotParent = null;
+        gelenTas.transform.SetParent(acilanCiftAlani, false);
+        gelenTas.RengiGuncelle();
+
+        if (GameRules.Instance != null)
+            GameRules.Instance.MasadakiCiftGrubunuGuncelle(hedefCift);
+
+        TumAcilanCiftleriHizala();
+        Debug.Log($"[ELLE ÇİFT İŞLE] ({gelenTas.sayi},{gelenTas.renk}) açılan çifte işlendi.");
+        return true;
+    }
+
+    bool CiftteOkeyVarMi(List<Tile> cift, out Tile okeyTas, out int temsilSayi, out int temsilRenk)
+    {
+        okeyTas = null;
+        temsilSayi = -1;
+        temsilRenk = -1;
+        if (cift == null || cift.Count < 2) return false;
+
+        var okeyler = cift.Where(t => t != null && TasGercekOkeyMi(t)).ToList();
+        var normalTaslar = cift.Where(t => t != null && !TasGercekOkeyMi(t)).ToList();
+
+        if (okeyler.Count == 0 || normalTaslar.Count == 0) return false;
+
+        okeyTas = okeyler[0];
+        temsilSayi = normalTaslar[0].sayi;
+        temsilRenk = normalTaslar[0].renk;
+        return true;
+    }
+
+    public bool CiftTasIsleVeOkeyAl(Tile gelenTas, List<Tile> hedefCift)
+    {
+        if (gelenTas == null || hedefCift == null || hedefCift.Count < 2) return false;
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) return false;
+
+        if (!CiftteOkeyVarMi(hedefCift, out Tile okeyTas, out int temsilSayi, out int temsilRenk))
+            return false;
+
+        if (gelenTas == okeyTas) return false;
+        if (gelenTas.sayi != temsilSayi || gelenTas.renk != temsilRenk) return false;
+
+        Transform bosSlot = null;
+        foreach (var s in masa.slotlar)
+        {
+            if (s != null && s.childCount == 0) { bosSlot = s; break; }
+        }
+        if (bosSlot == null)
+        {
+            Debug.LogWarning("Okeyi geri almak için ıstakada boş slot yok!");
+            return false;
+        }
+
+        int okeyIdx = hedefCift.IndexOf(okeyTas);
+        if (okeyIdx >= 0) hedefCift[okeyIdx] = gelenTas;
+        else hedefCift.Add(gelenTas);
+
+        gelenTas.atildi = false;
+        gelenTas.slotParent = null;
+        gelenTas.transform.SetParent(acilanCiftAlani, false);
+        gelenTas.RengiGuncelle();
+
+        okeyTas.transform.SetParent(bosSlot, false);
+        okeyTas.slotParent = bosSlot;
+        okeyTas.atildi = false;
+        okeyTas.tersDonmusMu = false;
+
+        var okeyKapali = okeyTas.GetComponent<OkeyKapali>();
+        if (okeyKapali != null) Destroy(okeyKapali);
+
+        okeyTas.RengiGuncelle();
+        var okeyImg = okeyTas.GetComponent<Image>();
+        if (okeyImg != null && !okeyTas.sahteOkeyMi) okeyImg.color = Color.white;
+
+        var okeyRt = okeyTas.GetComponent<RectTransform>();
+        if (okeyRt != null)
+        {
+            okeyRt.anchoredPosition = Vector2.zero;
+            okeyRt.localScale = Vector3.one;
+            okeyRt.sizeDelta = new Vector2(80, 100);
+            okeyRt.localRotation = Quaternion.identity;
+        }
+
+        if (GameRules.Instance != null)
+        {
+            GameRules.Instance.MasadakiCiftGrubunuGuncelle(hedefCift);
+        }
+
+        TumAcilanCiftleriHizala();
+        Debug.Log($"[ÇİFT İŞLE + OKEY AL] ({gelenTas.sayi},{gelenTas.renk}) çifte işlendi, okey ıstakaya alındı!");
+        return true;
     }
 
     public void CiftAc()
@@ -167,6 +325,7 @@ public class CiftAcici : MonoBehaviour
 
     public void TumAcilanCiftleriHizala()
     {
+        acilanCiftler.RemoveAll(c => c == null || c.Count == 0);
         if (acilanCiftAlani == null) return;
         SabitOlculeriUygula();
 

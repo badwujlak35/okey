@@ -147,14 +147,12 @@ public class SeriAcici : MonoBehaviour
         return t.sayi;
     }
 
-    // DEĞİŞTİ - 101 KURALI: Per içini okeyin gerçek yerine göre sırala
     void Peri101KuralinaGoreSirala(List<Tile> per)
     {
         if (per == null || per.Count < 2) return;
         int okeySayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeySayi : 0;
         int okeyRenk = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeyRenk : -1;
 
-        // Aynı sayı grubuysa (7-7-7) sıralama değişmez
         var normal = per.Where(t => t != null && !PerDogrulayici.JokerMi(t, okeySayi, okeyRenk)).ToList();
         if (normal.Count > 0 && normal.All(t => t.sayi == normal[0].sayi)) return;
 
@@ -205,7 +203,6 @@ public class SeriAcici : MonoBehaviour
         return sonuc;
     }
 
-    // DEĞİŞTİ - 101: Okey 14 olamaz, puan 13'ü geçemez
     public int PerlerinToplamPuaniniHesapla(List<List<Tile>> perler)
     {
         if (perler == null || perler.Count == 0) return 0;
@@ -215,7 +212,6 @@ public class SeriAcici : MonoBehaviour
         {
             if (per == null || per.Count < 3) continue;
 
-            // PerDogrulayici'nin 101 hesabını kullan, 14 hatası olmasın
             int okeySayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeySayi : 0;
             int okeyRenk = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeyRenk : -1;
             int puan;
@@ -256,7 +252,6 @@ public class SeriAcici : MonoBehaviour
                 int ilkSayi = TasGercekSayisi(sirali[0]);
                 for (int k = 0; k < kalanOkey; k++)
                 {
-                    // 101: 13'ten sonraya okey konmaz, önce başa bak
                     if (ilkSayi - 1 >= 1 && sonSayi == 13)
                     {
                         ilkSayi--;
@@ -359,7 +354,6 @@ public class SeriAcici : MonoBehaviour
 
         foreach (var per in yeniSeriPerler)
         {
-            // DEĞİŞTİ - Açmadan önce 101'e göre sırala
             Peri101KuralinaGoreSirala(per);
             acilanPerler.Add(per);
             acilanToplamTas += per.Count;
@@ -410,7 +404,6 @@ public class SeriAcici : MonoBehaviour
             var per = acilanPerler[perIndex];
             if (per == null || per.Count == 0) continue;
 
-            // DEĞİŞTİ - Dizmeden önce 101'e göre sırala (okey 11 olarak başta)
             Peri101KuralinaGoreSirala(per);
 
             int sutun = perIndex / sutunBasinaSatir;
@@ -425,18 +418,41 @@ public class SeriAcici : MonoBehaviour
                 Tile tile = per[i];
                 if (tile == null) continue;
 
+                tile.gameObject.SetActive(true);
                 tile.enabled = true;
                 tile.transform.SetParent(acilanAlan, false);
                 tile.slotParent = null;
                 tile.atildi = false;
+                tile.tersDonmusMu = false;
+
+                var kapali = tile.GetComponent<OkeyKapali>();
+                if (kapali != null) Destroy(kapali);
+
+                var yazi = tile.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+                if (yazi != null)
+                {
+                    yazi.gameObject.SetActive(true);
+                    yazi.enabled = true;
+                }
+
+                var img = tile.GetComponent<Image>();
+                if (img != null) img.enabled = true;
+
+                // Okey her zaman kendi gerçek renginde ve sayısında kalsın
                 tile.RengiGuncelle();
+                if (img != null && !tile.sahteOkeyMi)
+                {
+                    img.color = Color.white;
+                }
 
                 RectTransform rt = tile.GetComponent<RectTransform>();
                 if (rt != null)
                 {
                     rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
                     rt.sizeDelta = acilanTasBoyutu;
-                    rt.anchoredPosition = new Vector2(baslangicX + i * tasAraligiX, yPos);
+                    float hedefX = Mathf.Clamp(baslangicX + i * tasAraligiX, -340f, 340f);
+                    float hedefY = Mathf.Clamp(yPos, -320f, 320f);
+                    rt.anchoredPosition = new Vector2(hedefX, hedefY);
                     rt.localScale = Vector3.one;
                     rt.localRotation = Quaternion.identity;
                     rt.localEulerAngles = Vector3.zero;
@@ -450,7 +466,6 @@ public class SeriAcici : MonoBehaviour
                     cg.alpha = 1f;
                 }
 
-                var img = tile.GetComponent<Image>();
                 if (img != null) img.raycastTarget = acilanTaslariSerbestSurukle;
             }
         }

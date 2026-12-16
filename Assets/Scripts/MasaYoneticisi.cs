@@ -56,7 +56,6 @@ public class MasaYoneticisi : MonoBehaviour
         }
         else { tile.okeyMi = false; tile.OkeyOlarakIsaretle(false); }
     }
-    // DEĞİŞTİ - OKEY SARI KALIYOR, BEYAZA ÇEVİRMİYOR
     void OnYuzuAc(GameObject tasObj)
     {
         if (tasObj == null) return;
@@ -69,7 +68,6 @@ public class MasaYoneticisi : MonoBehaviour
         if (img != null)
         {
             img.enabled = true;
-            // Okey ise rengini Tile.cs ayarlasın, beyaz yapma!
             if (!okeyMi) img.color = Color.white;
         }
         foreach (Transform child in tasObj.transform)
@@ -146,7 +144,33 @@ public class MasaYoneticisi : MonoBehaviour
         var desteScript = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
         if (desteScript == null && desteYeri != null) { desteScript = desteYeri.gameObject.AddComponent<DesteYeri>(); desteScript.desteAlan = desteYeri; }
         if (desteScript != null) desteScript.DesteyiKur(kalanList);
-        foreach (var tile in EldekiTaslariAl()) { if (tile != null && tile.okeyMi && !tile.sahteOkeyMi) { tile.tersDonmusMu = true; if (tile.GetComponent<OkeyKapali>() == null) tile.gameObject.AddComponent<OkeyKapali>(); } }
+
+        int okeySayaci = 0;
+        foreach (var tile in EldekiTaslariAl())
+        {
+            if (tile == null || tile.sahteOkeyMi) continue;
+            bool gercekOkeyMi = (tile.sayi == okeySayi && tile.renk == okeyRenk) || tile.okeyMi;
+            if (gercekOkeyMi)
+            {
+                okeySayaci++;
+                if (okeySayaci > 1)
+                {
+                    int yedekSayi = (okeySayi % 13) + 1;
+                    int yedekRenk = (okeyRenk + 1) % 4;
+                    tile.okeyMi = false;
+                    tile.OkeyOlarakIsaretle(false);
+                    tile.TasiAyarla(yedekSayi, yedekRenk);
+                    OnYuzuAc(tile.gameObject);
+                    continue;
+                }
+
+                tile.OkeyOlarakIsaretle(true);
+                tile.tersDonmusMu = true;
+                var kapali = tile.GetComponent<OkeyKapali>();
+                if (kapali == null) kapali = tile.gameObject.AddComponent<OkeyKapali>();
+                kapali.KapaliYap();
+            }
+        }
         Debug.Log($"106 tas dagitildi! Deste: {kalanList.Count}");
     }
     public void BotTasiOlustur(Transform alan, int sayi, int renk)

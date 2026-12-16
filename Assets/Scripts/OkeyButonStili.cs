@@ -1,10 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections;
 
 public class OkeyButonStili : MonoBehaviour
 {
-    [Header("6 Buton - İsimleri Aynı Kalsın")]
+    [Header("6 Buton")]
     public string[] butonIsimleri = new string[]
     {
         "Btn_SeriAc",
@@ -15,10 +16,13 @@ public class OkeyButonStili : MonoBehaviour
         "Btn_CiftDiz"
     };
 
-    [Header("Renkler - Gerçek Okey Masası")]
+    [Header("Renkler")]
     public Color cuhaYesili = new Color32(22, 90, 55, 255);
     public Color altinRengi = new Color32(212, 175, 55, 255);
     public Color yaziRengi = new Color32(255, 248, 220, 255);
+
+    [Header("Zıplama Ayarı")]
+    public float ziplamaSuresi = 0.25f;
 
     void Start()
     {
@@ -60,17 +64,15 @@ public class OkeyButonStili : MonoBehaviour
             colors.fadeDuration = 0.1f;
             btn.colors = colors;
 
-            // YAZI - Bir tık küçültüldü
             var tmp = btnObj.GetComponentInChildren<TextMeshProUGUI>();
             if (tmp != null)
             {
                 tmp.color = yaziRengi;
                 tmp.fontStyle = FontStyles.Bold;
-                tmp.fontSize = 27; // 34 idi, şimdi 27
+                tmp.fontSize = 27;
                 tmp.enableAutoSizing = false;
                 tmp.alignment = TextAlignmentOptions.Center;
                 tmp.text = tmp.text.ToUpper();
-
                 var txtShadow = tmp.GetComponent<Shadow>();
                 if (txtShadow == null) txtShadow = tmp.gameObject.AddComponent<Shadow>();
                 txtShadow.effectColor = new Color(0f, 0f, 0f, 0.7f);
@@ -88,13 +90,58 @@ public class OkeyButonStili : MonoBehaviour
                 eskiYazi.resizeTextForBestFit = false;
             }
 
-            // BUTON BOYUTU - Bir tık küçültüldü
             var rt = btnObj.GetComponent<RectTransform>();
             if (rt != null)
             {
-                rt.sizeDelta = new Vector2(205f, 62f); // 250x78 idi, şimdi 205x62
+                rt.sizeDelta = new Vector2(205f, 62f);
             }
+
+            // ZIPLAMA EKLE - Basınca zıplasın
+            btn.onClick.RemoveListener(() => Zipla(btnObj.transform));
+            btn.onClick.AddListener(() => Zipla(btnObj.transform));
         }
+    }
+
+    void Zipla(Transform t)
+    {
+        StartCoroutine(ZiplaAnimasyonu(t));
+    }
+
+    IEnumerator ZiplaAnimasyonu(Transform t)
+    {
+        float sure = 0f;
+        Vector3 baslangic = Vector3.one;
+
+        // 1. Küçül - pıt diye içine göçsün
+        while (sure < 0.08f)
+        {
+            sure += Time.deltaTime;
+            float k = sure / 0.08f;
+            t.localScale = Vector3.Lerp(baslangic, new Vector3(0.88f, 0.88f, 1f), k);
+            yield return null;
+        }
+
+        // 2. Büyü - zıp diye fazla büyüsün
+        sure = 0f;
+        while (sure < 0.12f)
+        {
+            sure += Time.deltaTime;
+            float k = sure / 0.12f;
+            t.localScale = Vector3.Lerp(new Vector3(0.88f, 0.88f, 1f), new Vector3(1.12f, 1.12f, 1f), k);
+            yield return null;
+        }
+
+        // 3. Yerine otur - yay gibi sekerek dursun
+        sure = 0f;
+        while (sure < 0.15f)
+        {
+            sure += Time.deltaTime;
+            float k = sure / 0.15f;
+            t.localScale = Vector3.Lerp(new Vector3(1.12f, 1.12f, 1f), baslangic, k);
+            yield return null;
+        }
+
+        t.localScale = baslangic;
     }
 
     GameObject IsmeGoreBul(string isim)

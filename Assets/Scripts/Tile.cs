@@ -81,6 +81,14 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
 
     public void RengiGuncelle() { string metin = sahteOkeyMi ? SahteOkeyMetniOlustur() : sayi.ToString(); TasGorunumunuUygula(renk, metin, sahteOkeyMi); }
     public void RenginiKodlaAyarla() { RengiGuncelle(); }
+    // Per'de okey olarak dururken, per'deki sayı+renk ile göster
+    public void PerdekiOkeyGorunumuGoster(int gorunenSayi, int gorunenRenk)
+    {
+        string metin = gorunenSayi.ToString();
+        TasGorunumunuUygula(gorunenRenk, metin, false);
+        var img = GetComponent<Image>();
+        if (img != null) img.color = new Color32(255, 238, 130, 255);
+    }
 
     // DEĞİŞTİ - SARI OKEY + KABARTMA
     void TasGorunumunuUygula(int r, string yazi, bool sahteMi)

@@ -138,6 +138,14 @@ public class DesteYeri : MonoBehaviour
             tile.slotParent = bosSlot;
             tile.atildi = false;
             masa.TasiOkeyKontrolEt(tile);
+
+            if (tile.okeyMi && !tile.sahteOkeyMi)
+            {
+                tile.tersDonmusMu = true;
+                var kapali = obj.GetComponent<OkeyKapali>();
+                if (kapali == null) kapali = obj.AddComponent<OkeyKapali>();
+                kapali.KapaliYap();
+            }
         }
 
         if (GameRules.Instance != null)

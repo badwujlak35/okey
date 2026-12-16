@@ -126,6 +126,26 @@ public class GameRules : MonoBehaviour
             oyuncuActiMi = true;
     }
 
+    public void MasadakiCiftGrubunuGuncelle(List<Tile> ciftTaslari)
+    {
+        if (ciftTaslari == null) return;
+        foreach (var grup in masadakiPerler)
+        {
+            if (grup != null && grup.tur == PerTuru.Cift && grup.perTaslari == ciftTaslari)
+            {
+                grup.sayilar.Clear();
+                grup.renkler.Clear();
+                foreach (var t in ciftTaslari)
+                {
+                    if (t == null) continue;
+                    grup.sayilar.Add(t.sayi);
+                    grup.renkler.Add(t.renk);
+                }
+                break;
+            }
+        }
+    }
+
     public void OyuncuOrtadanCekti()
     {
         oyuncuTasCekti = true;

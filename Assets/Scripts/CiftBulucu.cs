@@ -44,7 +44,6 @@ public class CiftBulucu : MonoBehaviour
 
         HashSet<Tile> kullanilan = new HashSet<Tile>();
 
-        // 1. Aynı sayı ve aynı renkteki gerçek çiftler
         var gruplar = normalTaslar
             .GroupBy(t => new { t.sayi, t.renk })
             .OrderByDescending(g => g.Key.sayi);
@@ -63,7 +62,6 @@ public class CiftBulucu : MonoBehaviour
             }
         }
 
-        // 2. İki tane Sahte Okey varsa kendi aralarında çift olur
         while (sahteOkeyler.Count >= 2)
         {
             var s1 = sahteOkeyler[0];
@@ -74,7 +72,6 @@ public class CiftBulucu : MonoBehaviour
             sahteOkeyler.RemoveRange(0, 2);
         }
 
-        // 3. Tek kalan taşları eldeki gerçek Okey ile çift yap (Okey boşta durmasın)
         var tekKalanlar = normalTaslar
             .Where(t => !kullanilan.Contains(t))
             .OrderByDescending(t => t.sayi)
