@@ -188,14 +188,15 @@ public class MasaYoneticisi : MonoBehaviour
         var tile = obj.GetComponent<Tile>(); if (tile != null) { tile.TasiAyarla(sayi, renk); TasiOkeyKontrolEt(tile); tile.enabled = false; }
         var txt = obj.GetComponentInChildren<TextMeshProUGUI>(true); if (txt != null) txt.gameObject.SetActive(false);
         foreach (Transform child in obj.transform) child.gameObject.SetActive(false);
-        var img = obj.GetComponent<Image>(); if (img != null) { img.color = botTasArkasi; img.raycastTarget = false; }
+        var img = obj.GetComponent<Image>(); if (img != null) { img.color = botTasArkasi; img.raycastTarget = false; img.enabled = false; }
     }
     void DagitBota(Transform alan, int adet, List<Tuple<int, int>> liste, ref int idx)
     {
         if (alan == null) return;
-        // Botlara tas dagit ama GOSTERME - istaka ici bos gorunsun
-        // Sadece havuzdan dus, ekrana tas olusturma
-        for (int i = 0; i < adet && idx < liste.Count; i++, idx++) { }
+        for (int i = 0; i < adet && idx < liste.Count; i++, idx++)
+        {
+            BotTasiOlustur(alan, liste[idx].Item1, liste[idx].Item2);
+        }
     }
     public List<Tile> EldekiTaslariAl()
     {
@@ -208,26 +209,72 @@ public class MasaYoneticisi : MonoBehaviour
         if (perler == null || perler.Count == 0) return;
         var tumTaslar = EldekiTaslariAl(); if (tumTaslar.Count == 0) return;
         foreach (var t in tumTaslar) if (t != null) t.transform.SetParent(benimAlan, false);
+
+        int sutunSayisi = 15;
         int slotIndex = 0;
+
         foreach (var per in perler)
         {
             if (per == null) continue;
-            foreach (var tile in per)
+            var gecerliTaslar = new List<Tile>();
+            foreach (var t in per) if (t != null) gecerliTaslar.Add(t);
+            if (gecerliTaslar.Count == 0) continue;
+
+            while (slotIndex < slotlar.Count && (slotlar[slotIndex] == null || slotlar[slotIndex].childCount > 0))
+                slotIndex++;
+
+            // Per bulunduğu satıra (üst sıra: 0-14, alt sıra: 15-29) tam sığmıyorsa bölünmeden alt sıranın başına geçsin
+            int mevcutSatir = slotIndex / sutunSayisi;
+            int satirSonu = (mevcutSatir + 1) * sutunSayisi;
+            int satirdaKalanYer = satirSonu - slotIndex;
+
+            if (gecerliTaslar.Count > satirdaKalanYer && satirSonu < slotlar.Count)
             {
-                if (tile == null) continue;
-                while (slotIndex < slotlar.Count && (slotlar[slotIndex] == null || slotlar[slotIndex].childCount > 0)) slotIndex++;
-                if (slotIndex >= slotlar.Count) break;
-                tile.transform.SetParent(slotlar[slotIndex], false); tile.slotParent = slotlar[slotIndex]; tile.GetComponent<RectTransform>().anchoredPosition = Vector2.zero; slotIndex++;
+                slotIndex = satirSonu;
             }
-            slotIndex++;
+
+            foreach (var tile in gecerliTaslar)
+            {
+                while (slotIndex < slotlar.Count && (slotlar[slotIndex] == null || slotlar[slotIndex].childCount > 0))
+                    slotIndex++;
+                if (slotIndex >= slotlar.Count) break;
+
+                tile.transform.SetParent(slotlar[slotIndex], false);
+                tile.slotParent = slotlar[slotIndex];
+                tile.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
+                slotIndex++;
+            }
+
+            // Satır başına denk geldiyse ekstra boşluk bırakma, satır ortasındaysa perler arası 1 boşluk bırak
+            if (slotIndex % sutunSayisi != 0)
+                slotIndex++;
         }
+
         foreach (var tile in tumTaslar)
         {
             if (tile != null && tile.transform.parent == benimAlan)
             {
-                while (slotIndex < slotlar.Count && (slotlar[slotIndex] == null || slotlar[slotIndex].childCount > 0)) slotIndex++;
-                if (slotIndex >= slotlar.Count) break;
-                tile.transform.SetParent(slotlar[slotIndex], false); tile.slotParent = slotlar[slotIndex]; tile.GetComponent<RectTransform>().anchoredPosition = Vector2.zero; slotIndex++;
+                while (slotIndex < slotlar.Count && (slotlar[slotIndex] == null || slotlar[slotIndex].childCount > 0))
+                    slotIndex++;
+
+                if (slotIndex >= slotlar.Count)
+                {
+                    for (int k = 0; k < slotlar.Count; k++)
+                    {
+                        if (slotlar[k] != null && slotlar[k].childCount == 0)
+                        {
+                            slotIndex = k;
+                            break;
+                        }
+                    }
+                }
+
+                if (slotIndex >= slotlar.Count || slotlar[slotIndex].childCount > 0) break;
+
+                tile.transform.SetParent(slotlar[slotIndex], false);
+                tile.slotParent = slotlar[slotIndex];
+                tile.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
+                slotIndex++;
             }
         }
     }
@@ -274,7 +321,6 @@ public class MasaYoneticisi : MonoBehaviour
             {
                 rtAlan.sizeDelta = new Vector2(520, 110);
                 rtAlan.localRotation = Quaternion.identity;
-                // Ust istakayi en yukariya, geriye it
                 rtAlan.anchoredPosition = new Vector2(0, 620);
             }
             else
@@ -283,19 +329,15 @@ public class MasaYoneticisi : MonoBehaviour
                 rtAlan.localRotation = Quaternion.Euler(0, 0, 90);
                 string isim = alan.name.ToLower();
                 if (isim.Contains("sol"))
-                    // Sol istakayi en sola, geriye it
                     rtAlan.anchoredPosition = new Vector2(-1150, 120);
                 else if (isim.Contains("sag"))
-                    // Sag istakayi en saga, geriye it
                     rtAlan.anchoredPosition = new Vector2(1150, 120);
                 else
                     rtAlan.anchoredPosition = new Vector2(1150, 120);
             }
         }
-        // 1. Istakayi EN ARKAYA at
         alan.SetAsFirstSibling();
 
-        // 2. Atma alanlarini EN ONE al
         if (alan.parent != null)
         {
             foreach (Transform kardes in alan.parent)

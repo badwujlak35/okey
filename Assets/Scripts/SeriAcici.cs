@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -18,9 +19,9 @@ public class SeriAcici : MonoBehaviour
     [Header("Serbest Sürükleme")]
     public bool acilanTaslariSerbestSurukle = true;
 
-    [Header("Alt Per (Örn: 1-2-3-4 Yerine 1-2-3) Ayarı")]
-    public bool altPerBoyutunuSinirla = false;
-    [Range(3, 13)] public int maksimumPerTasSayisi = 3;
+    [Header("101 Okey Açılış Per Sınırı (En Fazla 5 Taş)")]
+    public bool altPerBoyutunuSinirla = true;
+    [Range(3, 5)] public int maksimumPerTasSayisi = 5;
 
     [Header("Karşı Atma Alanı Kaydırma")]
     public float karsiAtmaSolaKaymaMiktari = 180f;
@@ -34,6 +35,9 @@ public class SeriAcici : MonoBehaviour
     RectTransform karsiAtilanRect;
     Vector2 karsiAtilanBaslangicPos;
     bool karsiAtilanKaydedildi = false;
+
+    readonly HashSet<Tile> acilmisTaslar = new HashSet<Tile>();
+    readonly Dictionary<Tile, Coroutine> aktifSuzulmeler = new Dictionary<Tile, Coroutine>();
 
     void Awake()
     {
@@ -51,6 +55,8 @@ public class SeriAcici : MonoBehaviour
         sutunAraligiX = 285f;
         sutunBasinaSatir = 11;
         minimumAcilisPuani = 101;
+        altPerBoyutunuSinirla = true;
+        maksimumPerTasSayisi = 5;
     }
 
     void AcilanAlaniHazirla()
@@ -74,7 +80,7 @@ public class SeriAcici : MonoBehaviour
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(-590f, 115f);
-        rt.sizeDelta = new Vector2(760f, 680f);
+        rt.sizeDelta = new Vector2(860f, 680f);
         acilanAlan = go.transform;
     }
 
@@ -167,14 +173,15 @@ public class SeriAcici : MonoBehaviour
         });
     }
 
-    List<List<Tile>> AltPerleriUygula(List<List<Tile>> bulunanPerler)
+    // 101 Kuralı: Seri açılışında bir per en fazla 5 taş olabilir (6+ taş varsa ilk 5'i açılır, kalanı sonradan işlenir)
+    public List<List<Tile>> AltPerleriUygula(List<List<Tile>> bulunanPerler)
     {
         if (bulunanPerler == null) return new List<List<Tile>>();
         if (!altPerBoyutunuSinirla) return bulunanPerler;
 
         int okeySayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeySayi : 0;
         int okeyRenk = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeyRenk : -1;
-        int limit = Mathf.Max(3, maksimumPerTasSayisi);
+        int limit = Mathf.Clamp(maksimumPerTasSayisi, 3, 5);
 
         var sonuc = new List<List<Tile>>();
 
@@ -182,21 +189,33 @@ public class SeriAcici : MonoBehaviour
         {
             if (per == null || per.Count < 3) continue;
 
+            Peri101KuralinaGoreSirala(per);
+
             if (per.Count <= limit)
             {
                 sonuc.Add(per);
                 continue;
             }
 
-            var altGrup = per.Take(limit).ToList();
-            int puan;
-            if (PerDogrulayici.SeriMi(altGrup, okeySayi, okeyRenk, out puan))
+            // Örneğin 8-10 taşlık çok uzun bir seri varsa (1-2-3-4-5 + 6-7-8), iki ayrı geçerli per olarak bölebilir
+            var ilkGrup = per.Take(limit).ToList();
+            var kalanGrup = per.Skip(limit).ToList();
+
+            int puan1, puan2;
+            if (PerDogrulayici.SeriMi(ilkGrup, okeySayi, okeyRenk, out puan1))
             {
-                sonuc.Add(altGrup);
+                sonuc.Add(ilkGrup);
+                if (kalanGrup.Count >= 3 && kalanGrup.Count <= limit && PerDogrulayici.SeriMi(kalanGrup, okeySayi, okeyRenk, out puan2))
+                {
+                    sonuc.Add(kalanGrup);
+                }
             }
             else
             {
-                sonuc.Add(per);
+                // Okey sınırda kaldıysa sondan 5 taş dene
+                var sonGrup = per.Skip(per.Count - limit).ToList();
+                if (PerDogrulayici.SeriMi(sonGrup, okeySayi, okeyRenk, out puan1))
+                    sonuc.Add(sonGrup);
             }
         }
 
@@ -369,13 +388,41 @@ public class SeriAcici : MonoBehaviour
 
         if (masa != null) masa.elAcildiMi = true;
 
-        if (AcmaEkraniYoneticisi.Instance != null)
+        Debug.Log($"[SERİ AÇ] {yeniSeriPerler.Count} yeni per açıldı ({toplamPuan} puan, {acilanToplamTas} taş). Toplam açık per: {acilanPerler.Count}");
+    }
+
+    IEnumerator TasiHavadaSuzdur(Tile tile, RectTransform rt, Vector2 baslangicPos, Vector2 hedefPos, Vector2 baslangicBoyut, Vector2 hedefBoyut, float gecikme)
+    {
+        if (gecikme > 0f)
+            yield return new WaitForSeconds(gecikme);
+
+        float sure = 0.42f;
+        float gecen = 0f;
+
+        while (gecen < sure && rt != null && tile != null)
         {
-            AcmaEkraniYoneticisi.Instance.acilanSeriAlani = acilanAlan;
-            AcmaEkraniYoneticisi.Instance.AcmaAnimasyonunuBaslat(acilanAlan, new Vector2(-590f, 115f));
+            gecen += Time.deltaTime;
+            float t = Mathf.Clamp01(gecen / sure);
+            float yumusak = t * t * (3f - 2f * t);
+
+            rt.anchoredPosition = Vector2.Lerp(baslangicPos, hedefPos, yumusak);
+            rt.sizeDelta = Vector2.Lerp(baslangicBoyut, hedefBoyut, yumusak);
+
+            float havalanma = Mathf.Sin(t * Mathf.PI) * 0.14f;
+            rt.localScale = Vector3.one * (1f + havalanma);
+
+            yield return null;
         }
 
-        Debug.Log($"[SERİ AÇ] {yeniSeriPerler.Count} yeni per açıldı ({toplamPuan} puan, {acilanToplamTas} taş). Toplam açık per: {acilanPerler.Count}");
+        if (rt != null)
+        {
+            rt.anchoredPosition = hedefPos;
+            rt.sizeDelta = hedefBoyut;
+            rt.localScale = Vector3.one;
+        }
+
+        if (tile != null)
+            aktifSuzulmeler.Remove(tile);
     }
 
     public void TumAcilanPerleriHizala()
@@ -388,6 +435,7 @@ public class SeriAcici : MonoBehaviour
         if (alanRt != null)
         {
             alanRt.anchoredPosition = new Vector2(-590f, 115f);
+            alanRt.sizeDelta = new Vector2(860f, 680f);
             alanRt.localScale = Vector3.one;
         }
 
@@ -397,7 +445,10 @@ public class SeriAcici : MonoBehaviour
         }
 
         int toplamSutun = Mathf.Max(1, Mathf.CeilToInt((float)acilanPerler.Count / sutunBasinaSatir));
-        float baslangicSutunX = -(toplamSutun - 1) * sutunAraligiX * 0.5f;
+        // İki sütun oluştuğunda uzun perlerin yan sütuna taşmaması için sütun aralığını geniş tut
+        float aktifSutunAraligi = toplamSutun > 1 ? 395f : sutunAraligiX;
+        float baslangicSutunX = -(toplamSutun - 1) * aktifSutunAraligi * 0.5f;
+        int yeniTasSirasi = 0;
 
         for (int perIndex = 0; perIndex < acilanPerler.Count; perIndex++)
         {
@@ -409,8 +460,16 @@ public class SeriAcici : MonoBehaviour
             int sutun = perIndex / sutunBasinaSatir;
             int satir = perIndex % sutunBasinaSatir;
 
-            float sutunMerkezX = baslangicSutunX + sutun * sutunAraligiX;
-            float baslangicX = sutunMerkezX - (per.Count - 1) * tasAraligiX * 0.5f;
+            // Per işleme ile 7-13 taşa kadar uzadığında taşların üst üste binmemesi için genişliği dinamik ayarla
+            float maxPerGenislik = toplamSutun > 1 ? 345f : 680f;
+            float efektifAralik = per.Count > 1
+                ? Mathf.Min(tasAraligiX, maxPerGenislik / (per.Count - 1))
+                : tasAraligiX;
+            float oran = Mathf.Clamp(efektifAralik / tasAraligiX, 0.72f, 1f);
+            Vector2 hedefTasBoyutu = acilanTasBoyutu * oran;
+
+            float sutunMerkezX = baslangicSutunX + sutun * aktifSutunAraligi;
+            float baslangicX = sutunMerkezX - (per.Count - 1) * efektifAralik * 0.5f;
             float yPos = 310f + satir * perAraligiY;
 
             for (int i = 0; i < per.Count; i++)
@@ -418,9 +477,15 @@ public class SeriAcici : MonoBehaviour
                 Tile tile = per[i];
                 if (tile == null) continue;
 
+                RectTransform rt = tile.GetComponent<RectTransform>();
+                bool yeniAcilanMi = !acilmisTaslar.Contains(tile);
+                Vector3 baslangicDunyaPos = rt != null ? rt.position : Vector3.zero;
+                Vector2 baslangicBoyut = rt != null ? rt.sizeDelta : hedefTasBoyutu;
+
                 tile.gameObject.SetActive(true);
                 tile.enabled = true;
                 tile.transform.SetParent(acilanAlan, false);
+                tile.transform.SetAsLastSibling();
                 tile.slotParent = null;
                 tile.atildi = false;
                 tile.tersDonmusMu = false;
@@ -438,24 +503,43 @@ public class SeriAcici : MonoBehaviour
                 var img = tile.GetComponent<Image>();
                 if (img != null) img.enabled = true;
 
-                // Okey her zaman kendi gerçek renginde ve sayısında kalsın
                 tile.RengiGuncelle();
                 if (img != null && !tile.sahteOkeyMi)
                 {
                     img.color = Color.white;
                 }
 
-                RectTransform rt = tile.GetComponent<RectTransform>();
                 if (rt != null)
                 {
                     rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-                    rt.sizeDelta = acilanTasBoyutu;
-                    float hedefX = Mathf.Clamp(baslangicX + i * tasAraligiX, -340f, 340f);
-                    float hedefY = Mathf.Clamp(yPos, -320f, 320f);
-                    rt.anchoredPosition = new Vector2(hedefX, hedefY);
                     rt.localScale = Vector3.one;
                     rt.localRotation = Quaternion.identity;
                     rt.localEulerAngles = Vector3.zero;
+
+                    float hedefX = baslangicX + i * efektifAralik;
+                    float hedefY = Mathf.Clamp(yPos, -320f, 320f);
+                    Vector2 hedefPos = new Vector2(hedefX, hedefY);
+
+                    if (yeniAcilanMi && gameObject.activeInHierarchy)
+                    {
+                        acilmisTaslar.Add(tile);
+                        rt.position = baslangicDunyaPos;
+                        Vector2 baslangicLocalPos = rt.anchoredPosition;
+                        rt.sizeDelta = baslangicBoyut;
+
+                        if (aktifSuzulmeler.TryGetValue(tile, out Coroutine eski) && eski != null)
+                            StopCoroutine(eski);
+
+                        float gecikme = yeniTasSirasi * 0.03f;
+                        yeniTasSirasi++;
+                        aktifSuzulmeler[tile] = StartCoroutine(TasiHavadaSuzdur(tile, rt, baslangicLocalPos, hedefPos, baslangicBoyut, hedefTasBoyutu, gecikme));
+                    }
+                    else if (!aktifSuzulmeler.ContainsKey(tile))
+                    {
+                        acilmisTaslar.Add(tile);
+                        rt.sizeDelta = hedefTasBoyutu;
+                        rt.anchoredPosition = hedefPos;
+                    }
                 }
 
                 var cg = tile.GetComponent<CanvasGroup>();

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -23,6 +24,9 @@ public class CiftAcici : MonoBehaviour
     public bool ciftAcildiMi = false;
 
     MasaYoneticisi masa;
+
+    readonly HashSet<Tile> acilmisTaslar = new HashSet<Tile>();
+    readonly Dictionary<Tile, Coroutine> aktifSuzulmeler = new Dictionary<Tile, Coroutine>();
 
     void Awake()
     {
@@ -194,6 +198,13 @@ public class CiftAcici : MonoBehaviour
         gelenTas.transform.SetParent(acilanCiftAlani, false);
         gelenTas.RengiGuncelle();
 
+        acilmisTaslar.Remove(okeyTas);
+        if (aktifSuzulmeler.TryGetValue(okeyTas, out Coroutine eskiOkeyAnim) && eskiOkeyAnim != null)
+        {
+            StopCoroutine(eskiOkeyAnim);
+            aktifSuzulmeler.Remove(okeyTas);
+        }
+
         okeyTas.transform.SetParent(bosSlot, false);
         okeyTas.slotParent = bosSlot;
         okeyTas.atildi = false;
@@ -315,12 +326,42 @@ public class CiftAcici : MonoBehaviour
         ciftAcildiMi = true;
         if (masa != null) masa.elAcildiMi = true;
 
-        if (AcmaEkraniYoneticisi.Instance != null)
+        Debug.Log($"[ÇİFT AÇ] {bulunanCiftler.Count} çift açıldı ({acilanToplamTas} taş). Toplam açık çift: {acilanCiftler.Count}");
+    }
+
+    IEnumerator TasiHavadaSuzdur(Tile tile, RectTransform rt, Vector2 baslangicPos, Vector2 hedefPos, Vector2 baslangicBoyut, float gecikme)
+    {
+        if (gecikme > 0f)
+            yield return new WaitForSeconds(gecikme);
+
+        float sure = 0.42f;
+        float gecen = 0f;
+
+        while (gecen < sure && rt != null && tile != null)
         {
-            AcmaEkraniYoneticisi.Instance.AcmaAnimasyonunuBaslat(acilanCiftAlani, new Vector2(560f, 115f));
+            gecen += Time.deltaTime;
+            float t = Mathf.Clamp01(gecen / sure);
+            float yumusak = t * t * (3f - 2f * t);
+
+            rt.anchoredPosition = Vector2.Lerp(baslangicPos, hedefPos, yumusak);
+            rt.sizeDelta = Vector2.Lerp(baslangicBoyut, acilanTasBoyutu, yumusak);
+
+            // Havada hafif yükselerek süzülme efekti
+            float havalanma = Mathf.Sin(t * Mathf.PI) * 0.14f;
+            rt.localScale = Vector3.one * (1f + havalanma);
+
+            yield return null;
         }
 
-        Debug.Log($"[ÇİFT AÇ] {bulunanCiftler.Count} çift açıldı ({acilanToplamTas} taş). Toplam açık çift: {acilanCiftler.Count}");
+        if (rt != null)
+        {
+            rt.anchoredPosition = hedefPos;
+            rt.sizeDelta = acilanTasBoyutu;
+            rt.localScale = Vector3.one;
+        }
+
+        if (tile != null)
+            aktifSuzulmeler.Remove(tile);
     }
 
     public void TumAcilanCiftleriHizala()
@@ -349,6 +390,7 @@ public class CiftAcici : MonoBehaviour
 
         int toplamSutun = Mathf.Max(1, Mathf.CeilToInt((float)acilanCiftler.Count / sutunBasinaSatir));
         float baslangicSutunX = -(toplamSutun - 1) * sutunAraligiX * 0.5f;
+        int yeniTasSirasi = 0;
 
         for (int ciftIndex = 0; ciftIndex < acilanCiftler.Count; ciftIndex++)
         {
@@ -367,21 +409,46 @@ public class CiftAcici : MonoBehaviour
                 Tile tile = cift[i];
                 if (tile == null) continue;
 
+                RectTransform rt = tile.GetComponent<RectTransform>();
+                bool yeniAcilanMi = !acilmisTaslar.Contains(tile);
+                Vector3 baslangicDunyaPos = rt != null ? rt.position : Vector3.zero;
+                Vector2 baslangicBoyut = rt != null ? rt.sizeDelta : acilanTasBoyutu;
+
                 tile.enabled = true;
                 tile.transform.SetParent(acilanCiftAlani, false);
                 tile.slotParent = null;
                 tile.atildi = false;
                 tile.RengiGuncelle();
 
-                RectTransform rt = tile.GetComponent<RectTransform>();
                 if (rt != null)
                 {
                     rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-                    rt.sizeDelta = acilanTasBoyutu;
-                    rt.anchoredPosition = new Vector2(baslangicX + i * tasAraligiX, yPos);
                     rt.localScale = Vector3.one;
                     rt.localRotation = Quaternion.identity;
                     rt.localEulerAngles = Vector3.zero;
+
+                    Vector2 hedefPos = new Vector2(baslangicX + i * tasAraligiX, yPos);
+
+                    if (yeniAcilanMi && gameObject.activeInHierarchy)
+                    {
+                        acilmisTaslar.Add(tile);
+                        rt.position = baslangicDunyaPos;
+                        Vector2 baslangicLocalPos = rt.anchoredPosition;
+                        rt.sizeDelta = baslangicBoyut;
+
+                        if (aktifSuzulmeler.TryGetValue(tile, out Coroutine eski) && eski != null)
+                            StopCoroutine(eski);
+
+                        float gecikme = yeniTasSirasi * 0.03f;
+                        yeniTasSirasi++;
+                        aktifSuzulmeler[tile] = StartCoroutine(TasiHavadaSuzdur(tile, rt, baslangicLocalPos, hedefPos, baslangicBoyut, gecikme));
+                    }
+                    else if (!aktifSuzulmeler.ContainsKey(tile))
+                    {
+                        acilmisTaslar.Add(tile);
+                        rt.sizeDelta = acilanTasBoyutu;
+                        rt.anchoredPosition = hedefPos;
+                    }
                 }
 
                 var cg = tile.GetComponent<CanvasGroup>();
