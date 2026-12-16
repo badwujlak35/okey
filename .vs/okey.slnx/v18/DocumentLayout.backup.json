@@ -3,8 +3,8 @@
   "WorkspaceRootPath": "C:\\Users\\badwu\\Desktop\\okey\\okey\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ElBitmeYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Scripts\\ElBitmeYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\Kurallar\\CezaPuanlamaYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Scripts\\Kurallar\\CezaPuanlamaYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -19,14 +19,14 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "ElBitmeYoneticisi.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ElBitmeYoneticisi.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\ElBitmeYoneticisi.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ElBitmeYoneticisi.cs",
-              "RelativeToolTip": "Assets\\Scripts\\ElBitmeYoneticisi.cs",
-              "ViewState": "AgIAANwAAAAAAAAAAAAxwAgBAAABAAAAAAAAAA==",
+              "Title": "CezaPuanlamaYoneticisi.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\Kurallar\\CezaPuanlamaYoneticisi.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\Kurallar\\CezaPuanlamaYoneticisi.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\Kurallar\\CezaPuanlamaYoneticisi.cs",
+              "RelativeToolTip": "Assets\\Scripts\\Kurallar\\CezaPuanlamaYoneticisi.cs",
+              "ViewState": "AgIAAG8AAAAAAAAAAAAQwJsAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-16T21:57:27.095Z",
+              "WhenOpened": "2026-12-16T23:18:54.373Z",
               "EditorCaption": "",
               "OwnerCaption": "%3"
             }
