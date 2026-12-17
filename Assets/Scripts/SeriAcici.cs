@@ -10,11 +10,11 @@ public class SeriAcici : MonoBehaviour
 
     [Header("Alan Ayarları")]
     public Transform acilanAlan;
-    public Vector2 acilanTasBoyutu = new Vector2(42f, 54f);
-    public float tasAraligiX = 43f;
-    public float perAraligiY = -65f;
-    public float sutunAraligiX = 285f;
-    public int sutunBasinaSatir = 11;
+    public Vector2 acilanTasBoyutu = new Vector2(54f, 70f);
+    public float tasAraligiX = 58f;
+    public float perAraligiY = -78f;
+    public float sutunAraligiX = 360f;
+    public int sutunBasinaSatir = 7;
 
     [Header("Serbest Sürükleme")]
     public bool acilanTaslariSerbestSurukle = true;
@@ -49,11 +49,11 @@ public class SeriAcici : MonoBehaviour
 
     void SabitOlculeriUygula()
     {
-        acilanTasBoyutu = new Vector2(42f, 54f);
-        tasAraligiX = 43f;
-        perAraligiY = -65f;
-        sutunAraligiX = 285f;
-        sutunBasinaSatir = 11;
+        acilanTasBoyutu = new Vector2(54f, 70f);
+        tasAraligiX = 58f;
+        perAraligiY = -78f;
+        sutunAraligiX = 360f;
+        sutunBasinaSatir = 7;
         minimumAcilisPuani = 101;
         altPerBoyutunuSinirla = true;
         maksimumPerTasSayisi = 5;
@@ -80,7 +80,7 @@ public class SeriAcici : MonoBehaviour
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(-590f, 115f);
-        rt.sizeDelta = new Vector2(860f, 680f);
+        rt.sizeDelta = new Vector2(900f, 760f);
         acilanAlan = go.transform;
     }
 
@@ -153,6 +153,59 @@ public class SeriAcici : MonoBehaviour
         return t.sayi;
     }
 
+    bool SlotTaTasVarMi(Transform slot)
+    {
+        if (slot == null) return false;
+        for (int i = 0; i < slot.childCount; i++)
+        {
+            var t = slot.GetChild(i).GetComponent<Tile>();
+            if (t != null && !t.atildi) return true;
+        }
+        return false;
+    }
+
+    // Istakadan ayrılmış / yukarı çekilmiş veya yalnız başına ayrı bırakılmış taşı per açımına dahil etme
+    bool AyrilmisTasMi(Tile t)
+    {
+        if (t == null) return false;
+        var rt = t.GetComponent<RectTransform>();
+        if (rt != null && (Mathf.Abs(rt.anchoredPosition.y) > 25f || Mathf.Abs(rt.anchoredPosition.x) > 25f))
+            return true;
+
+        if (IslemeYoneticisi.Instance != null && IslemeYoneticisi.Instance.AyrilmisTasMi(t))
+            return true;
+
+        if (masa != null && masa.slotlar != null && masa.slotlar.Count > 0)
+        {
+            int idx = -1;
+            for (int i = 0; i < masa.slotlar.Count; i++)
+            {
+                var s = masa.slotlar[i];
+                if (s == null) continue;
+                if (t.slotParent == s || t.transform.parent == s)
+                {
+                    idx = i;
+                    break;
+                }
+            }
+
+            if (idx >= 0)
+            {
+                int satir = idx / 15;
+                int satirBas = satir * 15;
+                int satirSon = Mathf.Min(masa.slotlar.Count - 1, satirBas + 14);
+
+                bool solKomsuVar = (idx - 1 >= satirBas) && SlotTaTasVarMi(masa.slotlar[idx - 1]);
+                bool sagKomsuVar = (idx + 1 <= satirSon) && SlotTaTasVarMi(masa.slotlar[idx + 1]);
+
+                if (!solKomsuVar && !sagKomsuVar)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     void Peri101KuralinaGoreSirala(List<Tile> per)
     {
         if (per == null || per.Count < 2) return;
@@ -173,7 +226,7 @@ public class SeriAcici : MonoBehaviour
         });
     }
 
-    // 101 Kuralı: Seri açılışında bir per en fazla 5 taş olabilir (6+ taş varsa ilk 5'i açılır, kalanı sonradan işlenir)
+    // 101 Kuralı: 6 taşlık per 3+3 (örneğin 123 ve 456) iki ayrı pere bölünür; diğer uzun perlerde en fazla 5 taş açılır
     public List<List<Tile>> AltPerleriUygula(List<List<Tile>> bulunanPerler)
     {
         if (bulunanPerler == null) return new List<List<Tile>>();
@@ -191,13 +244,26 @@ public class SeriAcici : MonoBehaviour
 
             Peri101KuralinaGoreSirala(per);
 
+            if (per.Count == 6)
+            {
+                var ilkUclu = per.Take(3).ToList();
+                var ikinciUclu = per.Skip(3).Take(3).ToList();
+                int puanA, puanB;
+                if (PerDogrulayici.SeriMi(ilkUclu, okeySayi, okeyRenk, out puanA) &&
+                    PerDogrulayici.SeriMi(ikinciUclu, okeySayi, okeyRenk, out puanB))
+                {
+                    sonuc.Add(ilkUclu);
+                    sonuc.Add(ikinciUclu);
+                    continue;
+                }
+            }
+
             if (per.Count <= limit)
             {
                 sonuc.Add(per);
                 continue;
             }
 
-            // Örneğin 8-10 taşlık çok uzun bir seri varsa (1-2-3-4-5 + 6-7-8), iki ayrı geçerli per olarak bölebilir
             var ilkGrup = per.Take(limit).ToList();
             var kalanGrup = per.Skip(limit).ToList();
 
@@ -212,7 +278,6 @@ public class SeriAcici : MonoBehaviour
             }
             else
             {
-                // Okey sınırda kaldıysa sondan 5 taş dene
                 var sonGrup = per.Skip(per.Count - limit).ToList();
                 if (PerDogrulayici.SeriMi(sonGrup, okeySayi, okeyRenk, out puan1))
                     sonuc.Add(sonGrup);
@@ -343,7 +408,7 @@ public class SeriAcici : MonoBehaviour
         if (masa == null || acilanAlan == null) return;
 
         List<Tile> eldekiTaslar = masa.EldekiTaslariAl()
-            .Where(t => t != null && !t.atildi)
+            .Where(t => t != null && !t.atildi && !AyrilmisTasMi(t))
             .ToList();
 
         var perBulucu = FindObjectOfType<PerBulucu>();
@@ -396,7 +461,7 @@ public class SeriAcici : MonoBehaviour
         if (gecikme > 0f)
             yield return new WaitForSeconds(gecikme);
 
-        float sure = 0.42f;
+        float sure = 0.22f;
         float gecen = 0f;
 
         while (gecen < sure && rt != null && tile != null)
@@ -407,9 +472,7 @@ public class SeriAcici : MonoBehaviour
 
             rt.anchoredPosition = Vector2.Lerp(baslangicPos, hedefPos, yumusak);
             rt.sizeDelta = Vector2.Lerp(baslangicBoyut, hedefBoyut, yumusak);
-
-            float havalanma = Mathf.Sin(t * Mathf.PI) * 0.14f;
-            rt.localScale = Vector3.one * (1f + havalanma);
+            rt.localScale = Vector3.one;
 
             yield return null;
         }
@@ -422,7 +485,10 @@ public class SeriAcici : MonoBehaviour
         }
 
         if (tile != null)
+        {
+            tile.RengiGuncelle();
             aktifSuzulmeler.Remove(tile);
+        }
     }
 
     public void TumAcilanPerleriHizala()
@@ -435,7 +501,7 @@ public class SeriAcici : MonoBehaviour
         if (alanRt != null)
         {
             alanRt.anchoredPosition = new Vector2(-590f, 115f);
-            alanRt.sizeDelta = new Vector2(860f, 680f);
+            alanRt.sizeDelta = new Vector2(900f, 760f);
             alanRt.localScale = Vector3.one;
         }
 
@@ -444,9 +510,10 @@ public class SeriAcici : MonoBehaviour
             KarsiAtmaAlaniniSolaKaydir();
         }
 
+        Canvas.ForceUpdateCanvases();
+
         int toplamSutun = Mathf.Max(1, Mathf.CeilToInt((float)acilanPerler.Count / sutunBasinaSatir));
-        // İki sütun oluştuğunda uzun perlerin yan sütuna taşmaması için sütun aralığını geniş tut
-        float aktifSutunAraligi = toplamSutun > 1 ? 395f : sutunAraligiX;
+        float aktifSutunAraligi = toplamSutun > 1 ? 450f : sutunAraligiX;
         float baslangicSutunX = -(toplamSutun - 1) * aktifSutunAraligi * 0.5f;
         int yeniTasSirasi = 0;
 
@@ -460,12 +527,11 @@ public class SeriAcici : MonoBehaviour
             int sutun = perIndex / sutunBasinaSatir;
             int satir = perIndex % sutunBasinaSatir;
 
-            // Per işleme ile 7-13 taşa kadar uzadığında taşların üst üste binmemesi için genişliği dinamik ayarla
-            float maxPerGenislik = toplamSutun > 1 ? 345f : 680f;
+            float maxPerGenislik = toplamSutun > 1 ? 380f : 740f;
             float efektifAralik = per.Count > 1
                 ? Mathf.Min(tasAraligiX, maxPerGenislik / (per.Count - 1))
                 : tasAraligiX;
-            float oran = Mathf.Clamp(efektifAralik / tasAraligiX, 0.72f, 1f);
+            float oran = Mathf.Clamp(efektifAralik / tasAraligiX, 0.80f, 1f);
             Vector2 hedefTasBoyutu = acilanTasBoyutu * oran;
 
             float sutunMerkezX = baslangicSutunX + sutun * aktifSutunAraligi;
@@ -517,7 +583,7 @@ public class SeriAcici : MonoBehaviour
                     rt.localEulerAngles = Vector3.zero;
 
                     float hedefX = baslangicX + i * efektifAralik;
-                    float hedefY = Mathf.Clamp(yPos, -320f, 320f);
+                    float hedefY = Mathf.Clamp(yPos, -340f, 340f);
                     Vector2 hedefPos = new Vector2(hedefX, hedefY);
 
                     if (yeniAcilanMi && gameObject.activeInHierarchy)
@@ -530,7 +596,7 @@ public class SeriAcici : MonoBehaviour
                         if (aktifSuzulmeler.TryGetValue(tile, out Coroutine eski) && eski != null)
                             StopCoroutine(eski);
 
-                        float gecikme = yeniTasSirasi * 0.03f;
+                        float gecikme = yeniTasSirasi * 0.02f;
                         yeniTasSirasi++;
                         aktifSuzulmeler[tile] = StartCoroutine(TasiHavadaSuzdur(tile, rt, baslangicLocalPos, hedefPos, baslangicBoyut, hedefTasBoyutu, gecikme));
                     }

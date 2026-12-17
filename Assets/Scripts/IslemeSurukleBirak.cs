@@ -62,6 +62,9 @@ public class IslemeSurukleBirak : MonoBehaviour, IPointerDownHandler, IBeginDrag
         if (kokCanvas != null) transform.SetParent(kokCanvas.transform, true);
         transform.SetAsLastSibling();
         canvasGroup.blocksRaycasts = false;
+
+        if (PerAlanBuyutucu.Instance != null)
+            PerAlanBuyutucu.Instance.SuruklemeBasladi(tile);
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -75,7 +78,12 @@ public class IslemeSurukleBirak : MonoBehaviour, IPointerDownHandler, IBeginDrag
     public void OnEndDrag(PointerEventData eventData)
     {
         if (tile == null || !tile.enabled) return;
-        if (MasadaAcikPerTasiMi()) return;
+        if (MasadaAcikPerTasiMi())
+        {
+            if (PerAlanBuyutucu.Instance != null)
+                PerAlanBuyutucu.Instance.SuruklemeBitti();
+            return;
+        }
 
         canvasGroup.blocksRaycasts = true;
         bool islendi = false;
@@ -96,5 +104,14 @@ public class IslemeSurukleBirak : MonoBehaviour, IPointerDownHandler, IBeginDrag
             var img = GetComponent<Image>();
             if (img != null) img.raycastTarget = true;
         }
+
+        if (PerAlanBuyutucu.Instance != null)
+            PerAlanBuyutucu.Instance.SuruklemeBitti();
+    }
+
+    void OnDisable()
+    {
+        if (PerAlanBuyutucu.Instance != null)
+            PerAlanBuyutucu.Instance.SuruklemeBitti();
     }
 }

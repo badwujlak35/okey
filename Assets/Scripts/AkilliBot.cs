@@ -4,6 +4,16 @@ using System.Linq;
 
 public class AkilliBot : MonoBehaviour
 {
+    bool MasadakiGrubaIslenebilirMi(Tile tas)
+    {
+        if (tas == null || IslemeYoneticisi.Instance == null) return false;
+        IslemeYoneticisi.Instance.MasadakiPerleriSenkronizeEt();
+
+        bool seriUygun = IslemeYoneticisi.Instance.UygunGruplariBul(tas, PerTuru.Seri).Count > 0;
+        bool ciftUygun = IslemeYoneticisi.Instance.UygunGruplariBul(tas, PerTuru.Cift).Count > 0;
+        return seriUygun || ciftUygun;
+    }
+
     // YERDEKİ TAŞ İŞİNE YARAR MI? - ARTIK SEÇİCİ!
     public bool YerdekiTasIsimeYararMi(List<Tile> botEli, Tile yerdekiTas)
     {
@@ -14,23 +24,19 @@ public class AkilliBot : MonoBehaviour
         if (yerdekiTas.sayi == 0) return true;
 
         // 1. ÇİFT - Aynı sayı ve aynı renk
-        // ESKİ: Direkt alıyordu -> YENİ: %40 şansla alıyor, yoksa ortadan çeksin
         if (botEli.Any(t => t.sayi == yerdekiTas.sayi && t.renk == yerdekiTas.renk))
         {
-            // Elinde zaten çifti varsa 3. aynı taşı almaya gerek yok
             int ayniTasSayisi = botEli.Count(t => t.sayi == yerdekiTas.sayi && t.renk == yerdekiTas.renk);
-            if (ayniTasSayisi >= 2) return false; // Zaten çifti var, alma
-            return Random.Range(0, 100) < 40; // %40 şansla al
+            if (ayniTasSayisi >= 2) return false;
+            return Random.Range(0, 100) < 40;
         }
 
         // 2. PER - Aynı sayı farklı renk
-        // ESKİ: 2 tane varsa alıyordu -> YENİ: 2 tane varsa %70 şansla al
         int ayniSayiFarkliRenk = botEli.Count(t => t.sayi == yerdekiTas.sayi && t.renk != yerdekiTas.renk);
         if (ayniSayiFarkliRenk >= 2)
         {
-            return Random.Range(0, 100) < 70; // %70 şans
+            return Random.Range(0, 100) < 70;
         }
-        // Sadece 1 tane aynı sayı varsa alma, ortadan çek
         if (ayniSayiFarkliRenk == 1)
         {
             return false;
@@ -42,7 +48,6 @@ public class AkilliBot : MonoBehaviour
         foreach (var t in ayniRenkler)
         {
             if (Mathf.Abs(t.sayi - yerdekiTas.sayi) == 1) seriPuan++;
-            // 5 ve 7 varsa 6 lazım
             if (Mathf.Abs(t.sayi - yerdekiTas.sayi) == 2)
             {
                 int aradakiSayi = (t.sayi + yerdekiTas.sayi) / 2;
@@ -50,9 +55,8 @@ public class AkilliBot : MonoBehaviour
             }
         }
 
-        // Seri için en az 2 bağlantı lazım (örn: 4-5 var, 6 gelirse)
         if (seriPuan >= 2) return true;
-        if (seriPuan == 1) return Random.Range(0, 100) < 30; // Tek bağlantı %30
+        if (seriPuan == 1) return Random.Range(0, 100) < 30;
 
         return false;
     }
@@ -62,18 +66,25 @@ public class AkilliBot : MonoBehaviour
     {
         if (botEli == null || botEli.Count == 0) return null;
 
-        Tile enGereksiz = botEli[0];
-        int enAzPuan = 999;
+        Tile enGereksiz = null;
+        int enAzPuan = int.MaxValue;
 
         foreach (var tas in botEli)
         {
-            // Sahte okeyi asla atma!
-            if (tas.sayi == 0) continue;
+            if (tas == null) continue;
+
+            // Sahte okeyi (0) asla atma!
+            if (tas.sayi == 0 || tas.sahteOkeyMi) continue;
 
             int puan = 0;
-            puan += botEli.Count(t => t.sayi == tas.sayi) * 3; // Aynı sayı çok değerli
-            puan += botEli.Count(t => t.renk == tas.renk && Mathf.Abs(t.sayi - tas.sayi) == 1) * 4; // Seri çok değerli
-            puan += botEli.Count(t => t.renk == tas.renk && Mathf.Abs(t.sayi - tas.sayi) == 2) * 2; // Yakın seri
+
+            // Masadaki açık per veya çift gruplarına işlenebilecek işlek taşları koru
+            if (MasadakiGrubaIslenebilirMi(tas))
+                puan += 1000;
+
+            puan += botEli.Count(t => t.sayi == tas.sayi) * 3;
+            puan += botEli.Count(t => t.renk == tas.renk && Mathf.Abs(t.sayi - tas.sayi) == 1) * 4;
+            puan += botEli.Count(t => t.renk == tas.renk && Mathf.Abs(t.sayi - tas.sayi) == 2) * 2;
 
             if (puan < enAzPuan)
             {
@@ -81,6 +92,7 @@ public class AkilliBot : MonoBehaviour
                 enGereksiz = tas;
             }
         }
-        return enGereksiz;
+
+        return enGereksiz ?? botEli[0];
     }
 }

@@ -12,13 +12,45 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
     [HideInInspector] public Transform ilkKaynakAtmaAlani;
     [Header("Ayarlar")] public float slotYakalamaMesafesi = 140f; public Vector2 istakaTasBoyutu = new Vector2(80f, 100f);
     [Header("Per Surukleme ve Acma Ayarlari")] public bool perGrubunuBeraberSurukle = true; public bool altPerUzunluguAktif = false; [Range(3, 13)] public int hedefPerUzunlugu = 3;
-    [Header("Yazi Stili")] public float normalYaziBoyutu = 42f; public float sahteYaziBoyutu = 32f; [Range(0f, 0.25f)] public float yaziOutlineKalinligi = 0.18f;
-    MasaYoneticisi masa; Canvas canvas; RectTransform rect; CanvasGroup cg; TextMeshProUGUI sayiText;
+    [Header("Tasarim ve Cicek Deseni")] public Sprite ozelCicekSprite;
+    [Range(0.15f, 0.5f)] public float cicekBoyutuOrani = 0.28f;
+    [Range(0.35f, 0.72f)] public float sayiKonumYOrani = 0.64f;
+    [Range(0.16f, 0.42f)] public float cicekKonumYOrani = 0.23f;
+    [Header("Yazi Stili")] public float normalYaziBoyutu = 42f; public float sahteYaziBoyutu = 30f; [Range(0f, 0.25f)] public float yaziOutlineKalinligi = 0.06f;
+
+    MasaYoneticisi masa; Canvas canvas; RectTransform rect; CanvasGroup cg; TextMeshProUGUI sayiText; Image cicekImage;
     bool surukleniyor = false;
     private readonly List<Tile> beraberSuruklenenGrup = new List<Tile>();
     private readonly Dictionary<Tile, (Transform slot, Vector2 pos, Vector2 size, Vector3 scale)> grupEskiDurumlari = new Dictionary<Tile, (Transform, Vector2, Vector2, Vector3)>();
 
-    void Awake() { masa = FindObjectOfType<MasaYoneticisi>(); canvas = FindObjectOfType<Canvas>(); rect = GetComponent<RectTransform>(); cg = GetComponent<CanvasGroup>(); if (cg == null) cg = gameObject.AddComponent<CanvasGroup>(); sayiText = GetComponentInChildren<TextMeshProUGUI>(true); }
+    private static readonly Dictionary<string, Sprite> uretilenCicekSpriteCache = new Dictionary<string, Sprite>();
+    private static readonly Dictionary<string, Sprite> uretilenZeminSpriteCache = new Dictionary<string, Sprite>();
+
+    void Awake()
+    {
+        masa = FindObjectOfType<MasaYoneticisi>();
+        canvas = FindObjectOfType<Canvas>();
+        rect = GetComponent<RectTransform>();
+        cg = GetComponent<CanvasGroup>();
+        if (cg == null) cg = gameObject.AddComponent<CanvasGroup>();
+        sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
+        CicekBileseniniHazirla();
+    }
+
+    void CicekBileseniniHazirla()
+    {
+        Transform mevcutCicek = transform.Find("TasCicekMotifi");
+        if (mevcutCicek == null)
+        {
+            GameObject cicekObj = new GameObject("TasCicekMotifi", typeof(RectTransform), typeof(Image));
+            cicekObj.transform.SetParent(transform, false);
+            mevcutCicek = cicekObj.transform;
+        }
+
+        cicekImage = mevcutCicek.GetComponent<Image>();
+        cicekImage.raycastTarget = false;
+        cicekImage.preserveAspect = true;
+    }
 
     public void OnPointerClick(PointerEventData eventData)
     {
@@ -40,47 +72,241 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         return false;
     }
 
-    string SahteOkeyMetniOlustur() { int gostergeSayi = (MasaYoneticisi.Instance != null && MasaYoneticisi.Instance.okeySayi > 0) ? MasaYoneticisi.Instance.okeySayi : (sayi > 0 ? sayi : 1); return $"{gostergeSayi}\n<b><i><u>S</u></i></b>"; }
-
-    Color RenkKodundanYaziRengiAl(int r, bool sahteMi)
+    string SahteOkeyMetniOlustur()
     {
-        if (sahteMi) return new Color(0.55f, 0.25f, 0.85f, 1f);
+        int gostergeSayi = (MasaYoneticisi.Instance != null && MasaYoneticisi.Instance.okeySayi > 0)
+            ? MasaYoneticisi.Instance.okeySayi
+            : (sayi > 0 ? sayi : 1);
+        return $"{gostergeSayi}\n<b><i><u>S</u></i></b>";
+    }
+
+    Color32 RenkKodundanAnaRenkAl(int r, bool sahteMi)
+    {
+        if (sahteMi) return new Color32(115, 25, 195, 255);
         switch (r)
         {
-            case 0: return new Color32(20, 90, 210, 255);
-            case 1: return new Color32(15, 15, 15, 255);
-            case 2: return new Color32(210, 15, 30, 255);
-            case 3: return new Color32(225, 165, 0, 255);
-            default: return new Color(0.15f, 0.15f, 0.15f, 1f);
+            case 0: return new Color32(12, 82, 225, 255);
+            case 1: return new Color32(20, 20, 22, 255);
+            case 2: return new Color32(215, 18, 26, 255);
+            case 3: return new Color32(205, 132, 0, 255);
+            default: return new Color32(25, 25, 25, 255);
         }
+    }
+
+    Color32 RenkKodundanZeminRengiAl(int r, bool okeyAktif, bool sahteMi)
+    {
+        if (okeyAktif && !sahteMi) return new Color32(255, 236, 110, 255);
+        if (sahteMi) return new Color32(236, 222, 252, 255);
+
+        switch (r)
+        {
+            case 3: return new Color32(250, 244, 214, 255);
+            case 2: return new Color32(246, 242, 232, 255);
+            default: return new Color32(246, 243, 234, 255);
+        }
+    }
+
+    Sprite TasZeminSpriteAl(Color32 zeminRengi)
+    {
+        string key = $"zemin_{zeminRengi.r}_{zeminRengi.g}_{zeminRengi.b}";
+        if (uretilenZeminSpriteCache.TryGetValue(key, out Sprite cached) && cached != null)
+            return cached;
+
+        int w = 96;
+        int h = 128;
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+
+        float cornerRadius = 14f;
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                float dx = Mathf.Max(0f, Mathf.Abs(x - (w - 1) * 0.5f) - (w * 0.5f - cornerRadius));
+                float dy = Mathf.Max(0f, Mathf.Abs(y - (h - 1) * 0.5f) - (h * 0.5f - cornerRadius));
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+
+                if (dist > cornerRadius + 1f)
+                {
+                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
+                    continue;
+                }
+
+                float alpha = Mathf.Clamp01((cornerRadius + 1f - dist));
+                float edgeDistX = Mathf.Min(x, w - 1 - x);
+                float edgeDistY = Mathf.Min(y, h - 1 - y);
+                float minEdge = Mathf.Min(edgeDistX, edgeDistY);
+
+                float bevel = Mathf.Clamp01(minEdge / 7f);
+                float shade = Mathf.Lerp(0.86f, 1.02f, bevel);
+                if (y < 6) shade *= 0.92f;
+                if (y > h - 6) shade *= 1.02f;
+
+                Color c = new Color(
+                    Mathf.Clamp01((zeminRengi.r / 255f) * shade),
+                    Mathf.Clamp01((zeminRengi.g / 255f) * shade),
+                    Mathf.Clamp01((zeminRengi.b / 255f) * shade),
+                    alpha
+                );
+                tex.SetPixel(x, y, c);
+            }
+        }
+
+        tex.Apply();
+        Sprite sprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(16f, 16f, 16f, 16f));
+        uretilenZeminSpriteCache[key] = sprite;
+        return sprite;
+    }
+
+    Sprite CicekMotifiSpriteAl(Color32 motifRengi, Color32 zeminRengi, bool kucukTasModu)
+    {
+        if (ozelCicekSprite != null) return ozelCicekSprite;
+
+        string key = $"cicek_{(kucukTasModu ? "sade" : "detay")}_{motifRengi.r}_{motifRengi.g}_{motifRengi.b}_{zeminRengi.r}_{zeminRengi.g}_{zeminRengi.b}";
+        if (uretilenCicekSpriteCache.TryGetValue(key, out Sprite cached) && cached != null)
+            return cached;
+
+        int size = 128;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+
+        Vector2 merkez = new Vector2(size * 0.5f, size * 0.5f);
+        Color mainCol = new Color(motifRengi.r / 255f, motifRengi.g / 255f, motifRengi.b / 255f, 1f);
+        Color darkEmbossed = new Color(mainCol.r * 0.74f, mainCol.g * 0.74f, mainCol.b * 0.74f, 1f);
+        Color centerRingCol = new Color(zeminRengi.r / 255f, zeminRengi.g / 255f, zeminRengi.b / 255f, 1f);
+
+        int yaprakSayisi = 6;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                Vector2 p = new Vector2(x, y) - merkez;
+                float rDist = p.magnitude;
+                float angle = Mathf.Atan2(p.y, p.x);
+
+                float petalWave = Mathf.Abs(Mathf.Cos(angle * yaprakSayisi * 0.5f));
+                float maxPetalR = Mathf.Lerp(24f, 52f, Mathf.Pow(petalWave, 0.75f));
+
+                if (rDist <= maxPetalR)
+                {
+                    if (rDist <= 11f)
+                    {
+                        tex.SetPixel(x, y, mainCol);
+                    }
+                    else if (!kucukTasModu && rDist <= 15f)
+                    {
+                        tex.SetPixel(x, y, centerRingCol);
+                    }
+                    else
+                    {
+                        float rayWave = Mathf.Abs(Mathf.Cos(angle * yaprakSayisi));
+                        bool damar = !kucukTasModu && (rDist > 16f && rDist < maxPetalR - 5f && rayWave > 0.965f);
+                        bool kenarGolge = !kucukTasModu && (rDist > maxPetalR - 4.5f);
+
+                        if (damar)
+                            tex.SetPixel(x, y, centerRingCol);
+                        else if (kenarGolge)
+                            tex.SetPixel(x, y, darkEmbossed);
+                        else
+                            tex.SetPixel(x, y, mainCol);
+                    }
+                }
+                else
+                {
+                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
+                }
+            }
+        }
+
+        tex.Apply();
+        Sprite sp = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        uretilenCicekSpriteCache[key] = sp;
+        return sp;
+    }
+
+    void CicekMotifiniGuncelle(Color32 anaRenk, Color32 zeminRengi, bool sahteMi)
+    {
+        CicekBileseniniHazirla();
+        if (cicekImage == null) return;
+
+        cicekImage.gameObject.SetActive(!sahteMi);
+        if (sahteMi) return;
+
+        RectTransform rtAna = GetComponent<RectTransform>();
+        float kisaKenar = rtAna != null ? Mathf.Min(rtAna.rect.width, rtAna.rect.height) : 80f;
+        if (kisaKenar <= 1f) kisaKenar = Mathf.Min(istakaTasBoyutu.x, istakaTasBoyutu.y);
+
+        bool kucukTasModu = kisaKenar < 56f;
+        cicekImage.sprite = CicekMotifiSpriteAl(anaRenk, zeminRengi, kucukTasModu);
+        cicekImage.color = ozelCicekSprite != null ? anaRenk : Color.white;
+
+        float aktifOran = kucukTasModu ? Mathf.Min(cicekBoyutuOrani, 0.25f) : cicekBoyutuOrani;
+        float cicekBoyut = Mathf.Clamp(kisaKenar * aktifOran, 10f, 42f);
+        RectTransform cRt = cicekImage.rectTransform;
+        cRt.anchorMin = new Vector2(0.5f, 0f);
+        cRt.anchorMax = new Vector2(0.5f, 0f);
+        cRt.pivot = new Vector2(0.5f, 0.5f);
+        float yukseklik = rtAna != null ? (rtAna.rect.height > 1f ? rtAna.rect.height : istakaTasBoyutu.y) : istakaTasBoyutu.y;
+        float aktifYOrani = kucukTasModu ? 0.22f : cicekKonumYOrani;
+        cRt.anchoredPosition = new Vector2(0f, yukseklik * aktifYOrani);
+        cRt.sizeDelta = new Vector2(cicekBoyut, cicekBoyut);
+        cRt.localScale = Vector3.one;
+        cRt.localRotation = Quaternion.identity;
     }
 
     void YaziStiliniUygula(string metin, bool sahteMi, Color yaziRengi)
     {
         if (sayiText == null) sayiText = GetComponentInChildren<TextMeshProUGUI>(true);
         if (sayiText == null) return;
+
+        RectTransform rtAna = GetComponent<RectTransform>();
+        float yukseklik = rtAna != null ? (rtAna.rect.height > 1f ? rtAna.rect.height : istakaTasBoyutu.y) : istakaTasBoyutu.y;
+        bool kucukTasModu = yukseklik < 66f;
+
         sayiText.gameObject.SetActive(true);
         sayiText.enabled = true;
         sayiText.richText = true;
         sayiText.fontStyle = FontStyles.Bold;
         sayiText.enableWordWrapping = false;
         sayiText.overflowMode = TextOverflowModes.Overflow;
-        sayiText.fontSize = sahteMi ? sahteYaziBoyutu : normalYaziBoyutu;
-        sayiText.lineSpacing = sahteMi ? -14f : 0f;
+        sayiText.alignment = sahteMi ? TextAlignmentOptions.Center : TextAlignmentOptions.Midline;
+
+        float aktifYaziBoyutu = sahteMi
+            ? (kucukTasModu ? Mathf.Min(sahteYaziBoyutu, 18f) : sahteYaziBoyutu)
+            : (kucukTasModu ? Mathf.Clamp(yukseklik * 0.44f, 18f, 30f) : normalYaziBoyutu);
+
+        sayiText.fontSize = aktifYaziBoyutu;
+        sayiText.lineSpacing = sahteMi ? -10f : 0f;
         sayiText.text = metin;
+
         RectTransform yaziRt = sayiText.rectTransform;
         if (yaziRt != null)
         {
-            yaziRt.anchorMin = Vector2.zero;
-            yaziRt.anchorMax = Vector2.one;
-            yaziRt.offsetMin = new Vector2(4f, 4f);
-            yaziRt.offsetMax = new Vector2(-4f, -4f);
+            if (sahteMi)
+            {
+                yaziRt.anchorMin = Vector2.zero;
+                yaziRt.anchorMax = Vector2.one;
+                yaziRt.offsetMin = new Vector2(2f, 2f);
+                yaziRt.offsetMax = new Vector2(-2f, -2f);
+            }
+            else
+            {
+                float aktifKonumY = kucukTasModu ? 0.65f : sayiKonumYOrani;
+                yaziRt.anchorMin = new Vector2(0f, 0.5f);
+                yaziRt.anchorMax = new Vector2(1f, 0.5f);
+                yaziRt.pivot = new Vector2(0.5f, 0.5f);
+                yaziRt.sizeDelta = new Vector2(-4f, yukseklik * 0.45f);
+                yaziRt.anchoredPosition = new Vector2(0f, (aktifKonumY - 0.5f) * yukseklik);
+            }
             yaziRt.localScale = Vector3.one;
         }
+
         if (sayiText.fontMaterial != null && sayiText.fontMaterial.HasProperty(ShaderUtilities.ID_OutlineWidth))
         {
-            sayiText.fontMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, Mathf.Clamp(yaziOutlineKalinligi, 0f, 0.25f));
-            sayiText.fontMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0f, 0f, 0f, 0.35f));
+            sayiText.fontMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, kucukTasModu ? 0f : Mathf.Clamp(yaziOutlineKalinligi, 0f, 0.25f));
+            sayiText.fontMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0f, 0f, 0f, 0.25f));
         }
         sayiText.color = yaziRengi;
     }
@@ -93,50 +319,54 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         string metin = gorunenSayi.ToString();
         TasGorunumunuUygula(gorunenRenk, metin, false);
         var img = GetComponent<Image>();
-        if (img != null) img.color = new Color32(255, 238, 130, 255);
+        if (img != null) img.color = new Color32(255, 232, 95, 255);
     }
 
     void TasGorunumunuUygula(int r, string yazi, bool sahteMi)
     {
         var img = GetComponent<Image>();
-        Color kremZemin = new Color(0.99f, 0.97f, 0.92f, 1f);
-        Color okeySariZemin = new Color32(255, 238, 130, 255);
+        bool okeyAktif = okeyMi && !sahteMi;
+        Color32 zeminRengi = RenkKodundanZeminRengiAl(r, okeyAktif, sahteMi);
+        Color32 anaRenk = RenkKodundanAnaRenkAl(r, sahteMi);
 
         if (img != null)
         {
             img.enabled = true;
+            img.sprite = TasZeminSpriteAl(zeminRengi);
             img.type = Image.Type.Sliced;
-            if (okeyMi && !sahteMi)
-                img.color = okeySariZemin;
-            else
-                img.color = sahteMi ? new Color(0.85f, 0.75f, 0.98f, 1f) : kremZemin;
+            img.color = Color.white;
 
             var shadow = GetComponent<Shadow>();
             if (shadow == null) shadow = gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.25f);
-            shadow.effectDistance = new Vector2(2f, -2f);
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.28f);
+            shadow.effectDistance = new Vector2(1.5f, -1.5f);
             shadow.useGraphicAlpha = true;
+
             var outline = GetComponent<Outline>();
             if (outline == null) outline = gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.15f);
+            outline.effectColor = r == 3 ? new Color(0.55f, 0.35f, 0f, 0.35f) : new Color(0f, 0f, 0f, 0.20f);
             outline.effectDistance = new Vector2(1f, 1f);
         }
+
         var rectT = GetComponent<RectTransform>();
-        if (rectT != null) rectT.sizeDelta = new Vector2(78f, 102f);
-        Color hedefYaziRengi = RenkKodundanYaziRengiAl(r, sahteMi);
-        YaziStiliniUygula(yazi, sahteMi, hedefYaziRengi);
+        if (rectT != null && (rectT.sizeDelta.x < 1f || rectT.sizeDelta.y < 1f))
+            rectT.sizeDelta = istakaTasBoyutu;
+
+        YaziStiliniUygula(yazi, sahteMi, anaRenk);
+        CicekMotifiniGuncelle(anaRenk, zeminRengi, sahteMi);
+
         if (sayiText != null)
         {
             sayiText.fontStyle = FontStyles.Bold;
             var textShadow = sayiText.GetComponent<Shadow>();
             if (textShadow == null) textShadow = sayiText.gameObject.AddComponent<Shadow>();
-            textShadow.effectColor = new Color(0f, 0f, 0f, 0.35f);
-            textShadow.effectDistance = new Vector2(1.5f, -1.5f);
+            textShadow.effectColor = new Color(0f, 0f, 0f, 0.22f);
+            textShadow.effectDistance = new Vector2(1f, -1f);
+
             var textOutline = sayiText.GetComponent<Outline>();
-            if (textOutline == null) textOutline = sayiText.gameObject.AddComponent<Outline>();
-            textOutline.effectColor = new Color(1f, 1f, 1f, 0.8f);
-            textOutline.effectDistance = new Vector2(0.5f, 0.5f);
-            sayiText.color = hedefYaziRengi;
+            if (textOutline != null) textOutline.enabled = false;
+
+            sayiText.color = anaRenk;
         }
     }
 
@@ -173,7 +403,6 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         return t1.sayi == t2.sayi && t1.renk == t2.renk;
     }
 
-    // DÜZELTİLDİ: Sadece aynı sırada tek başına (solu ve sağı boş) duran 2 taş çift sayılır
     List<Tile> SuruklenecekCiftGrubunuBul()
     {
         var sonuc = new List<Tile>();
@@ -199,7 +428,6 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         while (sagSinir < satirSon && masa.slotlar[sagSinir + 1] != null && masa.slotlar[sagSinir + 1].childCount > 0)
             sagSinir++;
 
-        // Blok tam 2 taş olmalı; solunda ve sağında başka hiçbir taş bitişik olmamalı
         if (sagSinir - solSinir == 1)
         {
             bool solBos = (solSinir == satirBas) || (masa.slotlar[solSinir - 1] == null || masa.slotlar[solSinir - 1].childCount == 0);
@@ -303,6 +531,9 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         if (IslemeYoneticisi.Instance != null && !atildi) IslemeYoneticisi.Instance.TasiSec(this);
         surukleniyor = true; slotParent = transform.parent;
 
+        if (PerAlanBuyutucu.Instance != null && !atildi)
+            PerAlanBuyutucu.Instance.SuruklemeBasladi(this);
+
         var perGrubu = SuruklenecekPerGrubunuBul();
         if (perGrubu.Count >= 3)
         {
@@ -326,7 +557,15 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (!surukleniyor) return; surukleniyor = false; if (rect == null) rect = GetComponent<RectTransform>(); if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
+        if (!surukleniyor)
+        {
+            if (PerAlanBuyutucu.Instance != null) PerAlanBuyutucu.Instance.SuruklemeBitti();
+            return;
+        }
+        surukleniyor = false;
+        if (PerAlanBuyutucu.Instance != null) PerAlanBuyutucu.Instance.SuruklemeBitti();
+
+        if (rect == null) rect = GetComponent<RectTransform>(); if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
         if (beraberSuruklenenGrup.Count > 0)
         {
             if (PerAcmaAlanindaMi(eventData))
@@ -366,6 +605,11 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         Transform enYakinSlot = EnYakinSlotuBul();
         if (enYakinSlot != null) { int hedefIdx = masa.slotlar.IndexOf(enYakinSlot); if (hedefIdx >= 0) { if (!ArayaKaydirarakYerlestir(hedefIdx)) EskiYerineDon(); } else SlotaYerlestir(enYakinSlot, istakaTasBoyutu, Vector3.one); }
         else EskiYerineDon();
+    }
+
+    void OnDisable()
+    {
+        if (PerAlanBuyutucu.Instance != null) PerAlanBuyutucu.Instance.SuruklemeBitti();
     }
 
     Transform EnYakinSlotuBul() { if (masa == null || masa.slotlar == null) return null; Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : null; foreach (var slot in masa.slotlar) { if (slot == null) continue; RectTransform slotRt = slot.GetComponent<RectTransform>(); if (slotRt != null && RectTransformUtility.RectangleContainsScreenPoint(slotRt, rect.position, cam)) return slot; } Transform enYakin = null; float enKisaMesafe = float.MaxValue; foreach (var slot in masa.slotlar) { if (slot == null) continue; float mesafe = Vector2.Distance(rect.position, slot.position); if (mesafe < enKisaMesafe) { enKisaMesafe = mesafe; enYakin = slot; } } float maxMesafe = 120f * (canvas != null ? canvas.scaleFactor : 1f); if (enKisaMesafe > maxMesafe) return null; return enYakin; }

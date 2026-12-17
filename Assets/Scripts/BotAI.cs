@@ -440,7 +440,20 @@ public class BotAI : MonoBehaviour
 
         // Gerçek Okey dışındaki taşları ayır (elinde başka taş varken bot ASLA Okey atmasın)
         List<Tile> normalTaslar = botEli.Where(t => !GercekOkeyMi(t)).ToList();
-        List<Tile> adayHavuzu = normalTaslar.Count > 0 ? normalTaslar : botEli;
+
+        // Mümkünse masadaki açık gruplara işlenebilecek işlek taşları atma havuzundan çıkar
+        List<Tile> islekOlmayanNormalTaslar = normalTaslar.Where(t =>
+        {
+            if (t == null || IslemeYoneticisi.Instance == null) return true;
+            IslemeYoneticisi.Instance.MasadakiPerleriSenkronizeEt();
+            bool seriUygun = IslemeYoneticisi.Instance.UygunGruplariBul(t, PerTuru.Seri).Count > 0;
+            bool ciftUygun = IslemeYoneticisi.Instance.UygunGruplariBul(t, PerTuru.Cift).Count > 0;
+            return !(seriUygun || ciftUygun);
+        }).ToList();
+
+        List<Tile> adayHavuzu = islekOlmayanNormalTaslar.Count > 0
+            ? islekOlmayanNormalTaslar
+            : (normalTaslar.Count > 0 ? normalTaslar : botEli);
 
         if (akilliBot != null && adayHavuzu.Count > 1)
         {
@@ -518,7 +531,6 @@ public class BotAI : MonoBehaviour
         yerdenAlinanZorunluTas = null;
         Invoke(nameof(SirayiDevret), hamleGecikmesi);
     }
-
     void SirayiDevret()
     {
         CancelInvoke();

@@ -178,20 +178,28 @@ public class CiftAcici : MonoBehaviour
         if (gelenTas == okeyTas) return false;
         if (gelenTas.sayi != temsilSayi || gelenTas.renk != temsilRenk) return false;
 
-        Transform bosSlot = null;
-        foreach (var s in masa.slotlar)
+        Transform hedefSlot = gelenTas.slotParent;
+        if (hedefSlot == null || hedefSlot.childCount > 0)
         {
-            if (s != null && s.childCount == 0) { bosSlot = s; break; }
+            hedefSlot = null;
+            if (masa.slotlar != null)
+            {
+                foreach (var s in masa.slotlar)
+                {
+                    if (s != null && s.childCount == 0) { hedefSlot = s; break; }
+                }
+            }
         }
-        if (bosSlot == null)
+        if (hedefSlot == null)
         {
             Debug.LogWarning("Okeyi geri almak için ıstakada boş slot yok!");
             return false;
         }
 
-        int okeyIdx = hedefCift.IndexOf(okeyTas);
-        if (okeyIdx >= 0) hedefCift[okeyIdx] = gelenTas;
-        else hedefCift.Add(gelenTas);
+        // Okeyi çift grubundan çıkarıp yerine gelen taşı koy
+        hedefCift.RemoveAll(t => t == null || t == okeyTas);
+        if (!hedefCift.Contains(gelenTas))
+            hedefCift.Add(gelenTas);
 
         gelenTas.atildi = false;
         gelenTas.slotParent = null;
@@ -205,25 +213,35 @@ public class CiftAcici : MonoBehaviour
             aktifSuzulmeler.Remove(okeyTas);
         }
 
-        okeyTas.transform.SetParent(bosSlot, false);
-        okeyTas.slotParent = bosSlot;
+        okeyTas.transform.SetParent(hedefSlot, false);
+        okeyTas.slotParent = hedefSlot;
         okeyTas.atildi = false;
         okeyTas.tersDonmusMu = false;
+        okeyTas.okeyMi = true;
 
         var okeyKapali = okeyTas.GetComponent<OkeyKapali>();
         if (okeyKapali != null) Destroy(okeyKapali);
 
         okeyTas.RengiGuncelle();
         var okeyImg = okeyTas.GetComponent<Image>();
-        if (okeyImg != null && !okeyTas.sahteOkeyMi) okeyImg.color = Color.white;
+        if (okeyImg != null && !okeyTas.sahteOkeyMi) okeyImg.color = new Color32(255, 232, 95, 255);
 
         var okeyRt = okeyTas.GetComponent<RectTransform>();
         if (okeyRt != null)
         {
+            okeyRt.anchorMin = okeyRt.anchorMax = okeyRt.pivot = new Vector2(0.5f, 0.5f);
             okeyRt.anchoredPosition = Vector2.zero;
             okeyRt.localScale = Vector3.one;
-            okeyRt.sizeDelta = new Vector2(80, 100);
+            okeyRt.sizeDelta = okeyTas.istakaTasBoyutu;
             okeyRt.localRotation = Quaternion.identity;
+        }
+
+        var okeyCg = okeyTas.GetComponent<CanvasGroup>();
+        if (okeyCg != null)
+        {
+            okeyCg.blocksRaycasts = true;
+            okeyCg.interactable = true;
+            okeyCg.alpha = 1f;
         }
 
         if (GameRules.Instance != null)
@@ -361,7 +379,10 @@ public class CiftAcici : MonoBehaviour
         }
 
         if (tile != null)
+        {
+            tile.RengiGuncelle();
             aktifSuzulmeler.Remove(tile);
+        }
     }
 
     public void TumAcilanCiftleriHizala()
