@@ -55,6 +55,7 @@ public class DesteYeri : MonoBehaviour
         if (havuz.Count == 0)
         {
             SayacHazirlaVeGuncelle();
+            EliBitirVeBotlariDurdur();
             return false;
         }
 
@@ -153,6 +154,34 @@ public class DesteYeri : MonoBehaviour
 
         Debug.Log($"[OYUNCU] ORTADAN ÇEKTİ: ({cekilen.Item1},{cekilen.Item2}) - Artık yandan ve tekrar ortadan çekemez, sadece atabilir!");
         cekmeKilidi = false;
+    }
+
+    void EliBitirVeBotlariDurdur()
+    {
+        const string sebep = "Ortadaki deste bitti";
+
+        if (GameRules.Instance == null)
+            GameRules.Instance = FindObjectOfType<GameRules>();
+
+        if (GameRules.Instance != null)
+        {
+            GameRules.Instance.EliBitir(sebep);
+            return;
+        }
+
+        GameRules.oyunBasladi = false;
+
+        var botlar = FindObjectsOfType<BotAI>(true);
+        foreach (var bot in botlar)
+        {
+            if (bot == null) continue;
+            bot.CancelInvoke();
+            bot.StopAllCoroutines();
+            bot.hamleYapiliyor = false;
+        }
+
+        if (ElBittiPaneli.Instance != null)
+            ElBittiPaneli.Instance.Goster(sebep);
     }
 
     void SayacHazirlaVeGuncelle()

@@ -273,37 +273,48 @@ public class BotAI : MonoBehaviour
         if (akilliBot == null) akilliBot = GetComponent<AkilliBot>();
         OtomatikAlanBul();
 
-        var masa = FindObjectOfType<MasaYoneticisi>();
-        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+        bool ilkTurZorunluAtis = GameRules.Instance != null &&
+                                GameRules.Instance.ilkTurAtmaZorunlu &&
+                                GameRules.Instance.GetSira() == BotIndexBul();
 
-        List<Tile> botEli = botAlan != null
-            ? botAlan.GetComponentsInChildren<Tile>(true).Where(t => t != null && !t.atildi).ToList()
-            : new List<Tile>();
-        Tile yerdekiTas = YerdekiSonTasiBul();
-        bool isineYaradi = false;
-
-        if (yerdekiTas != null && botEli.Count > 0)
+        if (!ilkTurZorunluAtis)
         {
-            if (YerdekiTasiBuTurKullanabilirMi(botEli, yerdekiTas))
+            var masa = FindObjectOfType<MasaYoneticisi>();
+            var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+
+            List<Tile> botEli = botAlan != null
+                ? botAlan.GetComponentsInChildren<Tile>(true).Where(t => t != null && !t.atildi).ToList()
+                : new List<Tile>();
+            Tile yerdekiTas = YerdekiSonTasiBul();
+            bool isineYaradi = false;
+
+            if (yerdekiTas != null && botEli.Count > 0)
             {
-                int s = yerdekiTas.sayi;
-                int r = yerdekiTas.renk;
-                Destroy(yerdekiTas.gameObject);
-                masa.BotTasiOlustur(botAlan, s, r);
-                if (botAlan != null && botAlan.childCount > 0)
-                    yerdenAlinanZorunluTas = botAlan.GetChild(botAlan.childCount - 1).GetComponent<Tile>();
-                Debug.Log($"[AKILLI BOT] {botAlan.name} YERDEN ALDI (Açmak/İşlemek İçin): {s}");
-                isineYaradi = true;
+                if (YerdekiTasiBuTurKullanabilirMi(botEli, yerdekiTas))
+                {
+                    int s = yerdekiTas.sayi;
+                    int r = yerdekiTas.renk;
+                    Destroy(yerdekiTas.gameObject);
+                    masa.BotTasiOlustur(botAlan, s, r);
+                    if (botAlan != null && botAlan.childCount > 0)
+                        yerdenAlinanZorunluTas = botAlan.GetChild(botAlan.childCount - 1).GetComponent<Tile>();
+                    Debug.Log($"[AKILLI BOT] {botAlan.name} YERDEN ALDI (Açmak/İşlemek İçin): {s}");
+                    isineYaradi = true;
+                }
+            }
+
+            if (!isineYaradi)
+            {
+                if (deste != null && masa != null && deste.DestedenTasAl(out var cekilen))
+                {
+                    masa.BotTasiOlustur(botAlan, cekilen.Item1, cekilen.Item2);
+                    Debug.Log($"[BOT] {botAlan.name} ortadan cekti");
+                }
             }
         }
-
-        if (!isineYaradi)
+        else
         {
-            if (deste != null && masa != null && deste.DestedenTasAl(out var cekilen))
-            {
-                masa.BotTasiOlustur(botAlan, cekilen.Item1, cekilen.Item2);
-                Debug.Log($"[BOT] {botAlan.name} ortadan cekti");
-            }
+            Debug.Log($"[BOT] {botAlan.name} 22 taşla başladı, ilk tur çekmeden taş atacak.");
         }
 
         if (ElBittiMi())

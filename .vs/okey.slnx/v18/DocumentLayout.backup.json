@@ -3,8 +3,20 @@
   "WorkspaceRootPath": "C:\\Users\\badwu\\Desktop\\okey\\okey\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\IstakaOrtusuAyarlayici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Scripts\\IstakaOrtusuAyarlayici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey\\okey\\assets\\scripts\\skorpaneli101.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\skorpaneli101.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ElBittiPaneli.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Scripts\\ElBittiPaneli.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey\\okey\\assets\\scripts\\elbitmeyoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\elbitmeyoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey\\okey\\assets\\scripts\\gamerules.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\gamerules.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -14,19 +26,59 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "IstakaOrtusuAyarlayici.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\IstakaOrtusuAyarlayici.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\IstakaOrtusuAyarlayici.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\IstakaOrtusuAyarlayici.cs",
-              "RelativeToolTip": "Assets\\Scripts\\IstakaOrtusuAyarlayici.cs",
-              "ViewState": "AgIAAP8AAAAAAAAAAAAqwDIBAAABAAAAAAAAAA==",
+              "DocumentIndex": 2,
+              "Title": "ElBitmeYoneticisi.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ElBitmeYoneticisi.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\ElBitmeYoneticisi.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ElBitmeYoneticisi.cs",
+              "RelativeToolTip": "Assets\\Scripts\\ElBitmeYoneticisi.cs",
+              "ViewState": "AgIAALMAAAAAAAAAAAAcwNoAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-18T13:49:20.037Z",
+              "WhenOpened": "2026-12-18T19:46:30.775Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "GameRules.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\GameRules.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\GameRules.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\GameRules.cs",
+              "RelativeToolTip": "Assets\\Scripts\\GameRules.cs",
+              "ViewState": "AgIAAAIBAAAAAAAAAAAcwFMBAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-18T19:44:09.765Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "SkorPaneli101.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\SkorPaneli101.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\SkorPaneli101.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\SkorPaneli101.cs",
+              "RelativeToolTip": "Assets\\Scripts\\SkorPaneli101.cs",
+              "ViewState": "AgIAAD4AAAAAAAAAAAAowFIAAAB4AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-18T19:41:40.591Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ElBittiPaneli.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ElBittiPaneli.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\ElBittiPaneli.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ElBittiPaneli.cs",
+              "RelativeToolTip": "Assets\\Scripts\\ElBittiPaneli.cs",
+              "ViewState": "AgIAAFQBAAAAAAAAAAAcwHsBAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-18T19:53:02.181Z",
               "EditorCaption": "",
               "OwnerCaption": "%3"
             }

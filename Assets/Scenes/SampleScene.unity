@@ -1732,6 +1732,8 @@ GameObject:
   - component: {fileID: 737585870}
   - component: {fileID: 737585871}
   - component: {fileID: 737585872}
+  - component: {fileID: 737585873}
+  - component: {fileID: 737585874}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1848,6 +1850,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameRules
   istaKalar: []
+  elBitmisPaneli: {fileID: 0}
+  elBitmisYazi: {fileID: 0}
+  ilkBaslayanOyuncuIndex: 0
+  ilkTurAtmaZorunlu: 0
   oyuncuTasCekti: 0
   sonCekmeTuru: 0
   oyuncuActiMi: 0
@@ -1865,6 +1871,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SeriAcici
   acilanAlan: {fileID: 0}
+  seriAcButonu: {fileID: 587361070}
   acilanTasBoyutu: {x: 68, y: 88}
   tasAraligiX: 74
   perAraligiY: -100
@@ -1909,6 +1916,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CiftAcici
   acilanCiftAlani: {fileID: 0}
+  ciftAcButonu: {fileID: 1227969037}
   acilanTasBoyutu: {x: 64, y: 84}
   tasAraligiX: 68
   ciftAraligiY: -98
@@ -2037,6 +2045,34 @@ MonoBehaviour:
   alanBuyumeOlcegi: 1.12
   uygunGrupBuyumeOlcegi: 1.22
   digerGrupBuyumeOlcegi: 1.08
+--- !u!114 &737585873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8088fbe6859a45b4982f61005700c6fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElBittiPaneli
+--- !u!114 &737585874
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f222d1e757a57744aa048e1866b0c40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkorPaneli101
+  bitenOdulu: -101
+  acmamisCezasi: 202
+  eldeOkeyCezasi: 101
+  hedefSkorYazisi: {fileID: 0}
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0
@@ -2085,12 +2121,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 2560, y: 1440}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96

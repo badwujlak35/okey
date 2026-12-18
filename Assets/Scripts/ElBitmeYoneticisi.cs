@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public enum BitmeTuru
 {
@@ -22,7 +21,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
     public BitmeTuru bitmeTuru = BitmeTuru.Yok;
 
     [Header("Ayarlar")]
-    public bool otomatikPanelOlustur = true;
+    public bool otomatikPanelOlustur = false;
     public GameObject bitisPaneli;
     public TextMeshProUGUI bitisBilgiYazisi;
 
@@ -38,6 +37,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
             return;
         }
         Instance = this;
+        otomatikPanelOlustur = false;
     }
 
     void Start()
@@ -91,9 +91,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
             {
                 var grup = GameRules.Instance.masadakiPerler[i];
                 if (grup != null && grup.acanOyuncuIndex == aktifSira)
-                {
                     buTurAcmaYapanlar.Add(aktifSira);
-                }
             }
         }
     }
@@ -132,7 +130,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
 
         if (kalanDesteTasi == 0 && GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti)
         {
-            var botlar = FindObjectsOfType<BotAI>();
+            var botlar = FindObjectsOfType<BotAI>(true);
             foreach (var b in botlar)
             {
                 if (b != null && b.hamleYapiliyor) return;
@@ -196,70 +194,26 @@ public class ElBitmeYoneticisi : MonoBehaviour
         bitenOyuncuAdi = oyuncuAdi;
         bitmeTuru = tur;
 
-        GameRules.oyunBasladi = false;
+        if (bitisPaneli != null)
+            bitisPaneli.SetActive(false);
 
-        var botlar = FindObjectsOfType<BotAI>();
-        foreach (var b in botlar)
+        string sebep = tur switch
         {
-            if (b == null) continue;
-            b.CancelInvoke();
-            b.hamleYapiliyor = false;
-        }
-
-        string mesaj = tur switch
-        {
-            BitmeTuru.EldenBitme => $"[EL BİTTİ] {oyuncuAdi} ELDEN BİTİRDİ!",
-            BitmeTuru.NormalBitme => $"[EL BİTTİ] {oyuncuAdi} elindeki son taşı atarak bitirdi!",
-            BitmeTuru.DesteBitti => "[EL BİTTİ] Ortadaki deste bitti!",
-            _ => "[EL BİTTİ]"
+            BitmeTuru.EldenBitme => $"{oyuncuAdi} ELDEN BİTİRDİ!",
+            BitmeTuru.NormalBitme => $"{oyuncuAdi} elindeki son taşı atarak bitirdi!",
+            BitmeTuru.DesteBitti => "Ortadaki deste bitti!",
+            _ => "El tamamlandı!"
         };
 
-        Debug.Log(mesaj);
-        BitisPaneliniGoster(mesaj);
-    }
+        string panelMetni = sebep;
+        if (SkorPaneli101.Instance != null)
+            panelMetni = SkorPaneli101.Instance.HesaplaVeMetinOlustur(sebep, oyuncuIndex, tur);
 
-    void BitisPaneliniGoster(string mesaj)
-    {
-        if (bitisPaneli == null && otomatikPanelOlustur)
-        {
-            Canvas canvas = FindObjectOfType<Canvas>();
-            if (canvas != null)
-            {
-                bitisPaneli = new GameObject("ElBitisPaneli", typeof(RectTransform), typeof(Image));
-                bitisPaneli.transform.SetParent(canvas.transform, false);
-                var panelRt = bitisPaneli.GetComponent<RectTransform>();
-                panelRt.anchorMin = new Vector2(0.5f, 0.5f);
-                panelRt.anchorMax = new Vector2(0.5f, 0.5f);
-                panelRt.pivot = new Vector2(0.5f, 0.5f);
-                panelRt.sizeDelta = new Vector2(560f, 220f);
-                panelRt.anchoredPosition = Vector2.zero;
+        if (GameRules.Instance != null)
+            GameRules.Instance.EliBitir(panelMetni);
+        else if (ElBittiPaneli.Instance != null)
+            ElBittiPaneli.Instance.Goster(panelMetni);
 
-                var img = bitisPaneli.GetComponent<Image>();
-                img.color = new Color(0.05f, 0.09f, 0.18f, 0.95f);
-
-                var yaziObj = new GameObject("BitisBilgiYazisi", typeof(RectTransform), typeof(TextMeshProUGUI));
-                yaziObj.transform.SetParent(bitisPaneli.transform, false);
-                var yaziRt = yaziObj.GetComponent<RectTransform>();
-                yaziRt.anchorMin = Vector2.zero;
-                yaziRt.anchorMax = Vector2.one;
-                yaziRt.offsetMin = new Vector2(24f, 24f);
-                yaziRt.offsetMax = new Vector2(-24f, -24f);
-
-                bitisBilgiYazisi = yaziObj.GetComponent<TextMeshProUGUI>();
-                bitisBilgiYazisi.alignment = TextAlignmentOptions.Center;
-                bitisBilgiYazisi.verticalAlignment = VerticalAlignmentOptions.Middle;
-                bitisBilgiYazisi.fontSize = 30f;
-                bitisBilgiYazisi.color = Color.white;
-            }
-        }
-
-        if (bitisBilgiYazisi != null)
-            bitisBilgiYazisi.text = mesaj;
-
-        if (bitisPaneli != null)
-        {
-            bitisPaneli.SetActive(true);
-            bitisPaneli.transform.SetAsLastSibling();
-        }
+        Debug.Log($"[EL BİTTİ] {sebep}");
     }
 }

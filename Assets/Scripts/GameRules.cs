@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public enum CekmeTuru
@@ -31,6 +32,14 @@ public class GameRules : MonoBehaviour
     public static bool oyunBasladi = false;
     public Transform[] istaKalar;
 
+    [Header("El Bitiş Ekranı")]
+    [SerializeField] public GameObject elBitmisPaneli;
+    [SerializeField] public TMP_Text elBitmisYazi;
+
+    [Header("İlk El / 22 Taş Kuralı")]
+    public int ilkBaslayanOyuncuIndex = 0; // 0: Sen, 1: Sağ, 2: Karşı, 3: Sol
+    public bool ilkTurAtmaZorunlu = false;
+
     public bool oyuncuTasCekti = false;
     public CekmeTuru sonCekmeTuru = CekmeTuru.Yok;
 
@@ -48,18 +57,52 @@ public class GameRules : MonoBehaviour
         }
         Instance = this;
         oyunBasladi = false;
+        ilkBaslayanOyuncuIndex = Mathf.Clamp(
+            PlayerPrefs.GetInt(ElBittiPaneli.IlkBaslayanPrefsKey, ilkBaslayanOyuncuIndex), 0, 3);
         AlanlariOtomatikTamamla();
     }
 
     void Start()
     {
-        sira = 0;
-        oyuncuActiMi = false;
         masadakiPerler.Clear();
-        TurBaslangiciniSifirla();
+        oyuncuActiMi = false;
         AlanlariOtomatikTamamla();
+
+        if (elBitmisPaneli != null)
+            elBitmisPaneli.SetActive(false);
+
+        ilkBaslayanOyuncuIndex = Mathf.Clamp(
+            PlayerPrefs.GetInt(ElBittiPaneli.IlkBaslayanPrefsKey, ilkBaslayanOyuncuIndex), 0, 3);
+
+        int maxIndex = (istaKalar != null && istaKalar.Length > 0) ? istaKalar.Length : 4;
+        sira = Mathf.Clamp(ilkBaslayanOyuncuIndex, 0, maxIndex - 1);
+
+        ilkTurAtmaZorunlu = true;
+        sonCekmeTuru = CekmeTuru.Yok;
+
+        if (sira == 0)
+        {
+            oyuncuTasCekti = true;
+            if (MasaYoneticisi.Instance != null)
+                MasaYoneticisi.Instance.oyuncuTasCektiMi = true;
+        }
+        else
+        {
+            oyuncuTasCekti = false;
+            if (MasaYoneticisi.Instance != null)
+                MasaYoneticisi.Instance.oyuncuTasCektiMi = false;
+        }
+
         oyunBasladi = true;
-        Debug.Log("Oyun basladi, sira sende! (0)");
+        Debug.Log($"Oyun basladi! 22 tasla baslayan: {sira} {(sira == 0 ? "(SEN - once 1 tas at)" : "(BOT - cekmeden atacak)")}");
+
+        if (sira != 0 && istaKalar != null && sira < istaKalar.Length && istaKalar[sira] != null)
+        {
+            var bot = istaKalar[sira].GetComponent<BotAI>();
+            if (bot == null) bot = istaKalar[sira].gameObject.AddComponent<BotAI>();
+            bot.botAlan = istaKalar[sira];
+            bot.SiraylaOyna();
+        }
     }
 
     void AlanlariOtomatikTamamla()
@@ -78,6 +121,7 @@ public class GameRules : MonoBehaviour
     public bool OrtadanCekebilirMi()
     {
         if (!SiraBenimdeMi()) return false;
+        if (ilkTurAtmaZorunlu) return false;
         if (oyuncuTasCekti || sonCekmeTuru != CekmeTuru.Yok) return false;
         return true;
     }
@@ -85,18 +129,19 @@ public class GameRules : MonoBehaviour
     public bool YandanAlabilirMi()
     {
         if (!SiraBenimdeMi()) return false;
+        if (ilkTurAtmaZorunlu) return false;
         if (oyuncuTasCekti || sonCekmeTuru != CekmeTuru.Yok) return false;
         return true;
     }
 
     public bool TasAtabilirMi()
     {
-        return SiraBenimdeMi() && oyuncuTasCekti;
+        return SiraBenimdeMi() && (oyuncuTasCekti || ilkTurAtmaZorunlu);
     }
 
     public bool TasIsleyebilirMi()
     {
-        if (!SiraBenimdeMi() || !oyuncuTasCekti) return false;
+        if (!SiraBenimdeMi() || !(oyuncuTasCekti || ilkTurAtmaZorunlu)) return false;
         if (!oyuncuActiMi) return false;
         return masadakiPerler.Count > 0;
     }
@@ -148,6 +193,7 @@ public class GameRules : MonoBehaviour
 
     public void OyuncuOrtadanCekti()
     {
+        if (ilkTurAtmaZorunlu) return;
         oyuncuTasCekti = true;
         sonCekmeTuru = CekmeTuru.Ortadan;
         if (MasaYoneticisi.Instance != null)
@@ -156,6 +202,7 @@ public class GameRules : MonoBehaviour
 
     public void OyuncuYandanAldi()
     {
+        if (ilkTurAtmaZorunlu) return;
         oyuncuTasCekti = true;
         sonCekmeTuru = CekmeTuru.Yandan;
         if (MasaYoneticisi.Instance != null)
@@ -164,6 +211,7 @@ public class GameRules : MonoBehaviour
 
     public void OyuncuCekti()
     {
+        if (ilkTurAtmaZorunlu) return;
         if (sonCekmeTuru == CekmeTuru.Yok)
             OyuncuOrtadanCekti();
         else
@@ -176,6 +224,7 @@ public class GameRules : MonoBehaviour
 
     public void OyuncuAtti()
     {
+        ilkTurAtmaZorunlu = false;
         oyuncuTasCekti = false;
         sonCekmeTuru = CekmeTuru.Yok;
         if (MasaYoneticisi.Instance != null)
@@ -184,6 +233,7 @@ public class GameRules : MonoBehaviour
 
     public void YandanCekmeyiIptalEt()
     {
+        if (ilkTurAtmaZorunlu) return;
         oyuncuTasCekti = false;
         sonCekmeTuru = CekmeTuru.Yok;
         if (MasaYoneticisi.Instance != null)
@@ -198,11 +248,65 @@ public class GameRules : MonoBehaviour
             MasaYoneticisi.Instance.oyuncuTasCektiMi = false;
     }
 
+    public void EliBitir(string sebep = "Ortadaki deste bitti")
+    {
+        if (!oyunBasladi) return;
+
+        oyunBasladi = false;
+        ilkTurAtmaZorunlu = false;
+        TurBaslangiciniSifirla();
+
+        var botlar = FindObjectsOfType<BotAI>(true);
+        foreach (var b in botlar)
+        {
+            if (b == null) continue;
+            b.CancelInvoke();
+            b.StopAllCoroutines();
+            b.hamleYapiliyor = false;
+        }
+
+        var eskiYonetici = FindObjectOfType<ElBitmeYoneticisi>(true);
+        if (eskiYonetici != null && eskiYonetici.bitisPaneli != null)
+            eskiYonetici.bitisPaneli.SetActive(false);
+
+        string panelMetni = sebep;
+        bool skorTablosuHazir = !string.IsNullOrEmpty(sebep) && sebep.Contains("KATLAMASIZ SKOR");
+        if (!skorTablosuHazir && SkorPaneli101.Instance != null)
+        {
+            int kazanan = eskiYonetici != null ? eskiYonetici.bitenOyuncuIndex : 0;
+            BitmeTuru tur = eskiYonetici != null ? eskiYonetici.bitmeTuru : BitmeTuru.NormalBitme;
+            panelMetni = SkorPaneli101.Instance.HesaplaVeMetinOlustur(sebep, kazanan, tur);
+        }
+
+        if (ElBittiPaneli.Instance != null)
+        {
+            ElBittiPaneli.Instance.Goster(panelMetni);
+        }
+        else
+        {
+            if (elBitmisPaneli == null)
+            {
+                var go = GameObject.Find("ElBitmisPaneli");
+                if (go != null) elBitmisPaneli = go;
+            }
+
+            if (elBitmisPaneli != null)
+                elBitmisPaneli.SetActive(true);
+
+            if (elBitmisYazi != null)
+                elBitmisYazi.text = panelMetni;
+        }
+
+        Debug.Log($"[EL BİTTİ] {sebep}");
+    }
+
     public void SiraGecti()
     {
         if (!oyunBasladi) return;
 
-        var botlar = FindObjectsOfType<BotAI>();
+        ilkTurAtmaZorunlu = false;
+
+        var botlar = FindObjectsOfType<BotAI>(true);
         foreach (var b in botlar)
         {
             if (b != null && b.hamleYapiliyor) return;
@@ -225,7 +329,8 @@ public class GameRules : MonoBehaviour
             var bot = istaKalar[sira].GetComponent<BotAI>();
             if (bot == null) bot = istaKalar[sira].gameObject.AddComponent<BotAI>();
             bot.botAlan = istaKalar[sira];
-            bot.SiraylaOyna();
+            if (oyunBasladi)
+                bot.SiraylaOyna();
         }
     }
 

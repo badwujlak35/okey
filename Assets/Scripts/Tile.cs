@@ -534,20 +534,24 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         if (PerAlanBuyutucu.Instance != null && !atildi)
             PerAlanBuyutucu.Instance.SuruklemeBasladi(this);
 
-        var perGrubu = SuruklenecekPerGrubunuBul();
-        if (perGrubu.Count >= 3)
+        bool sonTekGrup = SeriAcici.Instance != null && SeriAcici.Instance.SonTekGrupMu();
+        if (!sonTekGrup)
         {
-            beraberSuruklenenGrup.AddRange(perGrubu); Vector2 anaEkranPoz = rect.position; int anaIdx = beraberSuruklenenGrup.IndexOf(this);
-            for (int i = 0; i < beraberSuruklenenGrup.Count; i++) { Tile t = beraberSuruklenenGrup[i]; if (t == null) continue; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { grupEskiDurumlari[t] = (t.transform.parent, tRt.anchoredPosition, tRt.sizeDelta, tRt.localScale); t.transform.SetParent(canvas.transform, true); t.transform.SetAsLastSibling(); if (t != this) { float offsetX = (i - anaIdx) * 46f * canvas.scaleFactor; tRt.position = anaEkranPoz + new Vector2(offsetX, 0f); } } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = false; tCg.alpha = 0.8f; } }
-            return;
-        }
+            var perGrubu = SuruklenecekPerGrubunuBul();
+            if (perGrubu.Count >= 3)
+            {
+                beraberSuruklenenGrup.AddRange(perGrubu); Vector2 anaEkranPoz = rect.position; int anaIdx = beraberSuruklenenGrup.IndexOf(this);
+                for (int i = 0; i < beraberSuruklenenGrup.Count; i++) { Tile t = beraberSuruklenenGrup[i]; if (t == null) continue; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { grupEskiDurumlari[t] = (t.transform.parent, tRt.anchoredPosition, tRt.sizeDelta, tRt.localScale); t.transform.SetParent(canvas.transform, true); t.transform.SetAsLastSibling(); if (t != this) { float offsetX = (i - anaIdx) * 46f * canvas.scaleFactor; tRt.position = anaEkranPoz + new Vector2(offsetX, 0f); } } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = false; tCg.alpha = 0.8f; } }
+                return;
+            }
 
-        var ciftGrubu = SuruklenecekCiftGrubunuBul();
-        if (ciftGrubu.Count == 2)
-        {
-            beraberSuruklenenGrup.AddRange(ciftGrubu); Vector2 anaEkranPoz = rect.position; int anaIdx = beraberSuruklenenGrup.IndexOf(this);
-            for (int i = 0; i < beraberSuruklenenGrup.Count; i++) { Tile t = beraberSuruklenenGrup[i]; if (t == null) continue; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { grupEskiDurumlari[t] = (t.transform.parent, tRt.anchoredPosition, tRt.sizeDelta, tRt.localScale); t.transform.SetParent(canvas.transform, true); t.transform.SetAsLastSibling(); if (t != this) { float offsetX = (i - anaIdx) * 46f * canvas.scaleFactor; tRt.position = anaEkranPoz + new Vector2(offsetX, 0f); } } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = false; tCg.alpha = 0.8f; } }
-            return;
+            var ciftGrubu = SuruklenecekCiftGrubunuBul();
+            if (ciftGrubu.Count == 2)
+            {
+                beraberSuruklenenGrup.AddRange(ciftGrubu); Vector2 anaEkranPoz = rect.position; int anaIdx = beraberSuruklenenGrup.IndexOf(this);
+                for (int i = 0; i < beraberSuruklenenGrup.Count; i++) { Tile t = beraberSuruklenenGrup[i]; if (t == null) continue; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { grupEskiDurumlari[t] = (t.transform.parent, tRt.anchoredPosition, tRt.sizeDelta, tRt.localScale); t.transform.SetParent(canvas.transform, true); t.transform.SetAsLastSibling(); if (t != this) { float offsetX = (i - anaIdx) * 46f * canvas.scaleFactor; tRt.position = anaEkranPoz + new Vector2(offsetX, 0f); } } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = false; tCg.alpha = 0.8f; } }
+                return;
+            }
         }
 
         transform.SetParent(canvas.transform, true); transform.SetAsLastSibling(); if (cg != null) { cg.blocksRaycasts = false; cg.alpha = 0.75f; }
@@ -573,6 +577,25 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
                 if (beraberSuruklenenGrup.Count >= 3 && PerGrubunuMasadaAc()) return;
                 if (beraberSuruklenenGrup.Count == 2 && CiftGrubunuMasadaAcVeyaIsle()) return;
             }
+
+            AtmaAlani grupAtmaAlani = AtmaAlaniUzerindeMi(eventData);
+            if (grupAtmaAlani != null)
+            {
+                Transform yedekSlot = slotParent;
+                GrubuEskiYerineDondur();
+                slotParent = yedekSlot;
+                EtkilesimiAc();
+
+                if (YandanAlmaYoneticisi.Instance != null && YandanAlmaYoneticisi.Instance.AcilmadanTasAtilamazKontrolVeGeriDonus())
+                {
+                    if (GameRules.Instance != null) GameRules.Instance.YandanCekmeyiIptalEt();
+                    EskiYerineDon();
+                    return;
+                }
+                if (!grupAtmaAlani.TasiBirak(this)) EskiYerineDon();
+                return;
+            }
+
             GrubuIstakadaSlotlaraYerlestir();
             return;
         }
