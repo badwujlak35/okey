@@ -120,7 +120,7 @@ public class CiftAcici : MonoBehaviour
 
         if (hedefCift == null) return false;
 
-        if (CiftTasIsleVeOkeyAl(gelenTas, hedefCift))
+        if (CiftTasIsleVeOkeyAl(gelenTas, hedefCift, 0))
             return true;
 
         bool hedefeOkeyVar = hedefCift.Any(TasGercekOkeyMi);
@@ -166,9 +166,12 @@ public class CiftAcici : MonoBehaviour
         return true;
     }
 
-    public bool CiftTasIsleVeOkeyAl(Tile gelenTas, List<Tile> hedefCift)
+    public bool CiftTasIsleVeOkeyAl(Tile gelenTas, List<Tile> hedefCift, int oyuncuIndex = 0)
     {
         if (gelenTas == null || hedefCift == null || hedefCift.Count < 2) return false;
+        if (oyuncuIndex != 0) return false;
+        if (GameRules.Instance != null && !GameRules.Instance.SiraBenimdeMi()) return false;
+
         if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
         if (masa == null) return false;
 

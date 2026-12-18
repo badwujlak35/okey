@@ -27,6 +27,16 @@ public class BotAI : MonoBehaviour
         OtomatikAlanBul();
     }
 
+    bool ElBittiMi()
+    {
+        if (!GameRules.oyunBasladi) return true;
+
+        var elBitmisPaneli = GameObject.Find("ElBitmisPaneli");
+        if (elBitmisPaneli != null && elBitmisPaneli.activeInHierarchy) return true;
+
+        return false;
+    }
+
     bool GercekOkeyMi(Tile t)
     {
         if (t == null || t.sahteOkeyMi) return false;
@@ -200,9 +210,62 @@ public class BotAI : MonoBehaviour
         return false;
     }
 
+    public void BotOkeyiKendiAlaninaAl(int botIdx)
+    {
+        if (botIdx == 0 || botAlan == null) return;
+
+        Tile[] tumTaslar = FindObjectsOfType<Tile>(true);
+        foreach (var t in tumTaslar)
+        {
+            if (t == null || !GercekOkeyMi(t) || t.atildi) continue;
+
+            // Zaten oyuncunun ıstaka slotundaysa dokunma
+            bool oyuncuSlotundaMi = MasaYoneticisi.Instance != null &&
+                                    MasaYoneticisi.Instance.slotlar != null &&
+                                    MasaYoneticisi.Instance.slotlar.Any(s => s != null && t.transform.IsChildOf(s));
+            if (oyuncuSlotundaMi) continue;
+
+            // Açık per veya çift içinde değilse ve başka bir yerde askıda kaldıysa botun kendi alanına al
+            bool acikPerdeMi = SeriAcici.Instance != null &&
+                               SeriAcici.Instance.acilanPerler != null &&
+                               SeriAcici.Instance.acilanPerler.Any(p => p != null && p.Contains(t));
+            bool acikCiftteMi = CiftAcici.Instance != null &&
+                                CiftAcici.Instance.acilanCiftler != null &&
+                                CiftAcici.Instance.acilanCiftler.Any(c => c != null && c.Contains(t));
+
+            if (!acikPerdeMi && !acikCiftteMi && t.transform.parent != botAlan)
+            {
+                var kapali = t.GetComponent<OkeyKapali>();
+                if (kapali != null) Destroy(kapali);
+
+                t.transform.SetParent(botAlan, false);
+                t.slotParent = botAlan;
+                t.atildi = false;
+                t.tersDonmusMu = false;
+                t.enabled = true;
+                t.gameObject.SetActive(true);
+                t.RengiGuncelle();
+
+                var rt = t.GetComponent<RectTransform>();
+                if (rt != null)
+                {
+                    rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.localScale = Vector3.one * 0.65f;
+                    rt.localRotation = Quaternion.identity;
+                    rt.anchoredPosition = Vector2.zero;
+                }
+            }
+        }
+    }
+
     public void SiraylaOyna()
     {
-        if (!GameRules.oyunBasladi) return;
+        if (ElBittiMi())
+        {
+            CancelInvoke();
+            hamleYapiliyor = false;
+            return;
+        }
         if (hamleYapiliyor) return;
         CancelInvoke();
         hamleYapiliyor = true;
@@ -241,6 +304,13 @@ public class BotAI : MonoBehaviour
                 masa.BotTasiOlustur(botAlan, cekilen.Item1, cekilen.Item2);
                 Debug.Log($"[BOT] {botAlan.name} ortadan cekti");
             }
+        }
+
+        if (ElBittiMi())
+        {
+            CancelInvoke();
+            hamleYapiliyor = false;
+            return;
         }
 
         Invoke(nameof(BotElAcmaKontrolu), 0.35f);
@@ -346,6 +416,13 @@ public class BotAI : MonoBehaviour
 
     void BotElAcmaKontrolu()
     {
+        if (ElBittiMi())
+        {
+            CancelInvoke();
+            hamleYapiliyor = false;
+            return;
+        }
+
         if (botAlan == null)
         {
             GarantiliAt();
@@ -357,8 +434,9 @@ public class BotAI : MonoBehaviour
         // 1. Önce eldeki taşlarla seri/çift açmayı dene
         BotElAcmaVeCiftDene(botIdx);
 
-        // 2. Masadaki seri ve çift gruplarına işleme yap (Okey alırsa eline Okey gelir)
+        // 2. Masadaki seri ve çift gruplarına işleme yap (Okey alırsa okey botun hakkı)
         BotIslemeYoneticisi.BotIslemesiniCalistir(botAlan, botIdx, botSeriActiMi, botCiftActiMi);
+        BotOkeyiKendiAlaninaAl(botIdx);
 
         // 3. Eğer işleme sırasında masadan Okey aldıysa, o Okey'i kullanarak tekrar per/çift açmayı ve işlemeyi dene
         bool elindeOkeyVar = botAlan.GetComponentsInChildren<Tile>(true).Any(t => t != null && !t.atildi && GercekOkeyMi(t));
@@ -366,6 +444,14 @@ public class BotAI : MonoBehaviour
         {
             BotElAcmaVeCiftDene(botIdx);
             BotIslemeYoneticisi.BotIslemesiniCalistir(botAlan, botIdx, botSeriActiMi, botCiftActiMi);
+            BotOkeyiKendiAlaninaAl(botIdx);
+        }
+
+        if (ElBittiMi())
+        {
+            CancelInvoke();
+            hamleYapiliyor = false;
+            return;
         }
 
         Invoke(nameof(GarantiliAt), 0.45f);
@@ -430,6 +516,12 @@ public class BotAI : MonoBehaviour
     void GarantiliAt()
     {
         CancelInvoke(nameof(GarantiliAt));
+        if (ElBittiMi())
+        {
+            CancelInvoke();
+            hamleYapiliyor = false;
+            return;
+        }
         if (botAlan == null || botAlan.childCount == 0) { SirayiDevret(); return; }
         if (hedefAtmaAlani == null) OtomatikAlanBul();
 
@@ -529,12 +621,22 @@ public class BotAI : MonoBehaviour
         }
 
         yerdenAlinanZorunluTas = null;
+        if (ElBittiMi())
+        {
+            CancelInvoke();
+            hamleYapiliyor = false;
+            return;
+        }
+
         Invoke(nameof(SirayiDevret), hamleGecikmesi);
     }
+
     void SirayiDevret()
     {
         CancelInvoke();
         hamleYapiliyor = false;
+        if (ElBittiMi()) return;
+
         if (GameRules.Instance != null) GameRules.Instance.SiraGecti();
         else FindObjectOfType<GameRules>().SiraGecti();
     }

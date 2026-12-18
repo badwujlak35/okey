@@ -6,8 +6,8 @@ public class MasadakiOkeyAlmaKontrolu : MonoBehaviour
     public static MasadakiOkeyAlmaKontrolu Instance { get; private set; }
 
     [Header("Okey Alma Kurali")]
-    [Tooltip("Ayni sayidan en az kac tas ayni hamlede islenirse masadaki okey alinabilsin (1 = tek tas ile okey alinabilir)")]
-    public int gerekliAyniSayiTasAdedi = 1;
+    [Tooltip("Ayni sayidan en az kac tas ayni hamlede islenirse masadaki okey alinabilsin (Seri perler icin 2 onerilir)")]
+    public int gerekliAyniSayiTasAdedi = 2;
 
     private int takipEdilenSira = -1;
     private readonly Dictionary<int, List<Tile>> buHamledeIslenenSayiTaslari = new Dictionary<int, List<Tile>>();
@@ -20,6 +20,10 @@ public class MasadakiOkeyAlmaKontrolu : MonoBehaviour
             return;
         }
         Instance = this;
+        if (gerekliAyniSayiTasAdedi < 2)
+        {
+            gerekliAyniSayiTasAdedi = 2;
+        }
     }
 
     public void HamleKayitlariniSifirla(int aktifSira)
@@ -75,7 +79,10 @@ public class MasadakiOkeyAlmaKontrolu : MonoBehaviour
         bool mevcutListede = liste != null && liste.Contains(islenenTas);
         int toplamSayiAdedi = mevcutListede ? ayniSayiAdedi : (ayniSayiAdedi + 1);
 
-        int gerekenAdet = Mathf.Max(1, gerekliAyniSayiTasAdedi);
+        int gerekenAdet = hedefGrup.tur == PerTuru.Seri
+            ? Mathf.Max(2, gerekliAyniSayiTasAdedi)
+            : 1;
+
         if (toplamSayiAdedi < gerekenAdet)
         {
             Debug.Log($"[OKEY BEKLEMEDE] {islenenTas.sayi} sayisindan bu hamlede {toplamSayiAdedi}/{gerekenAdet} tas islendi; tek tas ile okey verilmez.");

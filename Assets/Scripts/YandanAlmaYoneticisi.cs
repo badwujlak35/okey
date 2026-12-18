@@ -141,12 +141,68 @@ public class YandanAlmaYoneticisi : MonoBehaviour
         }
     }
 
-    public bool AcilmadanTasAtilamazKontrolVeGeriDonus()
+    public void AtilanTasiIstakayaDondur(Tile atilanTas)
+    {
+        if (atilanTas == null || atilanTas == yandanAlinanTas) return;
+
+        MasaYoneticisi masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        Transform hedefSlot = null;
+
+        if (masa != null && masa.slotlar != null)
+        {
+            if (atilanTas.slotParent != null && atilanTas.slotParent.childCount == 0 && masa.slotlar.Contains(atilanTas.slotParent))
+            {
+                hedefSlot = atilanTas.slotParent;
+            }
+            else
+            {
+                foreach (var s in masa.slotlar)
+                {
+                    if (s != null && s.childCount == 0)
+                    {
+                        hedefSlot = s;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (hedefSlot != null)
+        {
+            atilanTas.transform.SetParent(hedefSlot, false);
+            atilanTas.slotParent = hedefSlot;
+        }
+        else if (masa != null && masa.benimAlan != null)
+        {
+            atilanTas.transform.SetParent(masa.benimAlan, false);
+            atilanTas.slotParent = null;
+        }
+
+        atilanTas.atildi = false;
+        atilanTas.tersDonmusMu = false;
+        atilanTas.EtkilesimiAc();
+        atilanTas.RengiGuncelle();
+
+        RectTransform rt = atilanTas.GetComponent<RectTransform>();
+        if (rt != null)
+        {
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = atilanTas.istakaTasBoyutu;
+            rt.localScale = Vector3.one;
+            rt.localRotation = Quaternion.identity;
+        }
+    }
+
+    public bool AcilmadanTasAtilamazKontrolVeGeriDonus(Tile atilanTas = null)
     {
         if (!yandanAlinanTasiAcamazsaGeriDondur) return false;
         if (!AktifYandanTasVarMi()) return false;
         if (yandanTasKullanildiMi) return false;
 
+        AtilanTasiIstakayaDondur(atilanTas);
         YandanTasiEskiYerineDondur();
         return false;
     }

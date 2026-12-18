@@ -35,6 +35,7 @@ public class IslemeYoneticisi : MonoBehaviour
     private int sonIslemeSirasi = -1;
     private int buTurIslenenCiftSayisi = 0;
     private readonly Dictionary<MasadakiPerGrup, int> buTurSeriPerIslenenTas = new Dictionary<MasadakiPerGrup, int>();
+    private readonly Dictionary<MasadakiPerGrup, int> gruptaIslenenOkeyAdayiSayisi = new Dictionary<MasadakiPerGrup, int>();
 
     private MasadakiPerGrup aktifHedefSeriPer;
     private readonly List<Tile> vurgulanmisPerTaslari = new List<Tile>();
@@ -64,6 +65,7 @@ public class IslemeYoneticisi : MonoBehaviour
             sonIslemeSirasi = aktifSira;
             buTurIslenenCiftSayisi = 0;
             buTurSeriPerIslenenTas.Clear();
+            gruptaIslenenOkeyAdayiSayisi.Clear();
             HedefSeriPerVurgusunuTemizle();
             if (MasadakiOkeyAlmaKontrolu.Instance != null)
                 MasadakiOkeyAlmaKontrolu.Instance.HamleKayitlariniSifirla(aktifSira);
@@ -127,6 +129,15 @@ public class IslemeYoneticisi : MonoBehaviour
 
     bool OkeyAlimiIzniVarMi(Tile tas, MasadakiPerGrup grup)
     {
+        if (tas == null || grup == null) return false;
+        if (grup.tur == PerTuru.Seri)
+        {
+            gruptaIslenenOkeyAdayiSayisi.TryGetValue(grup, out int mevcut);
+            int sonrakiAdet = mevcut + 1;
+            if (sonrakiAdet < 2)
+                return false;
+        }
+
         if (MasadakiOkeyAlmaKontrolu.Instance == null) return true;
         int aktifSira = GameRules.Instance != null ? GameRules.Instance.GetSira() : 0;
         return MasadakiOkeyAlmaKontrolu.Instance.OkeyAlimiSerbestMi(tas, grup, aktifSira, gruptaOkeyVar: true);
@@ -218,6 +229,26 @@ public class IslemeYoneticisi : MonoBehaviour
         var img = okey.GetComponent<Image>();
         if (img != null && !okey.sahteOkeyMi)
             img.color = Color.white;
+    }
+
+    Transform IstakadaBosSlotBul(Tile gelenTas)
+    {
+        if (MasaYoneticisi.Instance == null || MasaYoneticisi.Instance.slotlar == null) return null;
+
+        if (gelenTas != null && gelenTas.slotParent != null &&
+            gelenTas.slotParent.childCount == 0 &&
+            MasaYoneticisi.Instance.slotlar.Contains(gelenTas.slotParent))
+        {
+            return gelenTas.slotParent;
+        }
+
+        foreach (var s in MasaYoneticisi.Instance.slotlar)
+        {
+            if (s != null && s.childCount == 0)
+                return s;
+        }
+
+        return null;
     }
 
     public void MasadakiPerleriSenkronizeEt()
@@ -767,16 +798,12 @@ public class IslemeYoneticisi : MonoBehaviour
 
         if (!gecerli) { Debug.LogWarning($"[OKEY ALINAMAZ] {tas.sayi}-{tas.renk} okeyin yerine uymuyor!"); return false; }
 
-        Transform hedefSlot = tas.slotParent;
-        if (hedefSlot == null && oyuncuIndex == 0 && MasaYoneticisi.Instance.slotlar != null)
+        Transform hedefSlot = IstakadaBosSlotBul(tas);
+        if (hedefSlot == null)
         {
-            foreach (var s in MasaYoneticisi.Instance.slotlar) { if (s != null && s.childCount == 0) { hedefSlot = s; break; } }
+            Debug.LogWarning("[OKEY ALINAMAZ] Istakada bos slot bulunamadi!");
+            return false;
         }
-        if (hedefSlot == null && oyuncuIndex == 0 && MasaYoneticisi.Instance.benimAlan != null)
-        {
-            hedefSlot = MasaYoneticisi.Instance.benimAlan;
-        }
-        if (hedefSlot == null) return false;
 
         tas.IslekIsaretiniGoster(false);
         TasiEskiGruplardanCikar(tas);
@@ -833,6 +860,7 @@ public class IslemeYoneticisi : MonoBehaviour
         if (hedefGrup.tur == PerTuru.Seri && SeriAcici.Instance != null) SeriAcici.Instance.TumAcilanPerleriHizala();
         else if (hedefGrup.tur == PerTuru.Cift && CiftAcici.Instance != null) CiftAcici.Instance.TumAcilanCiftleriHizala();
         if (oyuncuIndex == 0 && GameRules.Instance != null) GameRules.Instance.oyuncuActiMi = true;
+        gruptaIslenenOkeyAdayiSayisi[hedefGrup] = 0;
         TasiHamleyeKaydet(tas);
         Debug.Log($"[OKEY ALINDI] Oyuncu {oyuncuIndex} masadaki okeyi alip yerine {tas.renk}-{tas.sayi} isledi.");
         return true;
@@ -844,6 +872,8 @@ public class IslemeYoneticisi : MonoBehaviour
         TurSayaclariniKontrolEt();
 
         int okeySayi = MasaYoneticisi.Instance.okeySayi; int okeyRenk = MasaYoneticisi.Instance.okeyRenk;
+        bool gruptaOkeyAdayiVar = PerDogrulayici.GruptakiOkeyiBul(hedefGrup, tas, okeySayi, okeyRenk) != null;
+
         if (OkeyiYerindenAlVeTasiIsle(tas, hedefGrup, oyuncuIndex)) return true;
 
         if (!SeriyeBuTurDahaFazlaIslenebilirMi(hedefGrup))
@@ -868,6 +898,12 @@ public class IslemeYoneticisi : MonoBehaviour
         {
             buTurSeriPerIslenenTas.TryGetValue(hedefGrup, out int mevcut);
             buTurSeriPerIslenenTas[hedefGrup] = mevcut + 1;
+
+            if (gruptaOkeyAdayiVar)
+            {
+                gruptaIslenenOkeyAdayiSayisi.TryGetValue(hedefGrup, out int okeyAdaySayisi);
+                gruptaIslenenOkeyAdayiSayisi[hedefGrup] = okeyAdaySayisi + 1;
+            }
         }
 
         if (hedefGrup.tur == PerTuru.Seri && SeriAcici.Instance != null)

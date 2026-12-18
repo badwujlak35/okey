@@ -38,6 +38,7 @@ public class SeriAcici : MonoBehaviour
 
     readonly HashSet<Tile> acilmisTaslar = new HashSet<Tile>();
     readonly Dictionary<Tile, Coroutine> aktifSuzulmeler = new Dictionary<Tile, Coroutine>();
+    readonly Dictionary<List<Tile>, int> perdeEklenenEsTasSayisi = new Dictionary<List<Tile>, int>();
 
     void Awake()
     {
@@ -151,6 +152,128 @@ public class SeriAcici : MonoBehaviour
         if (TasSahteOkeyMi(t) && MasaYoneticisi.Instance != null)
             return MasaYoneticisi.Instance.okeySayi;
         return t.sayi;
+    }
+
+    bool PerdeOkeyVarMi(List<Tile> per, out Tile okeyTas)
+    {
+        okeyTas = null;
+        if (per == null || per.Count == 0) return false;
+
+        okeyTas = per.FirstOrDefault(t => t != null && TasOkeyMi(t));
+        return okeyTas != null;
+    }
+
+    // Perde okey varken 1. eş taşta okeyi verme; 2. eş taş işlendiğinde okeyi ıstakaya geri al
+    public bool PerTasIsleVeOkeyAl(Tile gelenTas, List<Tile> hedefPer)
+    {
+        if (gelenTas == null || hedefPer == null || hedefPer.Count == 0) return false;
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) return false;
+
+        if (!PerdeOkeyVarMi(hedefPer, out Tile okeyTas))
+            return false;
+
+        if (gelenTas == okeyTas) return false;
+
+        var normalTaslar = hedefPer.Where(t => t != null && !TasOkeyMi(t)).ToList();
+        if (normalTaslar.Count == 0) return false;
+
+        bool ayniSayiPeri = normalTaslar.Select(TasGercekSayisi).Distinct().Count() == 1;
+        bool eslesiyorMu = ayniSayiPeri
+            ? (gelenTas.sayi == TasGercekSayisi(normalTaslar[0]))
+            : (gelenTas.renk == normalTaslar[0].renk);
+
+        if (!eslesiyorMu) return false;
+
+        int mevcutEklenen = perdeEklenenEsTasSayisi.TryGetValue(hedefPer, out int sayac) ? sayac : 0;
+        mevcutEklenen++;
+        perdeEklenenEsTasSayisi[hedefPer] = mevcutEklenen;
+
+        if (mevcutEklenen < 2)
+        {
+            if (!hedefPer.Contains(gelenTas))
+                hedefPer.Add(gelenTas);
+
+            gelenTas.atildi = false;
+            gelenTas.slotParent = null;
+            gelenTas.transform.SetParent(acilanAlan, false);
+            gelenTas.RengiGuncelle();
+            Peri101KuralinaGoreSirala(hedefPer);
+            TumAcilanPerleriHizala();
+            Debug.Log($"[PER İŞLE] ({gelenTas.sayi},{gelenTas.renk}) 1. eş taş işlendi; okeyi almak için 1 eş taş daha gerekli.");
+            return true;
+        }
+
+        Transform hedefSlot = gelenTas.slotParent;
+        if (hedefSlot == null || hedefSlot.childCount > 0)
+        {
+            hedefSlot = null;
+            if (masa.slotlar != null)
+            {
+                foreach (var s in masa.slotlar)
+                {
+                    if (s != null && s.childCount == 0) { hedefSlot = s; break; }
+                }
+            }
+        }
+        if (hedefSlot == null)
+        {
+            Debug.LogWarning("Okeyi geri almak için ıstakada boş slot yok!");
+            return false;
+        }
+
+        perdeEklenenEsTasSayisi[hedefPer] = 0;
+        hedefPer.RemoveAll(t => t == null || t == okeyTas);
+        if (!hedefPer.Contains(gelenTas))
+            hedefPer.Add(gelenTas);
+
+        gelenTas.atildi = false;
+        gelenTas.slotParent = null;
+        gelenTas.transform.SetParent(acilanAlan, false);
+        gelenTas.RengiGuncelle();
+
+        acilmisTaslar.Remove(okeyTas);
+        if (aktifSuzulmeler.TryGetValue(okeyTas, out Coroutine eskiOkeyAnim) && eskiOkeyAnim != null)
+        {
+            StopCoroutine(eskiOkeyAnim);
+            aktifSuzulmeler.Remove(okeyTas);
+        }
+
+        okeyTas.transform.SetParent(hedefSlot, false);
+        okeyTas.slotParent = hedefSlot;
+        okeyTas.atildi = false;
+        okeyTas.tersDonmusMu = false;
+        okeyTas.okeyMi = true;
+
+        var okeyKapali = okeyTas.GetComponent<OkeyKapali>();
+        if (okeyKapali != null) Destroy(okeyKapali);
+
+        okeyTas.RengiGuncelle();
+        var okeyImg = okeyTas.GetComponent<Image>();
+        if (okeyImg != null && !okeyTas.sahteOkeyMi) okeyImg.color = new Color32(255, 232, 95, 255);
+
+        var okeyRt = okeyTas.GetComponent<RectTransform>();
+        if (okeyRt != null)
+        {
+            okeyRt.anchorMin = okeyRt.anchorMax = okeyRt.pivot = new Vector2(0.5f, 0.5f);
+            okeyRt.anchoredPosition = Vector2.zero;
+            okeyRt.localScale = Vector3.one;
+            okeyRt.sizeDelta = okeyTas.istakaTasBoyutu;
+            okeyRt.localRotation = Quaternion.identity;
+        }
+
+        var okeyCg = okeyTas.GetComponent<CanvasGroup>();
+        if (okeyCg != null)
+        {
+            okeyCg.blocksRaycasts = true;
+            okeyCg.interactable = true;
+            okeyCg.alpha = 1f;
+        }
+
+        Peri101KuralinaGoreSirala(hedefPer);
+        TumAcilanPerleriHizala();
+        Debug.Log($"[PER İŞLE + OKEY AL] ({gelenTas.sayi},{gelenTas.renk}) 2. eş taş işlendi, okey ıstakaya alındı!");
+        return true;
     }
 
     bool SlotTaTasVarMi(Transform slot)

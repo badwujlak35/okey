@@ -80,6 +80,16 @@ public class BotIslemeYoneticisi : MonoBehaviour
             Debug.Log($"[BOT İŞLEDİ] {botAlan.name} masaya {islenenAdet} taş işledi.");
     }
 
+    static bool GercekOkeyMi(Tile t)
+    {
+        if (t == null || t.sahteOkeyMi) return false;
+        if (t.okeyMi) return true;
+        if (MasaYoneticisi.Instance != null && MasaYoneticisi.Instance.okeySayi > 0 &&
+            t.sayi == MasaYoneticisi.Instance.okeySayi && t.renk == MasaYoneticisi.Instance.okeyRenk)
+            return true;
+        return false;
+    }
+
     static bool BotTasiGuvenliIsle(Tile tas, MasadakiPerGrup hedefGrup, Transform botAlan, int botIdx)
     {
         if (tas == null || hedefGrup == null || botAlan == null) return false;
@@ -100,7 +110,28 @@ public class BotIslemeYoneticisi : MonoBehaviour
             return false;
         }
 
-        if (alinacakOkey != null && alinacakOkey.transform.parent == botAlan)
+        if (botIdx != 0)
+        {
+            if (alinacakOkey == null || !GercekOkeyMi(alinacakOkey))
+            {
+                alinacakOkey = Object.FindObjectsOfType<Tile>(true).FirstOrDefault(t =>
+                    t != null &&
+                    t != tas &&
+                    GercekOkeyMi(t) &&
+                    !t.atildi &&
+                    (hedefGrup.perTaslari == null || !hedefGrup.perTaslari.Contains(t)) &&
+                    MasaYoneticisi.Instance != null &&
+                    MasaYoneticisi.Instance.slotlar != null &&
+                    MasaYoneticisi.Instance.slotlar.Any(s => s != null && t.transform.IsChildOf(s)));
+            }
+
+            if (alinacakOkey != null)
+            {
+                TasiBotElindeKapat(alinacakOkey, botAlan);
+                Debug.Log($"[BOT OKEY ALDI] {botAlan.name} masadaki Okey'i alıp yerine ({tas.sayi}-{tas.renk}) işledi!");
+            }
+        }
+        else if (alinacakOkey != null && alinacakOkey.transform.parent == botAlan)
         {
             TasiBotElindeKapat(alinacakOkey, botAlan);
             Debug.Log($"[BOT OKEY ALDI] {botAlan.name} masadaki Okey'i alıp yerine ({tas.sayi}-{tas.renk}) işledi!");

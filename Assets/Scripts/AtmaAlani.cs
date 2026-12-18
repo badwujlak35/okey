@@ -32,17 +32,35 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
         }
 
         // Yandan tas alindiysa ve acmada/islemede kullanilmadiysa:
-        // acilan perleri ve yandan tasi geri al, ama birakilan tasi atma alanina koy ve ortadan cekmeye gec.
+        // acilan gruplari ve yandan tasi geri al, birakilan tasi da istakaya iade et ve ortadan cekmeye gec.
         bool yandanIadeYapildi = false;
         if (YandanAlmaYoneticisi.Instance != null &&
             YandanAlmaYoneticisi.Instance.AktifYandanTasVarMi() &&
             !YandanAlmaYoneticisi.Instance.YandanTasKullanildiMi())
         {
             YandanAlmaYoneticisi.Instance.YandanTasiEskiYerineDondur();
+            YandanAlmaYoneticisi.Instance.AtilanTasiIstakayaDondur(tile);
             yandanIadeYapildi = true;
         }
 
-        if (!yandanIadeYapildi && GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti)
+        if (yandanIadeYapildi)
+        {
+            if (YandanAlmaYoneticisi.Instance != null)
+            {
+                YandanAlmaYoneticisi.Instance.TurBittiDurumuTemizle();
+            }
+
+            if (GameRules.Instance != null)
+            {
+                GameRules.Instance.YandanCekmeyiIptalEt();
+            }
+
+            int kalanSayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.EldekiTaslariAl().Count : 21;
+            Debug.Log($"Yandan alinan tas kullanilmadi; perler ve yan tas geri dondu, atilan tas istakaya iade edildi. Elinde {kalanSayi} tas var, ortadan tas cekmelisin!");
+            return true;
+        }
+
+        if (GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti)
         {
             Debug.Log("Once tas cekmelisin!");
             return false;
@@ -71,18 +89,6 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
         if (YandanAlmaYoneticisi.Instance != null)
         {
             YandanAlmaYoneticisi.Instance.TurBittiDurumuTemizle();
-        }
-
-        if (yandanIadeYapildi)
-        {
-            if (GameRules.Instance != null)
-            {
-                GameRules.Instance.YandanCekmeyiIptalEt();
-            }
-
-            int kalanSayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.EldekiTaslariAl().Count : 21;
-            Debug.Log($"Yandan alinan tas kullanilmadi; perler ve yan tas geri dondu, tas atildi. Elinde {kalanSayi} tas var, ortadan tas cekmelisin!");
-            return true;
         }
 
         if (GameRules.Instance != null)
