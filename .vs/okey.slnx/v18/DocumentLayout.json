@@ -3,8 +3,8 @@
   "WorkspaceRootPath": "C:\\Users\\badwu\\Desktop\\okey\\okey\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\BotAI.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Scripts\\BotAI.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\GorunumYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Scripts\\GorunumYoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -19,14 +19,14 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "BotAI.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\BotAI.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\BotAI.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\BotAI.cs",
-              "RelativeToolTip": "Assets\\Scripts\\BotAI.cs",
-              "ViewState": "AgIAAFsCAAAAAAAAAAAcwIICAAABAAAAAAAAAA==",
+              "Title": "GorunumYoneticisi.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\GorunumYoneticisi.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\GorunumYoneticisi.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\GorunumYoneticisi.cs",
+              "RelativeToolTip": "Assets\\Scripts\\GorunumYoneticisi.cs",
+              "ViewState": "AgIAAJUAAAAAAAAAAAAqwMgAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-18T00:45:27.533Z",
+              "WhenOpened": "2026-12-18T13:51:21.076Z",
               "EditorCaption": "",
               "OwnerCaption": "%3"
             }

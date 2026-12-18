@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 
 public class IstakaOrtusuAyarlayici : MonoBehaviour
 {
-    [Header("0 Yesil, 1 Mavi, 2 Ahsap")]
+    [Header("0 Yesil, 1 Mavi, 2 Ahsap, 3 Bordo, 4 Mor")]
     public int seciliIstaka = 0;
 
     [Header("Bot Istaka Boyu")]
@@ -33,9 +33,10 @@ public class IstakaOrtusuAyarlayici : MonoBehaviour
             if (Keyboard.current.digit1Key.wasPressedThisFrame) IstakaDegistir(0);
             if (Keyboard.current.digit2Key.wasPressedThisFrame) IstakaDegistir(1);
             if (Keyboard.current.digit3Key.wasPressedThisFrame) IstakaDegistir(2);
+            if (Keyboard.current.digit4Key.wasPressedThisFrame) IstakaDegistir(3);
+            if (Keyboard.current.digit5Key.wasPressedThisFrame) IstakaDegistir(4);
         }
 
-        // Mouse bot istakasinin ustundeyse buyut, degilse kucult
         if (Mouse.current == null) return;
         Vector2 mousePos = Mouse.current.position.ReadValue();
 
@@ -64,14 +65,10 @@ public class IstakaOrtusuAyarlayici : MonoBehaviour
         foreach (FieldInfo bilgi in alanBilgileri)
         {
             string ad = bilgi.Name.ToLower();
-
-            // Sadece oyuncu alanlari: benim, karsi, sol, sag
-            // Ortadaki acilan alan gibi yerler istaka degil, alma
             bool oyuncuAlani = ad.Contains("alan") &&
                 (ad.Contains("benim") || ad.Contains("karsi") || ad.Contains("karşi") ||
                  ad.Contains("sol") || ad.Contains("sag") || ad.Contains("sağ"));
             if (!oyuncuAlani) continue;
-
             if (bilgi.FieldType != typeof(Transform) && bilgi.FieldType != typeof(RectTransform)) continue;
 
             Transform alan = bilgi.GetValue(masa) as Transform;
@@ -113,7 +110,6 @@ public class IstakaOrtusuAyarlayici : MonoBehaviour
                 {
                     if (!botOrijinalBoy.ContainsKey(rt))
                         botOrijinalBoy[rt] = rt.localScale;
-
                     botAlanlar.Add(rt);
                     rt.localScale = botOrijinalBoy[rt] * botNormalBoy;
                 }
@@ -133,7 +129,6 @@ public class IstakaOrtusuAyarlayici : MonoBehaviour
         if (yukseklik < 10f) yukseklik = 200f;
 
         bool dik = yukseklik > genislik;
-
         int w, h;
         if (dik)
         {
@@ -181,7 +176,7 @@ public class IstakaOrtusuAyarlayici : MonoBehaviour
         }
 
         Color ana, koyu, acik, cerceve, raf;
-        if (index == 1)
+        if (index == 1) // Mavi
         {
             ana = new Color(0.05f, 0.22f, 0.55f);
             koyu = new Color(0.02f, 0.10f, 0.32f);
@@ -189,7 +184,7 @@ public class IstakaOrtusuAyarlayici : MonoBehaviour
             cerceve = new Color(0.85f, 0.70f, 0.30f);
             raf = new Color(0.03f, 0.14f, 0.38f);
         }
-        else if (index == 2)
+        else if (index == 2) // Ahsap
         {
             ana = new Color(0.45f, 0.26f, 0.12f);
             koyu = new Color(0.28f, 0.15f, 0.06f);
@@ -197,7 +192,23 @@ public class IstakaOrtusuAyarlayici : MonoBehaviour
             cerceve = new Color(0.20f, 0.10f, 0.04f);
             raf = new Color(0.32f, 0.18f, 0.08f);
         }
-        else
+        else if (index == 3) // Bordo
+        {
+            ana = new Color(0.45f, 0.07f, 0.14f);
+            koyu = new Color(0.25f, 0.03f, 0.07f);
+            acik = new Color(0.90f, 0.35f, 0.45f);
+            cerceve = new Color(0.85f, 0.70f, 0.30f);
+            raf = new Color(0.30f, 0.04f, 0.09f);
+        }
+        else if (index == 4) // Mor
+        {
+            ana = new Color(0.32f, 0.12f, 0.48f);
+            koyu = new Color(0.17f, 0.05f, 0.28f);
+            acik = new Color(0.70f, 0.45f, 1f);
+            cerceve = new Color(0.85f, 0.70f, 0.30f);
+            raf = new Color(0.21f, 0.07f, 0.34f);
+        }
+        else // Yesil
         {
             ana = new Color(0.03f, 0.35f, 0.20f);
             koyu = new Color(0.01f, 0.18f, 0.10f);
