@@ -25,10 +25,11 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
 
     private static readonly Dictionary<string, Sprite> uretilenCicekSpriteCache = new Dictionary<string, Sprite>();
     private static readonly Dictionary<string, Sprite> uretilenZeminSpriteCache = new Dictionary<string, Sprite>();
+    private static Sprite islekDaireSpriteCache;
 
     void Awake()
     {
-        masa = FindObjectOfType<MasaYoneticisi>();
+        masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
         canvas = FindObjectOfType<Canvas>();
         rect = GetComponent<RectTransform>();
         cg = GetComponent<CanvasGroup>();
@@ -68,7 +69,8 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
     {
         if (t == null || t.sahteOkeyMi) return false;
         if (t.okeyMi) return true;
-        if (masa != null && masa.okeySayi > 0 && t.sayi == masa.okeySayi && t.renk == masa.okeyRenk) return true;
+        var m = masa ?? MasaYoneticisi.Instance;
+        if (m != null && m.okeySayi > 0 && t.sayi == m.okeySayi && t.renk == m.okeyRenk) return true;
         return false;
     }
 
@@ -157,6 +159,28 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         Sprite sprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(16f, 16f, 16f, 16f));
         uretilenZeminSpriteCache[key] = sprite;
         return sprite;
+    }
+
+    Sprite IslekDaireSpriteAl()
+    {
+        if (islekDaireSpriteCache != null) return islekDaireSpriteCache;
+        int size = 64;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        Vector2 center = new Vector2(size * 0.5f, size * 0.5f);
+        float radius = size * 0.46f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x, y), center);
+                float alpha = Mathf.Clamp01(radius + 1f - d);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+            }
+        }
+        tex.Apply();
+        islekDaireSpriteCache = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        return islekDaireSpriteCache;
     }
 
     Sprite CicekMotifiSpriteAl(Color32 motifRengi, Color32 zeminRengi, bool kucukTasModu)
@@ -525,7 +549,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
     {
         if (MasadaAcikPerTasiMi()) { surukleniyor = false; return; }
         surukleniyor = false; beraberSuruklenenGrup.Clear(); grupEskiDurumlari.Clear();
-        if (masa == null) masa = FindObjectOfType<MasaYoneticisi>(); if (canvas == null) canvas = FindObjectOfType<Canvas>(); if (rect == null) rect = GetComponent<RectTransform>();
+        if (masa == null) masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>(); if (canvas == null) canvas = FindObjectOfType<Canvas>(); if (rect == null) rect = GetComponent<RectTransform>();
         if (YandanAlmaEngelliMi()) return;
         if (atildi && transform.parent != null && (transform.parent.GetComponent<AtmaAlani>() != null || transform.parent.name.ToLower().Contains("atilan"))) ilkKaynakAtmaAlani = transform.parent;
         if (IslemeYoneticisi.Instance != null && !atildi) IslemeYoneticisi.Instance.TasiSec(this);
@@ -569,7 +593,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         surukleniyor = false;
         if (PerAlanBuyutucu.Instance != null) PerAlanBuyutucu.Instance.SuruklemeBitti();
 
-        if (rect == null) rect = GetComponent<RectTransform>(); if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
+        if (rect == null) rect = GetComponent<RectTransform>(); if (masa == null) masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
         if (beraberSuruklenenGrup.Count > 0)
         {
             if (PerAcmaAlanindaMi(eventData))
@@ -663,6 +687,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
                 rt.sizeDelta = new Vector2(26, 26);
 
                 var img = isaretObj.GetComponent<UnityEngine.UI.Image>();
+                img.sprite = IslekDaireSpriteAl();
                 img.color = new Color32(255, 210, 0, 255);
                 img.raycastTarget = false;
 
@@ -683,7 +708,11 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
 
                 isaret = isaretObj.transform;
             }
-            if (isaret != null) isaret.gameObject.SetActive(true);
+            if (isaret != null)
+            {
+                isaret.gameObject.SetActive(true);
+                isaret.SetAsLastSibling();
+            }
         }
         else
         {

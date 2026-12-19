@@ -210,7 +210,15 @@ public class CiftAcici : MonoBehaviour
         if (ciftBulucu == null) return;
 
         List<List<Tile>> bulunanCiftler = ciftBulucu.CiftleriBul(eldekiTaslar);
-        if (!ciftAcildiMi && bulunanCiftler.Count < minimumCiftSayisi) return;
+        int gerekenCift = (KatlamaliAcmaKurali.Instance != null && KatlamaliAcmaKurali.Instance.aktif)
+            ? KatlamaliAcmaKurali.Instance.GerekliCiftBaraji()
+            : minimumCiftSayisi;
+
+        if (!ciftAcildiMi && bulunanCiftler.Count < gerekenCift)
+        {
+            Debug.LogWarning($"Çift açmak için en az {gerekenCift} çift gerekli (şu an {bulunanCiftler.Count}).");
+            return;
+        }
         if (bulunanCiftler.Count == 0) return;
 
         foreach (var cift in bulunanCiftler)
@@ -219,6 +227,9 @@ public class CiftAcici : MonoBehaviour
             if (GameRules.Instance != null) GameRules.Instance.PerGrubuKaydet(0, PerTuru.Cift, cift, acilanCiftAlani);
             if (YandanAlmaYoneticisi.Instance != null) YandanAlmaYoneticisi.Instance.AcilanCiftGrubuKaydet(cift);
         }
+
+        if (!ciftAcildiMi && KatlamaliAcmaKurali.Instance != null)
+            KatlamaliAcmaKurali.Instance.CiftAcilisKaydet(bulunanCiftler.Count);
 
         TumAcilanCiftleriHizala();
         ciftAcildiMi = true;

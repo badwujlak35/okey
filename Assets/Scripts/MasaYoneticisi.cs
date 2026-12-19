@@ -18,6 +18,10 @@ public class MasaYoneticisi : MonoBehaviour
     [Header("Tur ve Acma Durumu")] public bool oyuncuTasCektiMi = false; public bool elAcildiMi = false;
     [Header("Test Ayarlari")] public bool testIcinIyiElVer = true;
     [Header("Gosterge ve Okey Bilgisi")] public int gostergeSayi; public int gostergeRenk; public int okeySayi; public int okeyRenk;
+    [Header("Bot Istaka Konumlari")]
+    public float solBotX = -1210f;
+    public float sagBotX = 1210f;
+    public float yanBotY = 120f;
     [Header("Neon Mavi Istaka - SADECE GORUNUM")]
     public Color neonMavi = new Color(0.05f, 0.75f, 1f, 1f);
     public Color istakaKoyuLacivert = new Color(0.02f, 0.08f, 0.22f, 1f);
@@ -205,8 +209,24 @@ public class MasaYoneticisi : MonoBehaviour
     {
         if (alan == null || tilePrefab == null) return;
         var obj = Instantiate(tilePrefab, alan, false);
-        var rt = obj.GetComponent<RectTransform>(); rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one * 0.45f; rt.sizeDelta = new Vector2(80, 100);
-        var tile = obj.GetComponent<Tile>(); if (tile != null) { tile.TasiAyarla(sayi, renk); TasiOkeyKontrolEt(tile); tile.enabled = false; }
+        int sira = alan.childCount - 1;
+        var rt = obj.GetComponent<RectTransform>();
+        if (rt != null)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(80, 100);
+            rt.localScale = Vector3.one * 0.45f;
+            rt.localRotation = Quaternion.identity;
+            rt.anchoredPosition = new Vector2((sira - 10) * 18f, 0f);
+        }
+        var tile = obj.GetComponent<Tile>();
+        if (tile != null)
+        {
+            tile.TasiAyarla(sayi, renk);
+            TasiOkeyKontrolEt(tile);
+            tile.slotParent = alan;
+            tile.enabled = false;
+        }
         var txt = obj.GetComponentInChildren<TextMeshProUGUI>(true); if (txt != null) txt.gameObject.SetActive(false);
         foreach (Transform child in obj.transform) child.gameObject.SetActive(false);
         var img = obj.GetComponent<Image>(); if (img != null) { img.color = botTasArkasi; img.raycastTarget = false; img.enabled = false; }
@@ -321,10 +341,9 @@ public class MasaYoneticisi : MonoBehaviour
             {
                 rtAlan.sizeDelta = new Vector2(520, 110); rtAlan.localRotation = Quaternion.Euler(0, 0, 90);
                 string isim = alan.name.ToLower();
-                rtAlan.anchoredPosition = isim.Contains("sol") ? new Vector2(-1150, 120) : new Vector2(1150, 120);
+                rtAlan.anchoredPosition = isim.Contains("sol") ? new Vector2(solBotX, yanBotY) : new Vector2(sagBotX, yanBotY);
             }
         }
-        alan.SetAsFirstSibling();
         if (alan.parent != null) foreach (Transform kardes in alan.parent) if (kardes.name.ToLower().Contains("atlan")) kardes.SetAsLastSibling();
     }
 }

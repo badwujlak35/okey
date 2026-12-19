@@ -733,6 +733,8 @@ MonoBehaviour:
   hedefAtmaAlani: {fileID: 991124097}
   hamleGecikmesi: 0.6
   hamleYapiliyor: 0
+  seriOncelikli: 1
+  seriEsneklikPayi: 0
   botSeriActiMi: 0
   botCiftActiMi: 0
 --- !u!1 &360433738
@@ -872,6 +874,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 360433738}
   m_CullTransparentMesh: 1
+--- !u!1 &387005115
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 387005117}
+  - component: {fileID: 387005116}
+  - component: {fileID: 387005118}
+  m_Layer: 0
+  m_Name: GostergePaneli
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &387005116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 387005115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9e403a42f5ece74abda8c18fe8f1054, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GostergePaneli
+--- !u!4 &387005117
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 387005115}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &387005118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 387005115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6db7000326d0e2f49870fc923c21ad82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButonSusleyici
 --- !u!1 &472943794
 GameObject:
   m_ObjectHideFlags: 0
@@ -1507,6 +1566,8 @@ MonoBehaviour:
   hedefAtmaAlani: {fileID: 2044380040}
   hamleGecikmesi: 0.6
   hamleYapiliyor: 0
+  seriOncelikli: 1
+  seriEsneklikPayi: 0
   botSeriActiMi: 0
   botCiftActiMi: 0
 --- !u!1 &619394800
@@ -1649,7 +1710,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 100}
+  m_AnchoredPosition: {x: 200, y: 100}
   m_SizeDelta: {x: 90, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &620467040
@@ -1734,6 +1795,7 @@ GameObject:
   - component: {fileID: 737585872}
   - component: {fileID: 737585873}
   - component: {fileID: 737585874}
+  - component: {fileID: 737585875}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1790,11 +1852,14 @@ MonoBehaviour:
   slotlar: []
   oyuncuTasCektiMi: 0
   elAcildiMi: 0
-  testIcinIyiElVer: 1
+  testIcinIyiElVer: 0
   gostergeSayi: 0
   gostergeRenk: 0
   okeySayi: 0
   okeyRenk: 0
+  solBotX: -1210
+  sagBotX: 1210
+  yanBotY: 120
   neonMavi: {r: 0.05, g: 0.75, b: 1, a: 1}
   istakaKoyuLacivert: {r: 0.02, g: 0.08, b: 0.22, a: 1}
   botTasArkasi: {r: 0.05, g: 0.45, b: 0.25, a: 1}
@@ -1877,6 +1942,8 @@ MonoBehaviour:
   perAraligiY: -100
   sutunAraligiX: 420
   sutunBasinaSatir: 4
+  acilanAlanXOfset: -340
+  acilanAlanYOfset: 115
   acilanTaslariSerbestSurukle: 1
   altPerBoyutunuSinirla: 0
   maksimumPerTasSayisi: 3
@@ -1922,7 +1989,7 @@ MonoBehaviour:
   ciftAraligiY: -98
   sutunAraligiX: 240
   sutunBasinaSatir: 4
-  minimumCiftSayisi: 2
+  minimumCiftSayisi: 5
   acilanTaslariSerbestSurukle: 1
   ciftAcildiMi: 0
 --- !u!114 &737585867
@@ -1944,6 +2011,7 @@ MonoBehaviour:
   grupSatirAraligi: 120
   hedefPerBuyutmeCarpani: 1.12
   islekTaslariIsaretle: 1
+  islekSiraBagimsizGoster: 1
   islekYukariKayma: 12
   seriIslekVurguRengi: {r: 0.1, g: 0.85, b: 1, a: 0.28}
   ciftIslekVurguRengi: {r: 1, g: 0.78, b: 0.1, a: 0.32}
@@ -2069,10 +2137,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f222d1e757a57744aa048e1866b0c40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkorPaneli101
+  aktifMod: 1
+  renkliModAktif: 0
+  testCarpani: 0
   bitenOdulu: -101
   acmamisCezasi: 202
   eldeOkeyCezasi: 101
+  islekTasCezasi: 101
+  seriBaraj1: 53
+  seriOdul1: -101
+  seriBaraj2Renksiz: 57
+  seriBaraj2Renkli: 186
+  seriOdul2: -202
+  ciftKalanCarpani: 2
+  ciftBaraj1: 7
+  ciftOdul1: -101
+  ciftBaraj2: 9
+  ciftOdul2: -202
   hedefSkorYazisi: {fileID: 0}
+--- !u!114 &737585875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dce7656432ced642b2101afe776261e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KatlamaliAcmaKurali
+  aktif: 1
+  baslangicSeriBaraji: 101
+  baslangicCiftBaraji: 5
+  enYuksekSeriPuan: 0
+  enYuksekCiftSayisi: 0
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0
@@ -3274,7 +3373,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -200, y: 100}
+  m_AnchoredPosition: {x: 80, y: 100}
   m_SizeDelta: {x: 90, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1399881172
@@ -3582,6 +3681,8 @@ MonoBehaviour:
   hedefAtmaAlani: {fileID: 1010706699}
   hamleGecikmesi: 0.6
   hamleYapiliyor: 0
+  seriOncelikli: 1
+  seriEsneklikPayi: 0
   botSeriActiMi: 0
   botCiftActiMi: 0
 --- !u!1 &1544053571
@@ -4217,3 +4318,4 @@ SceneRoots:
   - {fileID: 1818385674}
   - {fileID: 504112040}
   - {fileID: 1449037196}
+  - {fileID: 387005117}

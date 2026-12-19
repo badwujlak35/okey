@@ -19,6 +19,7 @@ public class IslemeYoneticisi : MonoBehaviour
 
     [Header("Islek Tas Gostergesi (Yuvarlak - Tam Ortada En Altta)")]
     public bool islekTaslariIsaretle = true;
+    public bool islekSiraBagimsizGoster = true;
     public float islekYukariKayma = 0f;
     public Color seriIslekVurguRengi = new Color(1.00f, 0.52f, 0.05f, 0.85f);
     public Color ciftIslekVurguRengi = new Color(1.00f, 0.65f, 0.10f, 0.85f);
@@ -130,14 +131,6 @@ public class IslemeYoneticisi : MonoBehaviour
     bool OkeyAlimiIzniVarMi(Tile tas, MasadakiPerGrup grup)
     {
         if (tas == null || grup == null) return false;
-        if (grup.tur == PerTuru.Seri)
-        {
-            gruptaIslenenOkeyAdayiSayisi.TryGetValue(grup, out int mevcut);
-            int sonrakiAdet = mevcut + 1;
-            if (sonrakiAdet < 2)
-                return false;
-        }
-
         if (MasadakiOkeyAlmaKontrolu.Instance == null) return true;
         int aktifSira = GameRules.Instance != null ? GameRules.Instance.GetSira() : 0;
         return MasadakiOkeyAlmaKontrolu.Instance.OkeyAlimiSerbestMi(tas, grup, aktifSira, gruptaOkeyVar: true);
@@ -358,9 +351,7 @@ public class IslemeYoneticisi : MonoBehaviour
     {
         IsaretleriTemizle();
         if (!islekTaslariIsaretle || MasaYoneticisi.Instance == null || GameRules.Instance == null) return;
-        if (!GameRules.Instance.SiraBenimdeMi()) return;
-        bool tasCekildi = GameRules.Instance.oyuncuTasCekti || MasaYoneticisi.Instance.oyuncuTasCektiMi;
-        if (!tasCekildi) return;
+        if (!islekSiraBagimsizGoster && !GameRules.Instance.SiraBenimdeMi()) return;
         MasadakiPerleriSenkronizeEt();
         bool acikMi = testIcinAcilmisSay || GameRules.Instance.oyuncuActiMi || MasaYoneticisi.Instance.elAcildiMi;
         if (!acikMi || GameRules.Instance.masadakiPerler.Count == 0) return;
@@ -724,7 +715,7 @@ public class IslemeYoneticisi : MonoBehaviour
         if (grup == null || grup.tur != PerTuru.Seri) return true;
         TurSayaclariniKontrolEt();
         buTurSeriPerIslenenTas.TryGetValue(grup, out int islenen);
-        return islenen < 2;
+        return islenen < 4;
     }
 
     public List<MasadakiPerGrup> UygunGruplariBul(Tile tas, PerTuru? turFiltresi = null)
@@ -878,7 +869,7 @@ public class IslemeYoneticisi : MonoBehaviour
 
         if (!SeriyeBuTurDahaFazlaIslenebilirMi(hedefGrup))
         {
-            Debug.LogWarning("Bu seri perine tek turda en fazla 2 taş işlenebilir (örneğin 1-2-3 yanına en fazla 4-5 eklenebilir)!");
+            Debug.LogWarning("Bu seri perine tek turda en fazla 4 taş işlenebilir.");
             return false;
         }
 

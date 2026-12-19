@@ -325,10 +325,24 @@ public class PerBulucu : MonoBehaviour
         if (bulunacakPerler.Count > 0)
         {
             PerleriAralikliDiz(m, bulunacakPerler, eldekiTaslar);
+
+            int perToplami = 0;
+            foreach (var per in bulunacakPerler)
+            {
+                if (PerDogrulayici.SeriMi(per, okeySayi, okeyRenk, out int p))
+                    perToplami += p;
+            }
+
+            if (GostergePaneli.Instance != null)
+                GostergePaneli.Instance.Guncelle(0, 0, perToplami);
+
             Debug.Log($"[SERİ DİZ] {bulunacakPerler.Count} seri per aralarında boşluk bırakılarak ıstakaya dizildi.");
         }
         else
         {
+            if (GostergePaneli.Instance != null)
+                GostergePaneli.Instance.Guncelle(0, 0, 0);
+
             Debug.Log("[SERİ DİZ] Dizilecek geçerli seri per bulunamadı.");
         }
     }
@@ -430,28 +444,150 @@ public class PerBulucu : MonoBehaviour
     public List<List<Tile>> PerleriBul(List<Tile> taslar)
     {
         var sonuc = new List<List<Tile>>();
-        if (taslar == null || taslar.Count == 0) return sonuc;
+        if (taslar == null || taslar.Count < 3) return sonuc;
 
         var m = MasaBul();
         int okeySayi = m != null ? m.okeySayi : 0;
         int okeyRenk = m != null ? m.okeyRenk : -1;
 
-        var bitisikGruplar = IstakadakiBitisikGruplariAl(m, taslar);
+        var gecerliTaslar = taslar.Where(t => t != null && !t.atildi).ToList();
+        if (gecerliTaslar.Count < 3) return sonuc;
 
-        if (bitisikGruplar.Count == 0 && taslar.Count >= 3)
+        bool oyuncuSlotlarindaMi = m != null && m.slotlar != null && m.slotlar.Count > 0 &&
+            gecerliTaslar.Any(t => m.slotlar.Any(s => s != null && (t.transform.parent == s || t.transform.IsChildOf(s))));
+
+        if (oyuncuSlotlarindaMi)
         {
-            var gecerli = taslar.Where(t => t != null && !t.atildi).ToList();
-            if (gecerli.Count >= 3) bitisikGruplar.Add(gecerli);
+            var bitisikGruplar = IstakadakiBitisikGruplariAl(m, gecerliTaslar);
+            foreach (var aday in bitisikGruplar)
+            {
+                if (aday == null || aday.Count < 3) continue;
+                int puan;
+                if (PerDogrulayici.SeriMi(aday, okeySayi, okeyRenk, out puan))
+                    sonuc.Add(SeriPeriniDuzenle(aday));
+            }
+            return sonuc;
         }
 
-        foreach (var aday in bitisikGruplar)
-        {
-            if (aday == null || aday.Count < 3) continue;
+        var kullanilan = new HashSet<Tile>();
+        var okeyler = gecerliTaslar.Where(t => TasOkeyMi(t)).ToList();
 
-            int puan;
-            if (PerDogrulayici.SeriMi(aday, okeySayi, okeyRenk, out puan))
+        // 1) Aynı sayı perleri (3-4 farklı renk, okey destekli)
+        for (int sayi = 13; sayi >= 1; sayi--)
+        {
+            var ayniSayi = gecerliTaslar
+                .Where(t => !kullanilan.Contains(t) && !TasOkeyMi(t) && GercekSayi(t) == sayi)
+                .GroupBy(t => GercekRenk(t))
+                .Select(g => g.First())
+                .ToList();
+
+            if (ayniSayi.Count >= 3)
             {
-                sonuc.Add(SeriPeriniDuzenle(aday));
+                int puan;
+                if (PerDogrulayici.SeriMi(ayniSayi, okeySayi, okeyRenk, out puan))
+                {
+                    sonuc.Add(ayniSayi);
+                    foreach (var t in ayniSayi) kullanilan.Add(t);
+                }
+            }
+            else if (ayniSayi.Count == 2)
+            {
+                var okeyAday = okeyler.FirstOrDefault(o => !kullanilan.Contains(o));
+                if (okeyAday != null)
+                {
+                    var grup = new List<Tile>(ayniSayi) { okeyAday };
+                    int puan;
+                    if (PerDogrulayici.SeriMi(grup, okeySayi, okeyRenk, out puan))
+                    {
+                        sonuc.Add(grup);
+                        foreach (var t in grup) kullanilan.Add(t);
+                    }
+                }
+            }
+        }
+
+        // 2) Aynı renkte ardışık seriler (okey joker destekli)
+        for (int renk = 0; renk < 4; renk++)
+        {
+            var ayniRenk = gecerliTaslar
+                .Where(t => !kullanilan.Contains(t) && !TasOkeyMi(t) && GercekRenk(t) == renk)
+                .OrderBy(t => GercekSayi(t))
+                .GroupBy(t => GercekSayi(t))
+                .Select(g => g.First())
+                .ToList();
+
+            if (ayniRenk.Count < 2) continue;
+
+            var run = new List<Tile> { ayniRenk[0] };
+            for (int i = 1; i < ayniRenk.Count; i++)
+            {
+                var tas = ayniRenk[i];
+                var sonNormal = run.LastOrDefault(t => !TasOkeyMi(t));
+                int fark = sonNormal != null ? GercekSayi(tas) - GercekSayi(sonNormal) : 1;
+
+                if (fark == 1)
+                {
+                    run.Add(tas);
+                }
+                else if (fark == 2)
+                {
+                    var okeyAday = okeyler.FirstOrDefault(o => !kullanilan.Contains(o));
+                    if (okeyAday != null)
+                    {
+                        run.Add(okeyAday);
+                        run.Add(tas);
+                        kullanilan.Add(okeyAday);
+                    }
+                    else
+                    {
+                        if (run.Count >= 3)
+                        {
+                            int puan;
+                            var duzenli = SeriPeriniDuzenle(run);
+                            if (PerDogrulayici.SeriMi(duzenli, okeySayi, okeyRenk, out puan))
+                            {
+                                sonuc.Add(duzenli);
+                                foreach (var t in duzenli) kullanilan.Add(t);
+                            }
+                        }
+                        run = new List<Tile> { tas };
+                    }
+                }
+                else
+                {
+                    if (run.Count >= 3)
+                    {
+                        int puan;
+                        var duzenli = SeriPeriniDuzenle(run);
+                        if (PerDogrulayici.SeriMi(duzenli, okeySayi, okeyRenk, out puan))
+                        {
+                            sonuc.Add(duzenli);
+                            foreach (var t in duzenli) kullanilan.Add(t);
+                        }
+                    }
+                    run = new List<Tile> { tas };
+                }
+            }
+
+            if (run.Count == 2)
+            {
+                var okeyAday = okeyler.FirstOrDefault(o => !kullanilan.Contains(o));
+                if (okeyAday != null)
+                {
+                    run.Add(okeyAday);
+                    kullanilan.Add(okeyAday);
+                }
+            }
+
+            if (run.Count >= 3)
+            {
+                int puan;
+                var duzenli = SeriPeriniDuzenle(run);
+                if (PerDogrulayici.SeriMi(duzenli, okeySayi, okeyRenk, out puan))
+                {
+                    sonuc.Add(duzenli);
+                    foreach (var t in duzenli) kullanilan.Add(t);
+                }
             }
         }
 

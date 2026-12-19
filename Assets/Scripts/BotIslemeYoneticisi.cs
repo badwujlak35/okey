@@ -42,7 +42,6 @@ public class BotIslemeYoneticisi : MonoBehaviour
                 var uygunSeriler = IslemeYoneticisi.Instance.UygunGruplariBul(tas, PerTuru.Seri);
                 if (uygunSeriler.Count > 0)
                 {
-                    // Önce masadan gerçek Okey alabileceğimiz perleri dene!
                     var siraliGruplar = uygunSeriler
                         .OrderByDescending(g => PerDogrulayici.GruptakiOkeyiBul(g, tas, okeySayi, okeyRenk) != null ? 1 : 0)
                         .ToList();
@@ -110,28 +109,8 @@ public class BotIslemeYoneticisi : MonoBehaviour
             return false;
         }
 
-        if (botIdx != 0)
-        {
-            if (alinacakOkey == null || !GercekOkeyMi(alinacakOkey))
-            {
-                alinacakOkey = Object.FindObjectsOfType<Tile>(true).FirstOrDefault(t =>
-                    t != null &&
-                    t != tas &&
-                    GercekOkeyMi(t) &&
-                    !t.atildi &&
-                    (hedefGrup.perTaslari == null || !hedefGrup.perTaslari.Contains(t)) &&
-                    MasaYoneticisi.Instance != null &&
-                    MasaYoneticisi.Instance.slotlar != null &&
-                    MasaYoneticisi.Instance.slotlar.Any(s => s != null && t.transform.IsChildOf(s)));
-            }
-
-            if (alinacakOkey != null)
-            {
-                TasiBotElindeKapat(alinacakOkey, botAlan);
-                Debug.Log($"[BOT OKEY ALDI] {botAlan.name} masadaki Okey'i alıp yerine ({tas.sayi}-{tas.renk}) işledi!");
-            }
-        }
-        else if (alinacakOkey != null && alinacakOkey.transform.parent == botAlan)
+        // Sadece işlenen grubun içinden çıkan gerçek okey alınsın; ıstakalardan okey çekilmesin.
+        if (alinacakOkey != null && GercekOkeyMi(alinacakOkey) && alinacakOkey != tas)
         {
             TasiBotElindeKapat(alinacakOkey, botAlan);
             Debug.Log($"[BOT OKEY ALDI] {botAlan.name} masadaki Okey'i alıp yerine ({tas.sayi}-{tas.renk}) işledi!");

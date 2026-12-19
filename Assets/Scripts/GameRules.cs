@@ -68,6 +68,11 @@ public class GameRules : MonoBehaviour
         oyuncuActiMi = false;
         AlanlariOtomatikTamamla();
 
+        if (ElBitmeYoneticisi.Instance != null)
+            ElBitmeYoneticisi.Instance.YeniElBaslat();
+        else if (SkorPaneli101.Instance != null)
+            SkorPaneli101.Instance.YeniElIslekSayaclariniSifirla();
+
         if (elBitmisPaneli != null)
             elBitmisPaneli.SetActive(false);
 
@@ -224,11 +229,42 @@ public class GameRules : MonoBehaviour
 
     public void OyuncuAtti()
     {
+        int atanOyuncu = sira;
         ilkTurAtmaZorunlu = false;
         oyuncuTasCekti = false;
         sonCekmeTuru = CekmeTuru.Yok;
         if (MasaYoneticisi.Instance != null)
             MasaYoneticisi.Instance.oyuncuTasCektiMi = false;
+
+        if (ElBitmeYoneticisi.Instance != null)
+        {
+            Transform alan = (istaKalar != null && atanOyuncu >= 0 && atanOyuncu < istaKalar.Length)
+                ? istaKalar[atanOyuncu]
+                : null;
+            Tile sonAtilan = SonAtilanTasiBul(alan);
+            ElBitmeYoneticisi.Instance.AtilanTasiKontrolEt(atanOyuncu, sonAtilan);
+        }
+    }
+
+    Tile SonAtilanTasiBul(Transform alan)
+    {
+        if (alan == null) return null;
+        string ad = alan.name.ToLower()
+            .Replace("ı", "i").Replace("ş", "s").Replace("ğ", "g")
+            .Replace("ç", "c").Replace("ü", "u").Replace("ö", "o");
+
+        string aranan = ad.Contains("sag") ? "sag"
+            : ad.Contains("karsi") ? "karsi"
+            : ad.Contains("sol") ? "sol"
+            : "benim";
+
+        foreach (var t in FindObjectsOfType<Transform>())
+        {
+            string n = t.name.ToLower();
+            if (n.Contains(aranan) && n.Contains("atilan") && t.childCount > 0)
+                return t.GetChild(t.childCount - 1).GetComponent<Tile>();
+        }
+        return null;
     }
 
     public void YandanCekmeyiIptalEt()
@@ -270,7 +306,7 @@ public class GameRules : MonoBehaviour
             eskiYonetici.bitisPaneli.SetActive(false);
 
         string panelMetni = sebep;
-        bool skorTablosuHazir = !string.IsNullOrEmpty(sebep) && sebep.Contains("KATLAMASIZ SKOR");
+        bool skorTablosuHazir = !string.IsNullOrEmpty(sebep) && sebep.Contains("SKOR");
         if (!skorTablosuHazir && SkorPaneli101.Instance != null)
         {
             int kazanan = eskiYonetici != null ? eskiYonetici.bitenOyuncuIndex : 0;

@@ -11,11 +11,13 @@ public class SeriAcici : MonoBehaviour
     [Header("Alan Ayarları")]
     public Transform acilanAlan;
     public Button seriAcButonu;
-    public Vector2 acilanTasBoyutu = new Vector2(54f, 70f);
-    public float tasAraligiX = 58f;
-    public float perAraligiY = -78f;
-    public float sutunAraligiX = 360f;
-    public int sutunBasinaSatir = 7;
+    public Vector2 acilanTasBoyutu = new Vector2(38f, 50f);
+    public float tasAraligiX = 41f;
+    public float perAraligiY = -56f;
+    public float sutunAraligiX = 230f;
+    public int sutunBasinaSatir = 11;
+    public float acilanAlanXOfset = -160f;
+    public float acilanAlanYOfset = 115f;
 
     [Header("Serbest Sürükleme")]
     public bool acilanTaslariSerbestSurukle = true;
@@ -94,39 +96,45 @@ public class SeriAcici : MonoBehaviour
 
     void SabitOlculeriUygula()
     {
-        acilanTasBoyutu = new Vector2(54f, 70f);
-        tasAraligiX = 58f;
-        perAraligiY = -78f;
-        sutunAraligiX = 360f;
-        sutunBasinaSatir = 7;
-        minimumAcilisPuani = 101;
+        // Okunabilirlik + ~80 taş kapasitesi dengesi
+        acilanTasBoyutu = new Vector2(38f, 50f);
+        tasAraligiX = 41f;
+        perAraligiY = -56f;
+        sutunAraligiX = 230f;
+        sutunBasinaSatir = Mathf.Max(11, sutunBasinaSatir);
         altPerBoyutunuSinirla = true;
         maksimumPerTasSayisi = 5;
     }
 
     void AcilanAlaniHazirla()
     {
-        if (acilanAlan != null) return;
-
-        var mevcut = GameObject.Find("AcilanSeriAlani");
-        if (mevcut != null)
+        if (acilanAlan == null)
         {
-            acilanAlan = mevcut.transform;
-            return;
+            var mevcut = GameObject.Find("AcilanSeriAlani");
+            if (mevcut != null)
+                acilanAlan = mevcut.transform;
         }
 
-        var canvas = FindObjectOfType<Canvas>();
-        if (canvas == null) return;
+        if (acilanAlan == null)
+        {
+            var canvas = FindObjectOfType<Canvas>();
+            if (canvas == null) return;
 
-        var go = new GameObject("AcilanSeriAlani", typeof(RectTransform));
-        go.transform.SetParent(canvas.transform, false);
-        var rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(-590f, 115f);
-        rt.sizeDelta = new Vector2(900f, 760f);
-        acilanAlan = go.transform;
+            var go = new GameObject("AcilanSeriAlani", typeof(RectTransform));
+            go.transform.SetParent(canvas.transform, false);
+            acilanAlan = go.transform;
+        }
+
+        var rt = acilanAlan.GetComponent<RectTransform>();
+        if (rt != null)
+        {
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(acilanAlanXOfset, acilanAlanYOfset);
+            rt.sizeDelta = new Vector2(1240f, 780f);
+            rt.localScale = Vector3.one;
+        }
     }
 
     void KarsiAtmaAlaniniSolaKaydir()
@@ -158,7 +166,7 @@ public class SeriAcici : MonoBehaviour
             var seriRt = acilanAlan.GetComponent<RectTransform>();
             if (seriRt != null)
             {
-                seriRt.anchoredPosition = new Vector2(-590f, 115f);
+                seriRt.anchoredPosition = new Vector2(acilanAlanXOfset, acilanAlanYOfset);
                 seriRt.localScale = Vector3.one;
             }
         }
@@ -527,7 +535,15 @@ public class SeriAcici : MonoBehaviour
         if (yeniSeriPerler.Count == 0) return;
 
         int toplamPuan = PerlerinToplamPuaniniHesapla(yeniSeriPerler);
-        if (!masa.elAcildiMi && toplamPuan < minimumAcilisPuani) return;
+        int gerekenPuan = (KatlamaliAcmaKurali.Instance != null && KatlamaliAcmaKurali.Instance.aktif)
+            ? KatlamaliAcmaKurali.Instance.GerekliSeriBaraji()
+            : minimumAcilisPuani;
+
+        if (!masa.elAcildiMi && toplamPuan < gerekenPuan)
+        {
+            Debug.LogWarning($"Açılış için en az {gerekenPuan} puan gerekli (şu an {toplamPuan}).");
+            return;
+        }
 
         foreach (var per in yeniSeriPerler)
         {
@@ -536,6 +552,9 @@ public class SeriAcici : MonoBehaviour
             if (GameRules.Instance != null) GameRules.Instance.PerGrubuKaydet(0, PerTuru.Seri, per, acilanAlan);
             if (YandanAlmaYoneticisi.Instance != null) YandanAlmaYoneticisi.Instance.AcilanSeriGrubuKaydet(per);
         }
+
+        if (!masa.elAcildiMi && KatlamaliAcmaKurali.Instance != null)
+            KatlamaliAcmaKurali.Instance.SeriAcilisKaydet(toplamPuan);
 
         TumAcilanPerleriHizala();
         if (masa != null) masa.elAcildiMi = true;
@@ -566,13 +585,23 @@ public class SeriAcici : MonoBehaviour
         SabitOlculeriUygula();
 
         RectTransform alanRt = acilanAlan.GetComponent<RectTransform>();
-        if (alanRt != null) { alanRt.anchoredPosition = new Vector2(-590f, 115f); alanRt.sizeDelta = new Vector2(900f, 760f); alanRt.localScale = Vector3.one; }
+        float alanGenislik = 1240f;
+        float alanYukseklik = 780f;
+        if (alanRt != null)
+        {
+            alanRt.anchoredPosition = new Vector2(acilanAlanXOfset, acilanAlanYOfset);
+            alanRt.sizeDelta = new Vector2(alanGenislik, alanYukseklik);
+            alanRt.localScale = Vector3.one;
+        }
         if (acilanPerler.Count > 0) KarsiAtmaAlaniniSolaKaydir();
         Canvas.ForceUpdateCanvases();
 
-        int toplamSutun = Mathf.Max(1, Mathf.CeilToInt((float)acilanPerler.Count / sutunBasinaSatir));
-        float aktifSutunAraligi = toplamSutun > 1 ? 450f : sutunAraligiX;
+        int satirSayisi = Mathf.Max(1, sutunBasinaSatir);
+        int toplamSutun = Mathf.Max(1, Mathf.CeilToInt((float)acilanPerler.Count / satirSayisi));
+        float aktifSutunAraligi = toplamSutun > 1 ? Mathf.Clamp(alanGenislik / toplamSutun, 195f, 300f) : sutunAraligiX;
         float baslangicSutunX = -(toplamSutun - 1) * aktifSutunAraligi * 0.5f;
+        float aktifSatirAraligi = toplamSutun > 1 ? Mathf.Min(perAraligiY, -58f) : perAraligiY;
+        float ustY = 305f;
         int yeniTasSirasi = 0;
 
         for (int perIndex = 0; perIndex < acilanPerler.Count; perIndex++)
@@ -581,15 +610,15 @@ public class SeriAcici : MonoBehaviour
             if (per == null || per.Count == 0) continue;
             Peri101KuralinaGoreSirala(per);
 
-            int sutun = perIndex / sutunBasinaSatir;
-            int satir = perIndex % sutunBasinaSatir;
-            float maxPerGenislik = toplamSutun > 1 ? 380f : 740f;
+            int sutun = perIndex / satirSayisi;
+            int satir = perIndex % satirSayisi;
+            float maxPerGenislik = toplamSutun > 1 ? Mathf.Max(155f, aktifSutunAraligi - 28f) : 980f;
             float efektifAralik = per.Count > 1 ? Mathf.Min(tasAraligiX, maxPerGenislik / (per.Count - 1)) : tasAraligiX;
-            float oran = Mathf.Clamp(efektifAralik / tasAraligiX, 0.80f, 1f);
+            float oran = Mathf.Clamp(efektifAralik / tasAraligiX, 0.72f, 1f);
             Vector2 hedefTasBoyutu = acilanTasBoyutu * oran;
             float sutunMerkezX = baslangicSutunX + sutun * aktifSutunAraligi;
             float baslangicX = sutunMerkezX - (per.Count - 1) * efektifAralik * 0.5f;
-            float yPos = 310f + satir * perAraligiY;
+            float yPos = ustY + satir * aktifSatirAraligi;
 
             for (int i = 0; i < per.Count; i++)
             {
@@ -615,7 +644,7 @@ public class SeriAcici : MonoBehaviour
                 {
                     rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
                     rt.localScale = Vector3.one; rt.localRotation = Quaternion.identity;
-                    Vector2 hedefPos = new Vector2(baslangicX + i * efektifAralik, Mathf.Clamp(yPos, -340f, 340f));
+                    Vector2 hedefPos = new Vector2(baslangicX + i * efektifAralik, yPos);
 
                     if (yeniAcilanMi && gameObject.activeInHierarchy)
                     {

@@ -63,8 +63,25 @@ public class ElBitmeYoneticisi : MonoBehaviour
         takipEdilenSira = -1;
         oyuncuAcmaKaydedildiMi = false;
 
+        if (SkorPaneli101.Instance != null)
+            SkorPaneli101.Instance.YeniElIslekSayaclariniSifirla();
+
         if (bitisPaneli != null)
             bitisPaneli.SetActive(false);
+    }
+
+    public void AtilanTasiKontrolEt(int oyuncuIndex, Tile atilanTas)
+    {
+        if (atilanTas == null || IslemeYoneticisi.Instance == null || SkorPaneli101.Instance == null)
+            return;
+
+        IslemeYoneticisi.Instance.MasadakiPerleriSenkronizeEt();
+
+        bool seriIslek = IslemeYoneticisi.Instance.UygunGruplariBul(atilanTas, PerTuru.Seri).Count > 0;
+        bool ciftIslek = IslemeYoneticisi.Instance.UygunGruplariBul(atilanTas, PerTuru.Cift).Count > 0;
+
+        if (seriIslek || ciftIslek)
+            SkorPaneli101.Instance.IslekTasCezasiEkle(oyuncuIndex, 1);
     }
 
     void TurAcmaTakibiniGuncelle()
