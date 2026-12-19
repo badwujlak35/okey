@@ -1,0 +1,39 @@
+﻿#include "pch-c.h"
+
+
+#include "codegen/il2cpp-codegen-metadata.h"
+
+
+
+
+
+extern void __UnityModuleInitialization_Initialize_m024FB2887E59EE1DD22852FDA25722E8C3BA443A (void);
+extern void Unity__2D__Animation__Profiler__SFR_F2zDQ_m57346E27B885BE229A7991B5D7EE8EE8CC306F47 (void);
+extern void Unity__2D__Animation__Profiler__SFR_Register_m6D7EB068E6CB90EFFF231DE3C71A15DCE7EC8205 (void);
+extern void Unity__2D__Animation__Profiler__SFR_RegisterLifecycleMethod_m09FDF74AA2C990CE312E1311FFD704822FA9E44D (void);
+extern void Animation2DProfilerMarkers__cctor_m745512911A1BF6F6519A909DA6532407B295B1F2 (void);
+extern void SpriteSkinProfilerFrameData_GetSpriteSkinTypeName_m8ABCA585B92C4EEF444AB0C95687D49939AFA98D (void);
+static Il2CppMethodPointer s_methodPointers[6] = 
+{
+	__UnityModuleInitialization_Initialize_m024FB2887E59EE1DD22852FDA25722E8C3BA443A,
+	Unity__2D__Animation__Profiler__SFR_F2zDQ_m57346E27B885BE229A7991B5D7EE8EE8CC306F47,
+	Unity__2D__Animation__Profiler__SFR_Register_m6D7EB068E6CB90EFFF231DE3C71A15DCE7EC8205,
+	Unity__2D__Animation__Profiler__SFR_RegisterLifecycleMethod_m09FDF74AA2C990CE312E1311FFD704822FA9E44D,
+	Animation2DProfilerMarkers__cctor_m745512911A1BF6F6519A909DA6532407B295B1F2,
+	SpriteSkinProfilerFrameData_GetSpriteSkinTypeName_m8ABCA585B92C4EEF444AB0C95687D49939AFA98D,
+};
+IL2CPP_EXTERN_C const Il2CppCodeGenModule g_Unity_2D_Animation_Profiler_CodeGenModule;
+const Il2CppCodeGenModule g_Unity_2D_Animation_Profiler_CodeGenModule = 
+{
+	"Unity.2D.Animation.Profiler.dll",
+	6,
+	s_methodPointers,
+	0,
+	NULL,
+	0,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+};

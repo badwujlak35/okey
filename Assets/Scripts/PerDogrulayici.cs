@@ -105,21 +105,20 @@ public static class PerDogrulayici
         bool eklenecekJoker = JokerMi(eklenecekTas, okeySayi, okeyRenk);
         int eklenecekSayi = EtkinSayi(eklenecekTas, okeySayi);
         int eklenecekRenk = EtkinRenk(eklenecekTas, okeyRenk);
-
         if (grup.tur == PerTuru.Cift)
         {
             if (eklenecekJoker) return true;
             if (grup.perTaslari != null)
             {
                 bool gruptaOkeyVar = false;
-                foreach (var gt in grup.perTaslari) if (gt != null && JokerMi(gt, okeySayi, okeyRenk)) { gruptaOkeyVar = true; break; }
-                if (gruptaOkeyVar)
+                foreach (var gt in grup.perTaslari)
+                    if (gt != null && JokerMi(gt, okeySayi, okeyRenk)) { gruptaOkeyVar = true; break; }
+
+                foreach (var gt in grup.perTaslari)
                 {
-                    foreach (var gt in grup.perTaslari)
-                    {
-                        if (gt == null || JokerMi(gt, okeySayi, okeyRenk)) continue;
-                        if (EtkinSayi(gt, okeySayi) == eklenecekSayi && EtkinRenk(gt, okeyRenk) == eklenecekRenk) return true;
-                    }
+                    if (gt == null || JokerMi(gt, okeySayi, okeyRenk)) continue;
+                    if (EtkinSayi(gt, okeySayi) == eklenecekSayi && EtkinRenk(gt, okeyRenk) == eklenecekRenk)
+                        return gruptaOkeyVar || true;
                 }
             }
             int ayniCiftAdet = 0;

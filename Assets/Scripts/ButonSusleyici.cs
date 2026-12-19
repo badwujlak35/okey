@@ -174,7 +174,7 @@ public class ButonSusleyici : MonoBehaviour
                 tmpYazi.alignment = TextAlignmentOptions.Center;
                 tmpYazi.color = new Color(1f, 0.92f, 0.68f);
                 tmpYazi.raycastTarget = false;
-                tmpYazi.enableWordWrapping = false;
+                tmpYazi.textWrappingMode = TextWrappingModes.NoWrap;
                 tmpYazi.overflowMode = TextOverflowModes.Overflow;
 
                 RectTransform yaziRect = tmpYazi.GetComponent<RectTransform>();

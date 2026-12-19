@@ -13,6 +13,12 @@ public class KatlamaliAcmaKurali : MonoBehaviour
     public int enYuksekSeriPuan = 0;
     public int enYuksekCiftSayisi = 0;
 
+    private bool seriBarajiKilitli = false;
+    private int kilitliSeriBaraji = 0;
+
+    private bool ciftBarajiKilitli = false;
+    private int kilitliCiftBaraji = 0;
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -28,22 +34,32 @@ public class KatlamaliAcmaKurali : MonoBehaviour
     {
         enYuksekSeriPuan = 0;
         enYuksekCiftSayisi = 0;
+        seriBarajiKilitli = false;
+        kilitliSeriBaraji = 0;
+        ciftBarajiKilitli = false;
+        kilitliCiftBaraji = 0;
     }
 
     public int GerekliSeriBaraji()
     {
-        if (!aktif || enYuksekSeriPuan <= 0)
+        if (!aktif)
             return baslangicSeriBaraji;
 
-        return enYuksekSeriPuan + 1;
+        if (seriBarajiKilitli && kilitliSeriBaraji > 0)
+            return kilitliSeriBaraji;
+
+        return baslangicSeriBaraji;
     }
 
     public int GerekliCiftBaraji()
     {
-        if (!aktif || enYuksekCiftSayisi <= 0)
+        if (!aktif)
             return baslangicCiftBaraji;
 
-        return enYuksekCiftSayisi + 1;
+        if (ciftBarajiKilitli && kilitliCiftBaraji > 0)
+            return kilitliCiftBaraji;
+
+        return baslangicCiftBaraji;
     }
 
     public bool SeriAcabilirMi(int toplamPuan, out string sebep)
@@ -72,14 +88,32 @@ public class KatlamaliAcmaKurali : MonoBehaviour
 
     public void SeriAcilisKaydet(int toplamPuan)
     {
-        if (!aktif) return;
+        if (!aktif || toplamPuan <= 0) return;
+
+        if (!seriBarajiKilitli)
+        {
+            kilitliSeriBaraji = toplamPuan;
+            seriBarajiKilitli = true;
+            enYuksekSeriPuan = toplamPuan;
+            return;
+        }
+
         if (toplamPuan > enYuksekSeriPuan)
             enYuksekSeriPuan = toplamPuan;
     }
 
     public void CiftAcilisKaydet(int ciftSayisi)
     {
-        if (!aktif) return;
+        if (!aktif || ciftSayisi <= 0) return;
+
+        if (!ciftBarajiKilitli)
+        {
+            kilitliCiftBaraji = ciftSayisi;
+            ciftBarajiKilitli = true;
+            enYuksekCiftSayisi = ciftSayisi;
+            return;
+        }
+
         if (ciftSayisi > enYuksekCiftSayisi)
             enYuksekCiftSayisi = ciftSayisi;
     }

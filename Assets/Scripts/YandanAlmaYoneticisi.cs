@@ -103,6 +103,9 @@ public class YandanAlmaYoneticisi : MonoBehaviour
         eskiAtmaAnchoredPos = Vector2.zero;
         eskiAtmaBoyutu = new Vector2(80f, 100f);
         eskiAtmaOlcegi = Vector3.one * 0.85f;
+
+        if (!botMu && YandanGeriButonuYoneticisi.Instance != null)
+            YandanGeriButonuYoneticisi.Instance.YandanAlimKaydet(tas);
     }
 
     public void AcilanSeriGrubuKaydet(List<Tile> grup)

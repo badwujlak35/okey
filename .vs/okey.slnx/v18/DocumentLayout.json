@@ -3,8 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\badwu\\Desktop\\okey\\okey\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey\\okey\\assets\\scripts\\butonsusleyici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\butonsusleyici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey\\okey\\assets\\scripts\\splashotomatikyoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\splashotomatikyoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey\\okey\\assets\\scripts\\tile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\tile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey\\okey\\assets\\scripts\\seriacici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\seriacici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -19,16 +27,43 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "ButonSusleyici.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ButonSusleyici.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\ButonSusleyici.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\ButonSusleyici.cs",
-              "RelativeToolTip": "Assets\\Scripts\\ButonSusleyici.cs",
-              "ViewState": "AgIAACkBAAAAAAAAAAA6wFwBAAABAAAAAAAAAA==",
+              "Title": "SplashOtomatikYoneticisi.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\SplashOtomatikYoneticisi.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\SplashOtomatikYoneticisi.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\SplashOtomatikYoneticisi.cs",
+              "RelativeToolTip": "Assets\\Scripts\\SplashOtomatikYoneticisi.cs",
+              "ViewState": "AgIAAEUAAAAAAAAAAAAcwGwAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-19T00:19:17.924Z",
+              "WhenOpened": "2026-12-19T17:37:46.212Z",
               "EditorCaption": "",
-              "OwnerCaption": "%3"
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Tile.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\Tile.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\Tile.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\Tile.cs",
+              "RelativeToolTip": "Assets\\Scripts\\Tile.cs",
+              "ViewState": "AgIAANMCAAAAAAAAAAAcwPoCAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-19T17:13:10.769Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "SeriAcici.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\SeriAcici.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\SeriAcici.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\okey\\okey\\Assets\\Scripts\\SeriAcici.cs",
+              "RelativeToolTip": "Assets\\Scripts\\SeriAcici.cs",
+              "ViewState": "AgIAAMcCAAAAAAAAAAAcwO4CAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-19T17:12:57.504Z",
+              "OwnerCaption": "%2"
             }
           ]
         }

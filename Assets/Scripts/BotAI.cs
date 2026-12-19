@@ -233,7 +233,6 @@ public class BotAI : MonoBehaviour
     {
         if (botIdx == 0 || botAlan == null) return;
 
-        // Bot elindeki gerçek okeyi başka ıstakalardan çekmeden kendi alanında kapalı tut.
         Tile[] kendiTaslari = botAlan.GetComponentsInChildren<Tile>(true);
         foreach (var t in kendiTaslari)
         {
@@ -359,7 +358,10 @@ public class BotAI : MonoBehaviour
         foreach (var per in bulunanPerler)
         {
             foreach (var tile in per)
+            {
                 BotTasiMasayaAc(tile);
+                if (tile != null) tile.IslekIsaretiniGoster(false);
+            }
 
             SeriAcici.Instance.acilanPerler.Add(per);
             if (GameRules.Instance != null)
@@ -369,9 +371,11 @@ public class BotAI : MonoBehaviour
         if (!botSeriActiMi && KatlamaliAcmaKurali.Instance != null)
             KatlamaliAcmaKurali.Instance.SeriAcilisKaydet(botPuan);
 
+        int kayitliBaraj = AktifSeriBaraji();
         SeriAcici.Instance.TumAcilanPerleriHizala();
+        IslemeYoneticisi.Instance?.DisaridanIslekYenile();
         botSeriActiMi = true;
-        Debug.Log($"[BOT SERİ AÇTI] {botAlan.name} masaya {bulunanPerler.Count} seri per açtı ({botPuan} puan, baraj:{gerekenSeri})!");
+        Debug.Log($"[BOT SERİ AÇTI] {botAlan.name} masaya {bulunanPerler.Count} seri per açtı ({botPuan} puan, baraj:{kayitliBaraj})!");
         return true;
     }
 
@@ -402,7 +406,10 @@ public class BotAI : MonoBehaviour
         foreach (var cift in bulunanCiftler)
         {
             foreach (var tile in cift)
+            {
                 BotTasiMasayaAc(tile);
+                if (tile != null) tile.IslekIsaretiniGoster(false);
+            }
 
             CiftAcici.Instance.acilanCiftler.Add(cift);
             if (GameRules.Instance != null)
@@ -412,9 +419,11 @@ public class BotAI : MonoBehaviour
         if (!botCiftActiMi && KatlamaliAcmaKurali.Instance != null)
             KatlamaliAcmaKurali.Instance.CiftAcilisKaydet(bulunanCiftler.Count);
 
+        int kayitliBaraj = AktifCiftBaraji();
         CiftAcici.Instance.TumAcilanCiftleriHizala();
+        IslemeYoneticisi.Instance?.DisaridanIslekYenile();
         botCiftActiMi = true;
-        Debug.Log($"[BOT ÇİFT AÇTI] {botAlan.name} masaya {bulunanCiftler.Count} çift açtı (baraj:{minCift})!");
+        Debug.Log($"[BOT ÇİFT AÇTI] {botAlan.name} masaya {bulunanCiftler.Count} çift açtı (baraj:{kayitliBaraj})!");
         return true;
     }
 

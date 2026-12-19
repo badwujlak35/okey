@@ -51,7 +51,7 @@ public class GostergeYeri : MonoBehaviour
         gostergeYazi.alignment = TextAlignmentOptions.Center;
         gostergeYazi.verticalAlignment = VerticalAlignmentOptions.Middle;
         gostergeYazi.fontStyle = FontStyles.Bold;
-        gostergeYazi.enableWordWrapping = false;
+        gostergeYazi.textWrappingMode = TextWrappingModes.NoWrap;
         gostergeYazi.overflowMode = TextOverflowModes.Overflow;
         gostergeYazi.fontSize = yaziBoyutu;
     }

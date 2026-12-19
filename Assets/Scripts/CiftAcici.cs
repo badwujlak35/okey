@@ -121,6 +121,7 @@ public class CiftAcici : MonoBehaviour
 
         if (GameRules.Instance != null) GameRules.Instance.MasadakiCiftGrubunuGuncelle(hedefCift);
         TumAcilanCiftleriHizala();
+        IslemeYoneticisi.Instance?.DisaridanIslekYenile();
         return true;
     }
 
@@ -137,6 +138,8 @@ public class CiftAcici : MonoBehaviour
 
     public bool CiftTasIsleVeOkeyAl(Tile gelenTas, List<Tile> hedefCift, int oyuncuIndex = 0)
     {
+        acilanCiftler.RemoveAll(c => c == null || c.Count == 0);
+        if (acilanCiftler.Count == 0) return false;
         if (gelenTas == null || hedefCift == null || hedefCift.Count < 2 || oyuncuIndex != 0) return false;
         if (GameRules.Instance != null && !GameRules.Instance.SiraBenimdeMi()) return false;
         if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
@@ -176,6 +179,7 @@ public class CiftAcici : MonoBehaviour
 
         if (GameRules.Instance != null) GameRules.Instance.MasadakiCiftGrubunuGuncelle(hedefCift);
         TumAcilanCiftleriHizala();
+        IslemeYoneticisi.Instance?.DisaridanIslekYenile();
         return true;
     }
 
@@ -232,6 +236,7 @@ public class CiftAcici : MonoBehaviour
             KatlamaliAcmaKurali.Instance.CiftAcilisKaydet(bulunanCiftler.Count);
 
         TumAcilanCiftleriHizala();
+        IslemeYoneticisi.Instance?.DisaridanIslekYenile();
         ciftAcildiMi = true;
         if (masa != null) masa.elAcildiMi = true;
     }

@@ -88,7 +88,7 @@ public class ElBittiPaneli : MonoBehaviour
         Yazi(rozet.transform, "RB", "RB", 34f, new Color(1f, 0.90f, 0.45f), Vector2.zero, new Vector2(110, 50));
         Yazi(kart.transform, "OyunAdi", "RENKLİ BANKOLU OKEY 101", 24f, new Color(1f, 0.85f, 0.40f), new Vector2(0, 255), new Vector2(520, 40));
         altYazi = Yazi(kart.transform, "AltYazi", "", 20f, new Color(0.80f, 0.95f, 1f), new Vector2(0, 218), new Vector2(500, 36));
-        altYazi.enableWordWrapping = false;
+        altYazi.textWrappingMode = TextWrappingModes.NoWrap;
         altYazi.overflowMode = TextOverflowModes.Ellipsis;
 
         senYazi = SkorKutusu(kart.transform, "SEN", -178f, 128f, Color.white);

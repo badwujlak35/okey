@@ -54,8 +54,8 @@ public class BotIslemeYoneticisi : MonoBehaviour
                 }
             }
 
-            // 2. ÇİFT GRUPLARA İŞLEME (Seri açmadıysa)
-            if (!islendi && !botSeriActiMi)
+            // 2. ÇİFT GRUPLARA İŞLEME (Seri açmadıysa VE masada açılmış çift varsa)
+            if (!islendi && !botSeriActiMi && MasadaAcikCiftVarMi())
             {
                 var uygunCiftler = IslemeYoneticisi.Instance.UygunGruplariBul(tas, PerTuru.Cift);
                 foreach (var ciftGrup in uygunCiftler)
@@ -77,6 +77,24 @@ public class BotIslemeYoneticisi : MonoBehaviour
 
         if (islenenAdet > 0)
             Debug.Log($"[BOT İŞLEDİ] {botAlan.name} masaya {islenenAdet} taş işledi.");
+    }
+
+    static bool MasadaAcikCiftVarMi()
+    {
+        if (IslemeYoneticisi.Instance != null && IslemeYoneticisi.Instance.MasadaAcikCiftVarMi())
+            return true;
+
+        if (CiftAcici.Instance != null && CiftAcici.Instance.acilanCiftler != null &&
+            CiftAcici.Instance.acilanCiftler.Any(c => c != null && c.Count > 0))
+            return true;
+
+        if (GameRules.Instance != null && GameRules.Instance.masadakiPerler != null)
+        {
+            return GameRules.Instance.masadakiPerler.Any(g =>
+                g != null && g.tur == PerTuru.Cift && g.perTaslari != null && g.perTaslari.Count > 0);
+        }
+
+        return false;
     }
 
     static bool GercekOkeyMi(Tile t)
@@ -109,7 +127,6 @@ public class BotIslemeYoneticisi : MonoBehaviour
             return false;
         }
 
-        // Sadece işlenen grubun içinden çıkan gerçek okey alınsın; ıstakalardan okey çekilmesin.
         if (alinacakOkey != null && GercekOkeyMi(alinacakOkey) && alinacakOkey != tas)
         {
             TasiBotElindeKapat(alinacakOkey, botAlan);

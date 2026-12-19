@@ -57,6 +57,102 @@ public class SeriAcici : MonoBehaviour
             seriAcButonu.interactable = !SonTekGrupMu();
     }
 
+    public bool ElAcilmisMi()
+    {
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        bool gameRulesAcik = GameRules.Instance != null && GameRules.Instance.oyuncuActiMi;
+        bool masaAcik = masa != null && masa.elAcildiMi;
+        return gameRulesAcik || masaAcik;
+    }
+
+    public int GerekliSeriBarajiniAl()
+    {
+        return (KatlamaliAcmaKurali.Instance != null && KatlamaliAcmaKurali.Instance.aktif)
+            ? KatlamaliAcmaKurali.Instance.GerekliSeriBaraji()
+            : minimumAcilisPuani;
+    }
+
+    public bool SeriAcilabilirMi(List<List<Tile>> adayPerler = null, bool logYaz = true)
+    {
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) return false;
+
+        int aktifSira = GameRules.Instance != null ? GameRules.Instance.GetSira() : -1;
+        bool gameRulesCekti = GameRules.Instance != null && GameRules.Instance.oyuncuTasCekti;
+        bool masaCekti = masa.oyuncuTasCektiMi;
+
+        if (gameRulesCekti && !masa.oyuncuTasCektiMi) { masa.oyuncuTasCektiMi = true; masaCekti = true; }
+        else if (masaCekti && GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti) { GameRules.Instance.oyuncuTasCekti = true; gameRulesCekti = true; }
+
+        if (GameRules.Instance != null && !GameRules.Instance.SiraBenimdeMi())
+        {
+            if (logYaz) Debug.Log($"Sıra sende değil! Şu anki sıra: {aktifSira}");
+            return false;
+        }
+        if (!gameRulesCekti && !masaCekti)
+        {
+            if (logYaz) Debug.LogWarning("Taş çekmeden seri açamazsın!");
+            return false;
+        }
+        if (CiftAcici.Instance != null && CiftAcici.Instance.ciftAcildiMi)
+        {
+            if (logYaz) Debug.LogWarning("Bu elde çift açtığın için seri açamazsın!");
+            return false;
+        }
+
+        bool zatenAcik = ElAcilmisMi();
+        int eldekiSayi = masa.EldekiTaslariAl().Count(t => t != null && !t.atildi);
+
+        if (!zatenAcik && eldekiSayi < 22)
+        {
+            if (logYaz) Debug.LogWarning($"Seri açmak için elinde en az 22 taş olmalı (şu an {eldekiSayi}).");
+            return false;
+        }
+
+        if (!zatenAcik && adayPerler != null)
+        {
+            int toplamPuan = PerlerinToplamPuaniniHesapla(adayPerler);
+            int gerekenPuan = GerekliSeriBarajiniAl();
+            if (toplamPuan < gerekenPuan)
+            {
+                if (logYaz) Debug.LogWarning($"101 olmadan seri açamazsın! Puan: {toplamPuan}/{gerekenPuan}");
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public bool ElleSeriAcmaIzniVarMi(List<Tile> suruklenenGrup, bool logYaz = true)
+    {
+        if (ElAcilmisMi())
+            return SeriAcilabilirMi(null, logYaz);
+
+        if (suruklenenGrup == null || suruklenenGrup.Count < 3)
+        {
+            if (logYaz) Debug.LogWarning("101 olmadan tek taş veya geçersiz grupla seri açamazsın!");
+            return false;
+        }
+
+        int okeySayi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeySayi : 0;
+        int okeyRenk = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeyRenk : -1;
+        int puan;
+        if (!PerDogrulayici.SeriMi(suruklenenGrup, okeySayi, okeyRenk, out puan))
+        {
+            if (logYaz) Debug.LogWarning("Sürüklenen taşlar geçerli bir seri oluşturmuyor!");
+            return false;
+        }
+
+        int gerekenPuan = GerekliSeriBarajiniAl();
+        if (puan < gerekenPuan)
+        {
+            if (logYaz) Debug.LogWarning($"101 olmadan seri açamazsın! Puan: {puan}/{gerekenPuan}");
+            return false;
+        }
+
+        return SeriAcilabilirMi(new List<List<Tile>> { suruklenenGrup }, logYaz);
+    }
+
     public bool SonTekGrupMu()
     {
         if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
@@ -96,7 +192,6 @@ public class SeriAcici : MonoBehaviour
 
     void SabitOlculeriUygula()
     {
-        // Okunabilirlik + ~80 taş kapasitesi dengesi
         acilanTasBoyutu = new Vector2(38f, 50f);
         tasAraligiX = 41f;
         perAraligiY = -56f;
@@ -511,18 +606,8 @@ public class SeriAcici : MonoBehaviour
             return;
         }
 
-        int eldekiSayi = masa != null ? masa.EldekiTaslariAl().Count : -1;
-        int aktifSira = GameRules.Instance != null ? GameRules.Instance.GetSira() : -1;
-        bool gameRulesCekti = GameRules.Instance != null && GameRules.Instance.oyuncuTasCekti;
-        bool masaCekti = masa != null && masa.oyuncuTasCektiMi;
-
-        if (gameRulesCekti && masa != null && !masa.oyuncuTasCektiMi) { masa.oyuncuTasCektiMi = true; masaCekti = true; }
-        else if (masaCekti && GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti) { GameRules.Instance.oyuncuTasCekti = true; gameRulesCekti = true; }
-
-        if (GameRules.Instance != null && !GameRules.Instance.SiraBenimdeMi()) { Debug.Log($"Sıra sende değil! Şu anki sıra: {aktifSira}"); return; }
-        if (!gameRulesCekti && !masaCekti) { Debug.LogWarning("Taş çekmeden seri açamazsın!"); return; }
-        if (CiftAcici.Instance != null && CiftAcici.Instance.ciftAcildiMi) { Debug.LogWarning("Bu elde çift açtığın için seri açamazsın!"); return; }
-        if ((masa == null || !masa.elAcildiMi) && eldekiSayi < 22) { Debug.LogWarning($"Seri açmak için elinde en az 22 taş olmalı (şu an {eldekiSayi})."); return; }
+        if (!SeriAcilabilirMi(null, logYaz: true))
+            return;
 
         AcilanAlaniHazirla();
         if (masa == null || acilanAlan == null) return;
@@ -535,19 +620,13 @@ public class SeriAcici : MonoBehaviour
         if (yeniSeriPerler.Count == 0) return;
 
         int toplamPuan = PerlerinToplamPuaniniHesapla(yeniSeriPerler);
-        int gerekenPuan = (KatlamaliAcmaKurali.Instance != null && KatlamaliAcmaKurali.Instance.aktif)
-            ? KatlamaliAcmaKurali.Instance.GerekliSeriBaraji()
-            : minimumAcilisPuani;
-
-        if (!masa.elAcildiMi && toplamPuan < gerekenPuan)
-        {
-            Debug.LogWarning($"Açılış için en az {gerekenPuan} puan gerekli (şu an {toplamPuan}).");
+        if (!SeriAcilabilirMi(yeniSeriPerler, logYaz: true))
             return;
-        }
 
         foreach (var per in yeniSeriPerler)
         {
             Peri101KuralinaGoreSirala(per);
+            foreach (var t in per) if (t != null) t.IslekIsaretiniGoster(false);
             acilanPerler.Add(per);
             if (GameRules.Instance != null) GameRules.Instance.PerGrubuKaydet(0, PerTuru.Seri, per, acilanAlan);
             if (YandanAlmaYoneticisi.Instance != null) YandanAlmaYoneticisi.Instance.AcilanSeriGrubuKaydet(per);
@@ -557,6 +636,7 @@ public class SeriAcici : MonoBehaviour
             KatlamaliAcmaKurali.Instance.SeriAcilisKaydet(toplamPuan);
 
         TumAcilanPerleriHizala();
+        IslemeYoneticisi.Instance?.DisaridanIslekYenile();
         if (masa != null) masa.elAcildiMi = true;
     }
 

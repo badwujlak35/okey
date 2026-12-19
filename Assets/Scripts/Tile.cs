@@ -293,7 +293,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         sayiText.enabled = true;
         sayiText.richText = true;
         sayiText.fontStyle = FontStyles.Bold;
-        sayiText.enableWordWrapping = false;
+        sayiText.textWrappingMode = TextWrappingModes.NoWrap;
         sayiText.overflowMode = TextOverflowModes.Overflow;
         sayiText.alignment = sahteMi ? TextAlignmentOptions.Center : TextAlignmentOptions.Midline;
 
@@ -485,13 +485,23 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         int okeySayi = masa.okeySayi; int okeyRenk = masa.okeyRenk; int puan;
         if (!PerDogrulayici.SeriMi(beraberSuruklenenGrup, okeySayi, okeyRenk, out puan)) return false;
         if (SeriAcici.Instance == null) return false;
+
         var acilacakPer = new List<Tile>(beraberSuruklenenGrup);
+        if (!SeriAcici.Instance.ElleSeriAcmaIzniVarMi(acilacakPer, logYaz: true))
+        {
+            GrubuEskiYerineDondur();
+            return true;
+        }
+
         foreach (var t in acilacakPer) { if (t == null) continue; Transform vurgu = t.transform.Find("IslekVurgusu"); if (vurgu != null) Destroy(vurgu.gameObject); t.slotParent = null; t.atildi = false; }
         SeriAcici.Instance.acilanPerler.Add(acilacakPer);
         if (YandanAlmaYoneticisi.Instance != null) YandanAlmaYoneticisi.Instance.GrupAcmaVeyaIslemedeKullanildi(acilacakPer);
         if (GameRules.Instance != null) { GameRules.Instance.PerGrubuKaydet(0, PerTuru.Seri, acilacakPer, SeriAcici.Instance.acilanAlan); GameRules.Instance.oyuncuActiMi = true; }
         masa.elAcildiMi = true;
+        if (!SeriAcici.Instance.ElAcilmisMi() && KatlamaliAcmaKurali.Instance != null)
+            KatlamaliAcmaKurali.Instance.SeriAcilisKaydet(puan);
         SeriAcici.Instance.TumAcilanPerleriHizala();
+        IslemeYoneticisi.Instance?.DisaridanIslekYenile();
         if (AcmaEkraniYoneticisi.Instance != null) { AcmaEkraniYoneticisi.Instance.acilanSeriAlani = SeriAcici.Instance.acilanAlan; AcmaEkraniYoneticisi.Instance.AcmaAnimasyonunuBaslat(SeriAcici.Instance.acilanAlan, new Vector2(-590f, 115f)); }
         beraberSuruklenenGrup.Clear(); grupEskiDurumlari.Clear();
         return true;
@@ -638,6 +648,12 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
             else EskiYerineDon(); return;
         }
         AtmaAlani atmaAlani = AtmaAlaniUzerindeMi(eventData);
+        if (atmaAlani != null && atmaAlani.name.ToLower().Contains("sol") &&
+            YandanGeriButonuYoneticisi.Instance != null &&
+            YandanGeriButonuYoneticisi.Instance.TasinSolAtmaAlaninaGeriBirakilmasiniDene(this))
+        {
+            return;
+        }
         if (atmaAlani != null)
         {
             if (YandanAlmaYoneticisi.Instance != null && YandanAlmaYoneticisi.Instance.AcilmadanTasAtilamazKontrolVeGeriDonus())
@@ -670,11 +686,34 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
     }
     void SlotaYerlestir(Transform hedefSlot, Vector2 boyut, Vector3 olcek) { transform.SetParent(hedefSlot, false); slotParent = hedefSlot; rect.anchoredPosition = Vector2.zero; rect.localScale = olcek; rect.sizeDelta = boyut; }
     void EskiYerineDon() { EtkilesimiAc(); if (slotParent != null) transform.SetParent(slotParent, false); rect.anchoredPosition = Vector2.zero; rect.localScale = Vector3.one; rect.sizeDelta = istakaTasBoyutu; }
+
+    bool MasadaAcikCiftTasiMi()
+    {
+        if (CiftAcici.Instance != null && CiftAcici.Instance.acilanCiftler != null)
+        {
+            foreach (var cift in CiftAcici.Instance.acilanCiftler)
+            {
+                if (cift != null && cift.Contains(this)) return true;
+            }
+        }
+        if (GameRules.Instance != null && GameRules.Instance.masadakiPerler != null)
+        {
+            foreach (var grup in GameRules.Instance.masadakiPerler)
+            {
+                if (grup != null && grup.tur == PerTuru.Cift && grup.perTaslari != null && grup.perTaslari.Contains(this))
+                    return true;
+            }
+        }
+        return false;
+    }
+
     public void IslekIsaretiniGoster(bool goster)
     {
         Transform isaret = transform.Find("IslekIsareti");
-        if (goster)
+        if (goster && !MasadaAcikCiftTasiMi())
         {
+            float yukariKayma = IslemeYoneticisi.Instance != null ? IslemeYoneticisi.Instance.islekYukariKayma : 0f;
+
             if (isaret == null)
             {
                 GameObject isaretObj = new GameObject("IslekIsareti", typeof(RectTransform), typeof(UnityEngine.UI.Image));
@@ -683,7 +722,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
                 rt.anchorMin = new Vector2(0.5f, 0f);
                 rt.anchorMax = new Vector2(0.5f, 0f);
                 rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.anchoredPosition = new Vector2(0, 14);
+                rt.anchoredPosition = new Vector2(0, 14 + yukariKayma);
                 rt.sizeDelta = new Vector2(26, 26);
 
                 var img = isaretObj.GetComponent<UnityEngine.UI.Image>();
@@ -710,6 +749,8 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
             }
             if (isaret != null)
             {
+                var rt = isaret.GetComponent<RectTransform>();
+                if (rt != null) rt.anchoredPosition = new Vector2(0, 14 + yukariKayma);
                 isaret.gameObject.SetActive(true);
                 isaret.SetAsLastSibling();
             }
