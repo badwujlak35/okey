@@ -1803,7 +1803,6 @@ GameObject:
   - component: {fileID: 737585865}
   - component: {fileID: 737585866}
   - component: {fileID: 737585867}
-  - component: {fileID: 737585868}
   - component: {fileID: 737585869}
   - component: {fileID: 737585870}
   - component: {fileID: 737585871}
@@ -1811,6 +1810,7 @@ GameObject:
   - component: {fileID: 737585873}
   - component: {fileID: 737585874}
   - component: {fileID: 737585875}
+  - component: {fileID: 737585876}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1937,6 +1937,7 @@ MonoBehaviour:
   oyuncuTasCekti: 0
   sonCekmeTuru: 0
   oyuncuActiMi: 0
+  macTamamlandiMi: 0
   masadakiPerler: []
 --- !u!114 &737585864
 MonoBehaviour:
@@ -2033,29 +2034,6 @@ MonoBehaviour:
   hemIslekVurguRengi: {r: 0.2, g: 1, b: 0.65, a: 0.35}
   seciliOyuncuTasi: {fileID: 0}
   testIcinAcilmisSay: 0
---- !u!114 &737585868
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 737585855}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a17c7d77d4b60a469ef7e9f45b4ede8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::OkeyButonStili
-  butonIsimleri:
-  - Btn_SeriAc
-  - Btn_CiftAc
-  - Btn_SeriIsle
-  - Btn_CiftIsle
-  - Btn_SeriDiz
-  - Btn_CiftDiz
-  cuhaYesili: {r: 0.08627451, g: 0.3529412, b: 0.21568628, a: 1}
-  altinRengi: {r: 0.83137256, g: 0.6862745, b: 0.21568628, a: 1}
-  yaziRengi: {r: 1, g: 0.972549, b: 0.8627451, a: 1}
-  ziplamaSuresi: 0.25
 --- !u!114 &737585869
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2182,11 +2160,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0dce7656432ced642b2101afe776261e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KatlamaliAcmaKurali
-  aktif: 1
+  aktif: 0
   baslangicSeriBaraji: 101
   baslangicCiftBaraji: 5
   enYuksekSeriPuan: 0
   enYuksekCiftSayisi: 0
+--- !u!114 &737585876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 661519aeadb325147958fc95fa971310, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OyunModuYonetici
+  aktifMod: 0
+  seciliElSayisi: 7
+  oynananEl: 0
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0
@@ -3918,6 +3911,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1cde453e473b0848b00dfc83503ceb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CiftDizButonu
+--- !u!1 &1811471946
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1811471948}
+  - component: {fileID: 1811471947}
+  m_Layer: 0
+  m_Name: IstakaProfili
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1811471947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811471946}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da7da391158cd0546abc60c6eb48f3f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IstakaProfilYoneticisi
+  sametResmi: {fileID: 21300000, guid: 9aca5880cb881664594862a92fb6b366, type: 3}
+  ayseResmi: {fileID: 21300000, guid: f8cfa5f5dd1644646819dd14a6d385e9, type: 3}
+  asminResmi: {fileID: 21300000, guid: ced50511c164b024883ec26af0d29d94, type: 3}
+--- !u!4 &1811471948
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811471946}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1818385672
 GameObject:
   m_ObjectHideFlags: 0
@@ -4412,3 +4452,4 @@ SceneRoots:
   - {fileID: 504112040}
   - {fileID: 1449037196}
   - {fileID: 387005117}
+  - {fileID: 1811471948}

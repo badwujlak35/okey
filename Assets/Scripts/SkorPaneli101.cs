@@ -45,6 +45,7 @@ public class SkorPaneli101 : MonoBehaviour
     public TMP_Text hedefSkorYazisi;
 
     public int SonKullanilanCarpan { get; private set; } = 1;
+    public bool SonHesapMacBittiMi { get; private set; } = false;
 
     static readonly string[] OyuncuAdlari = { "Sen", "Sağ", "Karşı", "Sol" };
     readonly int[] islekTasSayilari = new int[4];
@@ -72,6 +73,7 @@ public class SkorPaneli101 : MonoBehaviour
     {
         for (int i = 0; i < toplamPuanlar.Length; i++)
             toplamPuanlar[i] = 0;
+        SonHesapMacBittiMi = false;
         YeniElIslekSayaclariniSifirla();
     }
 
@@ -139,7 +141,6 @@ public class SkorPaneli101 : MonoBehaviour
                 int ceza = acmisMi[i] ? (kalanToplam[i] * kalanCarpani) : acmamisCezasi;
                 ceza *= carpan;
 
-                // Açmamış oyuncunun elinde okey kalsa bile ek okey cezası yazılmaz.
                 okeyCezasiUygulandi[i] = acmisMi[i] && eldeOkeyVar[i];
                 if (okeyCezasiUygulandi[i])
                     ceza += eldeOkeyCezasi;
@@ -173,6 +174,8 @@ public class SkorPaneli101 : MonoBehaviour
             string isaret = elPuani[i] <= 0 ? $"{elPuani[i]}" : $"+{elPuani[i]}";
             sb.AppendLine($"{OyuncuAdlari[i]}: <b>{isaret}</b> (Top:{toplamPuanlar[i]})  <size=80%>[{durum}{okeyNotu}{islekNotu}]</size>");
         }
+
+        MacDurumuMetniEkle(sb);
 
         if (ElBittiPaneli.Instance != null)
             ElBittiPaneli.Instance.SkorlariUygula(elPuani, $"{modEtiketi} | Kazanan: {OyuncuAdlari[guvenliKazanan]}");
@@ -231,7 +234,6 @@ public class SkorPaneli101 : MonoBehaviour
             int kalanCarpani = (acmis && ciftActi) ? ciftKalanCarpani : 1;
             int ceza = acmis ? (kalan * kalanCarpani) : acmamisCezasi;
 
-            // Açmamış oyuncunun elinde okey kalsa bile ek okey cezası yazılmaz.
             bool okeyCezasiUygulandi = acmis && okeyVar;
             if (okeyCezasiUygulandi) ceza += eldeOkeyCezasi;
             if (islekTasSayilari[i] > 0) ceza += islekTasSayilari[i] * islekTasCezasi;
@@ -247,11 +249,39 @@ public class SkorPaneli101 : MonoBehaviour
             sb.AppendLine($"{OyuncuAdlari[i]}: <b>+{ceza}</b> (Top:{toplamPuanlar[i]})  <size=80%>[{durum}{okeyNotu}{islekNotu}]</size>");
         }
 
+        MacDurumuMetniEkle(sb);
+
         if (ElBittiPaneli.Instance != null)
             ElBittiPaneli.Instance.SkorlariUygula(elPuani, $"{modEtiketi} | Deste bitti");
 
         YeniElIslekSayaclariniSifirla();
         return MetniHedefeYazVeDondur(sb.ToString());
+    }
+
+    void MacDurumuMetniEkle(StringBuilder sb)
+    {
+        SonHesapMacBittiMi = false;
+        var modYon = OyunModuYonetici.Instance;
+        if (modYon == null) return;
+
+        int hedefEl = modYon.seciliElSayisi;
+        int oynanan = modYon.oynananEl;
+        bool macBitti = oynanan >= hedefEl;
+        SonHesapMacBittiMi = macBitti;
+
+        sb.AppendLine();
+        if (macBitti)
+        {
+            int kazanan = 0;
+            for (int i = 1; i < 4; i++)
+                if (toplamPuanlar[i] < toplamPuanlar[kazanan]) kazanan = i;
+
+            sb.AppendLine($"<b>MAÇ BİTTİ ({oynanan}/{hedefEl} El) — Kazanan: {OyuncuAdlari[kazanan]}</b>");
+        }
+        else
+        {
+            sb.AppendLine($"<size=85%>El: {oynanan} / {hedefEl}</size>");
+        }
     }
 
     string MetniHedefeYazVeDondur(string sonuc)

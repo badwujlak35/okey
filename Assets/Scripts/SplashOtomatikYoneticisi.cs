@@ -7,7 +7,7 @@ using System.Collections;
 public class SplashOtomatikYoneticisi : MonoBehaviour
 {
     public string oyunSahneAdi = "SampleScene";
-    public float beklemeSuresi = 4f;
+    public float beklemeSuresi = 6f;
     public Sprite splashResmi;
 
     private TextMeshProUGUI yukleniyorYazisi;
@@ -50,12 +50,12 @@ public class SplashOtomatikYoneticisi : MonoBehaviour
         var logoObj = new GameObject("Logo", typeof(RectTransform), typeof(Image));
         logoObj.transform.SetParent(canvasObj.transform, false);
         var logoRt = logoObj.GetComponent<RectTransform>();
-        logoRt.anchorMin = new Vector2(0.05f, 0.25f);
-        logoRt.anchorMax = new Vector2(0.95f, 0.85f);
+        logoRt.anchorMin = new Vector2(0f, 0f);
+        logoRt.anchorMax = new Vector2(1f, 1f);
         logoRt.offsetMin = Vector2.zero; logoRt.offsetMax = Vector2.zero;
         var logoImg = logoObj.GetComponent<Image>();
         logoImg.sprite = splashResmi;
-        logoImg.preserveAspect = true;
+        logoImg.preserveAspect = false;
 
         var yaziObj = new GameObject("YukleniyorYazisi", typeof(RectTransform), typeof(TextMeshProUGUI));
         yaziObj.transform.SetParent(canvasObj.transform, false);

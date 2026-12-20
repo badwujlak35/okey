@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 35eaf4e52b2c66147a8fa6c7f1233c01
+guid: b4bf98739b24f35429abd059c342cbf3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3437447686245876766
-    second: SplashLogo.png_0
+      213: 1975709583809623293
+    second: AyarPanelBg_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: SplashLogo.png_0
+      name: AyarPanelBg_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 473
-        height: 1024
+        x: 147
+        y: 143
+        width: 1499
+        height: 1041
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2eb735faa8bbb40d0800000000000000
-      internalID: -3437447686245876766
+      spriteID: df4be4216612b6b10800000000000000
+      internalID: 1975709583809623293
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      SplashLogo.png_0: -3437447686245876766
+      AyarPanelBg_0: 1975709583809623293
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

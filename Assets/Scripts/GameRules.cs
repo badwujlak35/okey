@@ -44,9 +44,11 @@ public class GameRules : MonoBehaviour
     public CekmeTuru sonCekmeTuru = CekmeTuru.Yok;
 
     public bool oyuncuActiMi = false;
+    public bool macTamamlandiMi = false;
     public List<MasadakiPerGrup> masadakiPerler = new List<MasadakiPerGrup>();
 
     private int sira = 0;
+    private bool elBitisiIslendi = false;
 
     void Awake()
     {
@@ -66,6 +68,8 @@ public class GameRules : MonoBehaviour
     {
         masadakiPerler.Clear();
         oyuncuActiMi = false;
+        macTamamlandiMi = false;
+        elBitisiIslendi = false;
         AlanlariOtomatikTamamla();
 
         if (ElBitmeYoneticisi.Instance != null)
@@ -286,8 +290,9 @@ public class GameRules : MonoBehaviour
 
     public void EliBitir(string sebep = "Ortadaki deste bitti")
     {
-        if (!oyunBasladi) return;
+        if (!oyunBasladi || elBitisiIslendi) return;
 
+        elBitisiIslendi = true;
         oyunBasladi = false;
         ilkTurAtmaZorunlu = false;
         TurBaslangiciniSifirla();
@@ -305,6 +310,9 @@ public class GameRules : MonoBehaviour
         if (eskiYonetici != null && eskiYonetici.bitisPaneli != null)
             eskiYonetici.bitisPaneli.SetActive(false);
 
+        if (OyunModuYonetici.Instance != null)
+            macTamamlandiMi = OyunModuYonetici.Instance.ElBittiVeMacTamamlandiMi();
+
         string panelMetni = sebep;
         bool skorTablosuHazir = !string.IsNullOrEmpty(sebep) && sebep.Contains("SKOR");
         if (!skorTablosuHazir && SkorPaneli101.Instance != null)
@@ -312,6 +320,14 @@ public class GameRules : MonoBehaviour
             int kazanan = eskiYonetici != null ? eskiYonetici.bitenOyuncuIndex : 0;
             BitmeTuru tur = eskiYonetici != null ? eskiYonetici.bitmeTuru : BitmeTuru.NormalBitme;
             panelMetni = SkorPaneli101.Instance.HesaplaVeMetinOlustur(sebep, kazanan, tur);
+        }
+        else if (OyunModuYonetici.Instance != null)
+        {
+            int hedefEl = OyunModuYonetici.Instance.seciliElSayisi;
+            int oynanan = OyunModuYonetici.Instance.oynananEl;
+            panelMetni += macTamamlandiMi
+                ? $"\n\n<b>MAÇ BİTTİ ({oynanan}/{hedefEl} El)</b>"
+                : $"\n\n<size=85%>El: {oynanan} / {hedefEl}</size>";
         }
 
         if (ElBittiPaneli.Instance != null)
@@ -333,7 +349,7 @@ public class GameRules : MonoBehaviour
                 elBitmisYazi.text = panelMetni;
         }
 
-        Debug.Log($"[EL BİTTİ] {sebep}");
+        Debug.Log($"[EL BİTTİ] {sebep} | Maç Bitti: {macTamamlandiMi}");
     }
 
     public void SiraGecti()
