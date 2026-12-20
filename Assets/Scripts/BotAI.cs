@@ -640,7 +640,7 @@ public class BotAI : MonoBehaviour
         RectTransform rt = atilacak.GetComponent<RectTransform>();
         if (rt != null)
         {
-            rt.sizeDelta = new Vector2(70f, 90f);
+            rt.sizeDelta = new Vector2(96f, 124f);
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);

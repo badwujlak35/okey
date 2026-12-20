@@ -44,10 +44,10 @@ public class IstakaProfilYoneticisi : MonoBehaviour
             }
         }
 
-        // SENİN YERLERİN - ELLEMEDİM
-        ProfilYap(canvas.transform, ayseResmi, "AYŞE", new Vector2(0, 480));
-        ProfilYap(canvas.transform, sametResmi, "SAMET", new Vector2(905, 100));
-        ProfilYap(canvas.transform, asminResmi, "ASMİN", new Vector2(-905, 100));
+        // SENİN BULDUĞUN KESİN YERLER
+        ProfilYap(canvas.transform, ayseResmi, "AYŞE", new Vector2(0, 630));
+        ProfilYap(canvas.transform, sametResmi, "SAMET", new Vector2(1200, 100));
+        ProfilYap(canvas.transform, asminResmi, "ASMİN", new Vector2(-1200, 100));
 
         StartCoroutine(IstakalariKilitle());
     }

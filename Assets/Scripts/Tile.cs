@@ -10,13 +10,13 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
     public bool tersDonmusMu = false;
     public Transform slotParent; [HideInInspector] public bool atildi = false;
     [HideInInspector] public Transform ilkKaynakAtmaAlani;
-    [Header("Ayarlar")] public float slotYakalamaMesafesi = 140f; public Vector2 istakaTasBoyutu = new Vector2(80f, 100f);
+    public Vector2 istakaTasBoyutu = new Vector2(104f, 134f);
     [Header("Per Surukleme ve Acma Ayarlari")] public bool perGrubunuBeraberSurukle = true; public bool altPerUzunluguAktif = false; [Range(3, 13)] public int hedefPerUzunlugu = 3;
     [Header("Tasarim ve Cicek Deseni")] public Sprite ozelCicekSprite;
-    [Range(0.15f, 0.5f)] public float cicekBoyutuOrani = 0.28f;
+    public float cicekBoyutuOrani = 0.28f;
     [Range(0.35f, 0.72f)] public float sayiKonumYOrani = 0.64f;
     [Range(0.16f, 0.42f)] public float cicekKonumYOrani = 0.23f;
-    [Header("Yazi Stili")] public float normalYaziBoyutu = 42f; public float sahteYaziBoyutu = 30f; [Range(0f, 0.25f)] public float yaziOutlineKalinligi = 0.06f;
+    [Header("Yazi Stili")] public float normalYaziBoyutu = 58f; public float sahteYaziBoyutu = 42f; [Range(0f, 0.25f)] public float yaziOutlineKalinligi = 0.06f;
 
     MasaYoneticisi masa; Canvas canvas; RectTransform rect; CanvasGroup cg; TextMeshProUGUI sayiText; Image cicekImage;
     bool surukleniyor = false;
@@ -114,13 +114,13 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         if (uretilenZeminSpriteCache.TryGetValue(key, out Sprite cached) && cached != null)
             return cached;
 
-        int w = 96;
-        int h = 128;
+        int w = 110;
+        int h = 140;
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Bilinear;
         tex.wrapMode = TextureWrapMode.Clamp;
 
-        float cornerRadius = 14f;
+        float cornerRadius = 15f;
         for (int y = 0; y < h; y++)
         {
             for (int x = 0; x < w; x++)
@@ -135,7 +135,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
                     continue;
                 }
 
-                float alpha = Mathf.Clamp01((cornerRadius + 1f - dist));
+                float alpha = Mathf.Clamp01(cornerRadius + 1f - dist);
                 float edgeDistX = Mathf.Min(x, w - 1 - x);
                 float edgeDistY = Mathf.Min(y, h - 1 - y);
                 float minEdge = Mathf.Min(edgeDistX, edgeDistY);
@@ -259,7 +259,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         if (sahteMi) return;
 
         RectTransform rtAna = GetComponent<RectTransform>();
-        float kisaKenar = rtAna != null ? Mathf.Min(rtAna.rect.width, rtAna.rect.height) : 80f;
+        float kisaKenar = rtAna != null ? Mathf.Min(rtAna.rect.width, rtAna.rect.height) : istakaTasBoyutu.x;
         if (kisaKenar <= 1f) kisaKenar = Mathf.Min(istakaTasBoyutu.x, istakaTasBoyutu.y);
 
         bool kucukTasModu = kisaKenar < 56f;
@@ -267,7 +267,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         cicekImage.color = ozelCicekSprite != null ? anaRenk : Color.white;
 
         float aktifOran = kucukTasModu ? Mathf.Min(cicekBoyutuOrani, 0.25f) : cicekBoyutuOrani;
-        float cicekBoyut = Mathf.Clamp(kisaKenar * aktifOran, 10f, 42f);
+        float cicekBoyut = Mathf.Clamp(kisaKenar * aktifOran, 12f, 48f);
         RectTransform cRt = cicekImage.rectTransform;
         cRt.anchorMin = new Vector2(0.5f, 0f);
         cRt.anchorMax = new Vector2(0.5f, 0f);
@@ -298,8 +298,8 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         sayiText.alignment = sahteMi ? TextAlignmentOptions.Center : TextAlignmentOptions.Midline;
 
         float aktifYaziBoyutu = sahteMi
-            ? (kucukTasModu ? Mathf.Min(sahteYaziBoyutu, 18f) : sahteYaziBoyutu)
-            : (kucukTasModu ? Mathf.Clamp(yukseklik * 0.44f, 18f, 30f) : normalYaziBoyutu);
+            ? (kucukTasModu ? Mathf.Min(sahteYaziBoyutu, 20f) : sahteYaziBoyutu)
+            : (kucukTasModu ? Mathf.Clamp(yukseklik * 0.44f, 20f, 34f) : normalYaziBoyutu);
 
         sayiText.fontSize = aktifYaziBoyutu;
         sayiText.lineSpacing = sahteMi ? -10f : 0f;
@@ -575,7 +575,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
             if (perGrubu.Count >= 3)
             {
                 beraberSuruklenenGrup.AddRange(perGrubu); Vector2 anaEkranPoz = rect.position; int anaIdx = beraberSuruklenenGrup.IndexOf(this);
-                for (int i = 0; i < beraberSuruklenenGrup.Count; i++) { Tile t = beraberSuruklenenGrup[i]; if (t == null) continue; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { grupEskiDurumlari[t] = (t.transform.parent, tRt.anchoredPosition, tRt.sizeDelta, tRt.localScale); t.transform.SetParent(canvas.transform, true); t.transform.SetAsLastSibling(); if (t != this) { float offsetX = (i - anaIdx) * 46f * canvas.scaleFactor; tRt.position = anaEkranPoz + new Vector2(offsetX, 0f); } } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = false; tCg.alpha = 0.8f; } }
+                for (int i = 0; i < beraberSuruklenenGrup.Count; i++) { Tile t = beraberSuruklenenGrup[i]; if (t == null) continue; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { grupEskiDurumlari[t] = (t.transform.parent, tRt.anchoredPosition, tRt.sizeDelta, tRt.localScale); t.transform.SetParent(canvas.transform, true); t.transform.SetAsLastSibling(); if (t != this) { float offsetX = (i - anaIdx) * 58f * canvas.scaleFactor; tRt.position = anaEkranPoz + new Vector2(offsetX, 0f); } } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = false; tCg.alpha = 0.8f; } }
                 return;
             }
 
@@ -583,7 +583,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
             if (ciftGrubu.Count == 2)
             {
                 beraberSuruklenenGrup.AddRange(ciftGrubu); Vector2 anaEkranPoz = rect.position; int anaIdx = beraberSuruklenenGrup.IndexOf(this);
-                for (int i = 0; i < beraberSuruklenenGrup.Count; i++) { Tile t = beraberSuruklenenGrup[i]; if (t == null) continue; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { grupEskiDurumlari[t] = (t.transform.parent, tRt.anchoredPosition, tRt.sizeDelta, tRt.localScale); t.transform.SetParent(canvas.transform, true); t.transform.SetAsLastSibling(); if (t != this) { float offsetX = (i - anaIdx) * 46f * canvas.scaleFactor; tRt.position = anaEkranPoz + new Vector2(offsetX, 0f); } } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = false; tCg.alpha = 0.8f; } }
+                for (int i = 0; i < beraberSuruklenenGrup.Count; i++) { Tile t = beraberSuruklenenGrup[i]; if (t == null) continue; RectTransform tRt = t.GetComponent<RectTransform>(); if (tRt != null) { grupEskiDurumlari[t] = (t.transform.parent, tRt.anchoredPosition, tRt.sizeDelta, tRt.localScale); t.transform.SetParent(canvas.transform, true); t.transform.SetAsLastSibling(); if (t != this) { float offsetX = (i - anaIdx) * 58f * canvas.scaleFactor; tRt.position = anaEkranPoz + new Vector2(offsetX, 0f); } } var tCg = t.GetComponent<CanvasGroup>(); if (tCg != null) { tCg.blocksRaycasts = false; tCg.alpha = 0.8f; } }
                 return;
             }
         }
@@ -675,7 +675,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         if (PerAlanBuyutucu.Instance != null) PerAlanBuyutucu.Instance.SuruklemeBitti();
     }
 
-    Transform EnYakinSlotuBul() { if (masa == null || masa.slotlar == null) return null; Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : null; foreach (var slot in masa.slotlar) { if (slot == null) continue; RectTransform slotRt = slot.GetComponent<RectTransform>(); if (slotRt != null && RectTransformUtility.RectangleContainsScreenPoint(slotRt, rect.position, cam)) return slot; } Transform enYakin = null; float enKisaMesafe = float.MaxValue; foreach (var slot in masa.slotlar) { if (slot == null) continue; float mesafe = Vector2.Distance(rect.position, slot.position); if (mesafe < enKisaMesafe) { enKisaMesafe = mesafe; enYakin = slot; } } float maxMesafe = 120f * (canvas != null ? canvas.scaleFactor : 1f); if (enKisaMesafe > maxMesafe) return null; return enYakin; }
+    Transform EnYakinSlotuBul() { if (masa == null || masa.slotlar == null) return null; Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : null; foreach (var slot in masa.slotlar) { if (slot == null) continue; RectTransform slotRt = slot.GetComponent<RectTransform>(); if (slotRt != null && RectTransformUtility.RectangleContainsScreenPoint(slotRt, rect.position, cam)) return slot; } Transform enYakin = null; float enKisaMesafe = float.MaxValue; foreach (var slot in masa.slotlar) { if (slot == null) continue; float mesafe = Vector2.Distance(rect.position, slot.position); if (mesafe < enKisaMesafe) { enKisaMesafe = mesafe; enYakin = slot; } } float maxMesafe = 140f * (canvas != null ? canvas.scaleFactor : 1f); if (enKisaMesafe > maxMesafe) return null; return enYakin; }
     Transform EnYakinBosSlotuBul() { if (masa == null || masa.slotlar == null) return null; foreach (var slot in masa.slotlar) { if (slot != null && slot.childCount == 0) return slot; } return null; }
     AtmaAlani AtmaAlaniUzerindeMi(PointerEventData eventData)
     {
@@ -723,7 +723,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
                 rt.anchorMax = new Vector2(0.5f, 0f);
                 rt.pivot = new Vector2(0.5f, 0.5f);
                 rt.anchoredPosition = new Vector2(0, 14 + yukariKayma);
-                rt.sizeDelta = new Vector2(26, 26);
+                rt.sizeDelta = new Vector2(28, 28);
 
                 var img = isaretObj.GetComponent<UnityEngine.UI.Image>();
                 img.sprite = IslekDaireSpriteAl();
@@ -739,7 +739,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
                 yaziRt.offsetMax = Vector2.zero;
                 var yazi = yaziObj.GetComponent<TMPro.TextMeshProUGUI>();
                 yazi.text = "!";
-                yazi.fontSize = 20;
+                yazi.fontSize = 22;
                 yazi.fontStyle = TMPro.FontStyles.Bold;
                 yazi.alignment = TMPro.TextAlignmentOptions.Center;
                 yazi.color = Color.black;

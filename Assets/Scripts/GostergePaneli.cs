@@ -52,13 +52,13 @@ public class GostergePaneli : MonoBehaviour
         canvasObj.AddComponent<GraphicRaycaster>();
 
         perSayisiText = RozetOlustur(canvasObj.transform,
-            "AÇILAN PER", new Vector2(0.5f, 1f), new Vector2(-430, -68), 215);
+    "AÇILAN PER", new Vector2(0.5f, 1f), new Vector2(-430, -68), 270);
 
         ciftSayisiText = RozetOlustur(canvasObj.transform,
-            "AÇILAN ÇİFT", new Vector2(0.5f, 1f), new Vector2(430, -68), 185);
+            "AÇILAN ÇİFT", new Vector2(0.5f, 1f), new Vector2(430, -68), 270);
 
         perToplamiText = RozetOlustur(canvasObj.transform,
-            "PER TOPLAMI", new Vector2(0.5f, 0f), new Vector2(-350, 368), 215);
+            "PER TOPLAMI", new Vector2(0f, 0f), new Vector2(450, 310), 270);
 
         Guncelle(0, 0, 0);
     }
@@ -80,7 +80,7 @@ public class GostergePaneli : MonoBehaviour
         disRect.anchorMax = anchor;
         disRect.pivot = new Vector2(0.5f, 0.5f);
         disRect.anchoredPosition = pozisyon;
-        disRect.sizeDelta = new Vector2(genislik, 44);
+        disRect.sizeDelta = new Vector2(genislik, 54);
 
         GameObject ic = new GameObject("Ic");
         ic.transform.SetParent(dis.transform, false);
@@ -97,7 +97,7 @@ public class GostergePaneli : MonoBehaviour
         icRect.offsetMin = new Vector2(2, 2);
         icRect.offsetMax = new Vector2(-2, -2);
 
-        Text baslikText = YaziOlustur(ic.transform, baslik, 15,
+        Text baslikText = YaziOlustur(ic.transform, baslik, 19,
             new Color(0.92f, 0.76f, 0.38f), TextAnchor.MiddleLeft);
         RectTransform baslikRect = baslikText.GetComponent<RectTransform>();
         baslikRect.anchorMin = new Vector2(0, 0);
@@ -105,7 +105,7 @@ public class GostergePaneli : MonoBehaviour
         baslikRect.offsetMin = new Vector2(12, 0);
         baslikRect.offsetMax = Vector2.zero;
 
-        Text sayiText = YaziOlustur(ic.transform, "0", 25,
+        Text sayiText = YaziOlustur(ic.transform, "0", 28,
             Color.white, TextAnchor.MiddleCenter);
         sayiText.fontStyle = FontStyle.Bold;
         sayiText.horizontalOverflow = HorizontalWrapMode.Overflow;

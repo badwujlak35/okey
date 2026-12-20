@@ -31,11 +31,21 @@ public class ElBittiPaneli : MonoBehaviour
 
     void Awake()
     {
-        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
         Instance = this;
+        gecisYapiliyor = false;
         baslangicZamani = Time.unscaledTime;
         PaneliKur();
         if (panelKok != null) panelKok.SetActive(false);
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     void Start()
@@ -66,6 +76,9 @@ public class ElBittiPaneli : MonoBehaviour
     {
         Canvas canvas = FindObjectOfType<Canvas>();
         if (canvas == null) return;
+
+        Transform mevcut = canvas.transform.Find("ElBittiPaneli");
+        if (mevcut != null) Destroy(mevcut.gameObject);
 
         panelKok = new GameObject("ElBittiPaneli", typeof(RectTransform), typeof(Image), typeof(ElBittiTetikleyici));
         panelKok.transform.SetParent(canvas.transform, false);
@@ -323,6 +336,8 @@ public class ElBittiPaneli : MonoBehaviour
         gecisYapiliyor = true;
         Time.timeScale = 1f;
 
+        if (panelKok != null) panelKok.SetActive(false);
+
         int mevcutBaslayan = GameRules.Instance != null
             ? Mathf.Clamp(GameRules.Instance.ilkBaslayanOyuncuIndex, 0, 3)
             : PlayerPrefs.GetInt(IlkBaslayanPrefsKey, 0);
@@ -330,7 +345,40 @@ public class ElBittiPaneli : MonoBehaviour
         PlayerPrefs.SetInt(IlkBaslayanPrefsKey, sonrakiBaslayan);
         PlayerPrefs.Save();
 
+        SceneManager.sceneLoaded -= YeniSahneDagitiminiTetikle;
+        SceneManager.sceneLoaded += YeniSahneDagitiminiTetikle;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    private void YeniSahneDagitiminiTetikle(Scene scene, LoadSceneMode mode)
+    {
+        SceneManager.sceneLoaded -= YeniSahneDagitiminiTetikle;
+        StartCoroutine(YeniElKurulumuCoroutine());
+    }
+
+    private IEnumerator YeniElKurulumuCoroutine()
+    {
+        yield return null;
+        yield return new WaitForEndOfFrame();
+
+        gecisYapiliyor = false;
+        Time.timeScale = 1f;
+
+        if (SeriAcici.Instance != null) SeriAcici.Instance.acilanPerler.Clear();
+        if (CiftAcici.Instance != null) CiftAcici.Instance.acilanCiftler.Clear();
+        if (GameRules.Instance != null && GameRules.Instance.masadakiPerler != null)
+            GameRules.Instance.masadakiPerler.Clear();
+
+        foreach (var alan in FindObjectsOfType<AtmaAlani>(true))
+        {
+            if (alan == null) continue;
+            for (int c = alan.transform.childCount - 1; c >= 0; c--)
+                Destroy(alan.transform.GetChild(c).gameObject);
+        }
+
+        var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
+        if (masa != null)
+            masa.TaslariDagit106();
     }
 
     public void AnaMenu()
@@ -339,6 +387,8 @@ public class ElBittiPaneli : MonoBehaviour
         Time.timeScale = 1f;
         PlayerPrefs.DeleteKey(IlkBaslayanPrefsKey);
         PlayerPrefs.Save();
+
+        if (panelKok != null) panelKok.SetActive(false);
 
         if (Application.CanStreamedLevelBeLoaded(0) && SceneManager.GetActiveScene().buildIndex != 0)
         {

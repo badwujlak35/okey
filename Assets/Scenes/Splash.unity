@@ -163,7 +163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384dbcc02d4eefc48a1f751a40e89b28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SplashOtomatikYoneticisi
-  oyunSahneAdi: SampleScene
+  oyunSahneAdi: AnaMenu
   beklemeSuresi: 4
   splashResmi: {fileID: 21300000, guid: 35eaf4e52b2c66147a8fa6c7f1233c01, type: 3}
 --- !u!1 &518948711

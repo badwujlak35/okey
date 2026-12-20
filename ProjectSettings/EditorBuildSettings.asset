@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Splash.unity
     guid: 5be7472599f3a8145893ab19c48a6135
   - enabled: 1
+    path: Assets/AnaMenu.unity
+    guid: 049a7d44554a9364bbd6c442cffa345a
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   m_configObjects:

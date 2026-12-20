@@ -28,6 +28,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1852301298461976798}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -39,7 +40,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -400}
-  m_SizeDelta: {x: 100, y: 140}
+  m_SizeDelta: {x: 125, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2312402357333067189
 CanvasRenderer:
@@ -93,6 +94,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Tile
   sayi: 5
   renk: 0
+  okeyMi: 0
+  sahteOkeyMi: 0
+  tersDonmusMu: 0
+  slotParent: {fileID: 0}
+  atildi: 0
+  ilkKaynakAtmaAlani: {fileID: 0}
+  slotYakalamaMesafesi: 140
+  istakaTasBoyutu: {x: 80, y: 100}
+  perGrubunuBeraberSurukle: 1
+  altPerUzunluguAktif: 0
+  hedefPerUzunlugu: 3
+  ozelCicekSprite: {fileID: 0}
+  cicekBoyutuOrani: 0.28
+  sayiKonumYOrani: 0.64
+  cicekKonumYOrani: 0.23
+  normalYaziBoyutu: 42
+  sahteYaziBoyutu: 30
+  yaziOutlineKalinligi: 0.06
 --- !u!114 &8432639496088273042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -149,6 +168,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5182957293037913559}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -190,7 +210,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: 5
-  m_isRightToLeft: 0
+  m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
@@ -239,11 +259,12 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
   m_EmojiFallbackSupport: 1
+  m_EnableAdvancedText: 0
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
   m_isCullingEnabled: 0

@@ -24,7 +24,14 @@ public class OyunModuYonetici : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
+
+        // Test/reset sırasında sahneyi kirletmemek için kalıcılığı tek yerden kontrol et
+        bool kaliciModAktif = PlayerPrefs.GetInt("OyunModuKalici", 0) == 1;
+        if (kaliciModAktif)
+        {
+            DontDestroyOnLoad(gameObject);
+        }
+
         ModIcinElSayisiniDogrula();
     }
 

@@ -2,218 +2,281 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class DesteYeri : MonoBehaviour
+public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     public static DesteYeri Instance { get; private set; }
 
+    [Header("Deste Ayarlari")]
     public Transform desteAlan;
-    public TMP_FontAsset font;
+    public GameObject tilePrefab;
+    public int kalanTasSayisi = 0;
+    public float suruklemeEsigi = 35f;
 
-    private readonly List<Tuple<int, int>> havuz = new List<Tuple<int, int>>();
-    private TextMeshProUGUI sayacYazi;
-    private MasaYoneticisi masa;
-    private bool cekmeKilidi = false;
+    [Header("Sayac")]
+    public TMP_Text kalanTasText;
+
+    [Header("Gorsel")]
+    public Color desteRenk = new Color(0.18f, 0.36f, 0.25f, 1f);
+    public Sprite desteArkaYuzSprite;
+
+    private readonly List<Tuple<int, int>> desteHavuzu = new List<Tuple<int, int>>();
+    private bool suruklemeAktif;
+    private bool buSuruklemedeCekildi;
+    private Vector2 baslangicEkranPozisyonu;
+    private GameObject suruklenenOnizleme;
 
     void Awake()
     {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         if (desteAlan == null) desteAlan = transform;
-        masa = FindObjectOfType<MasaYoneticisi>();
+        if (kalanTasText == null) kalanTasText = GetComponentInChildren<TMP_Text>(true);
+        DesteGorseliniGuncelle();
     }
 
-    public void DesteyiKur(List<Tuple<int, int>> kalanTaslar)
+    public void DesteyiKur(List<Tuple<int, int>> taslar)
     {
-        cekmeKilidi = false;
-        havuz.Clear();
-        if (kalanTaslar != null) havuz.AddRange(kalanTaslar);
+        desteHavuzu.Clear();
+        if (taslar != null) desteHavuzu.AddRange(taslar);
+        kalanTasSayisi = desteHavuzu.Count;
+        DesteGorseliniGuncelle();
+    }
 
-        if (desteAlan != null)
+    #region DestedenTasAl Grubu
+    public Tuple<int, int> DestedenTasAl()
+    {
+        if (desteHavuzu.Count > 0)
         {
-            foreach (Transform c in desteAlan) Destroy(c.gameObject);
-
-            for (int i = 0; i < havuz.Count; i++)
-            {
-                var go = new GameObject("DesteTasi", typeof(RectTransform), typeof(Image), typeof(Button));
-                go.transform.SetParent(desteAlan, false);
-                var rt = go.GetComponent<RectTransform>();
-                rt.anchoredPosition = new Vector2(UnityEngine.Random.Range(-4f, 4f), UnityEngine.Random.Range(-4f, 4f));
-                rt.sizeDelta = new Vector2(80, 100);
-                var img = go.GetComponent<Image>();
-                img.color = new Color(0.85f, 0.85f, 0.85f, 1f);
-                go.GetComponent<Button>().onClick.AddListener(BenCek);
-            }
+            var tas = desteHavuzu[0];
+            desteHavuzu.RemoveAt(0);
+            kalanTasSayisi = desteHavuzu.Count;
+            DesteGorseliniGuncelle();
+            if (kalanTasSayisi == 0 && GameRules.Instance != null)
+                GameRules.Instance.EliBitir("Ortadaki deste bitti");
+            return tas;
         }
 
-        SayacHazirlaVeGuncelle();
+        kalanTasSayisi = 0;
+        DesteGorseliniGuncelle();
+        return null;
     }
 
     public bool DestedenTasAl(out Tuple<int, int> tas)
     {
-        tas = null;
-        if (havuz.Count == 0)
+        tas = DestedenTasAl();
+        return tas != null;
+    }
+
+    public bool DestedenTasAl(out int sayi, out int renk)
+    {
+        var tas = DestedenTasAl();
+        if (tas != null)
         {
-            SayacHazirlaVeGuncelle();
-            EliBitirVeBotlariDurdur();
-            return false;
+            sayi = tas.Item1;
+            renk = tas.Item2;
+            return true;
         }
 
-        int son = havuz.Count - 1;
-        tas = havuz[son];
-        havuz.RemoveAt(son);
+        sayi = 0;
+        renk = 0;
+        return false;
+    }
 
-        if (desteAlan != null)
+    public Tuple<int, int> DestedenTasAl(int botIndex) => DestedenTasAl();
+    public Tuple<int, int> DestedenTasAl(bool _) => DestedenTasAl();
+    public Tuple<int, int> DestedenTasAl(Transform _) => DestedenTasAl();
+    public Tuple<int, int> DestedenTasCek() => DestedenTasAl();
+    #endregion
+
+    private bool CekmeIzniniKontrolEt(MasaYoneticisi masa)
+    {
+        if (masa == null) return false;
+        if (GameRules.Instance != null)
         {
-            for (int i = desteAlan.childCount - 1; i >= 0; i--)
+            if (GameRules.Instance.ilkTurAtmaZorunlu) return false;
+            if (!GameRules.Instance.OrtadanCekebilirMi()) return false;
+        }
+        if (masa.oyuncuTasCektiMi) return false;
+        return desteHavuzu.Count > 0;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.dragging || buSuruklemedeCekildi)
+        {
+            buSuruklemedeCekildi = false;
+            return;
+        }
+
+        DestedenTasCekVeYerlestir(null);
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
+        if (!CekmeIzniniKontrolEt(masa)) return;
+
+        suruklemeAktif = true;
+        buSuruklemedeCekildi = false;
+        baslangicEkranPozisyonu = eventData.position;
+        OnizlemeOlustur(eventData);
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (!suruklemeAktif) return;
+
+        if (suruklenenOnizleme != null)
+            suruklenenOnizleme.transform.position = eventData.position;
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        if (!suruklemeAktif) return;
+
+        float mesafe = Vector2.Distance(eventData.position, baslangicEkranPozisyonu);
+        if (mesafe >= suruklemeEsigi * 0.5f)
+        {
+            Transform hedefSlot = HedefSlotuBul(eventData);
+            buSuruklemedeCekildi = DestedenTasCekVeYerlestir(hedefSlot);
+        }
+
+        suruklemeAktif = false;
+        OnizlemeyiTemizle();
+    }
+
+    private bool DestedenTasCekVeYerlestir(Transform hedefSlot)
+    {
+        var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
+        if (!CekmeIzniniKontrolEt(masa)) return false;
+
+        Transform yerlesecekSlot = hedefSlot;
+        if (yerlesecekSlot == null || yerlesecekSlot.childCount > 0)
+        {
+            yerlesecekSlot = null;
+            foreach (var s in masa.slotlar)
             {
-                if (desteAlan.GetChild(i).name == "DesteTasi")
+                if (s != null && s.childCount == 0)
                 {
-                    Destroy(desteAlan.GetChild(i).gameObject);
+                    yerlesecekSlot = s;
                     break;
                 }
             }
         }
 
-        SayacHazirlaVeGuncelle();
+        var prefab = tilePrefab != null ? tilePrefab : masa.tilePrefab;
+        if (yerlesecekSlot == null || prefab == null) return false;
+
+        var cekilenTas = DestedenTasAl();
+        if (cekilenTas == null) return false;
+
+        var tasObj = Instantiate(prefab, yerlesecekSlot, false);
+        var rt = tasObj.GetComponent<RectTransform>();
+        if (rt != null)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.localScale = Vector3.one;
+            rt.sizeDelta = new Vector2(104f, 134f);
+        }
+
+        var tile = tasObj.GetComponent<Tile>();
+        if (tile != null)
+        {
+            tile.istakaTasBoyutu = new Vector2(104f, 134f);
+            tile.TasiAyarla(cekilenTas.Item1, cekilenTas.Item2);
+            masa.TasiOkeyKontrolEt(tile);
+            tile.slotParent = yerlesecekSlot;
+        }
+
+        masa.TasCekildi();
+        DesteGorseliniGuncelle();
         return true;
     }
 
-    public void BenCek()
+    private Transform HedefSlotuBul(PointerEventData eventData)
     {
-        if (cekmeKilidi) return;
-        if (!GameRules.oyunBasladi) return;
+        var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
+        if (masa == null || masa.slotlar == null) return null;
 
-        if (GameRules.Instance == null)
-            GameRules.Instance = FindObjectOfType<GameRules>();
+        Transform enYakin = null;
+        float enKucukMesafe = 140f;
 
-        if (GameRules.Instance != null && !GameRules.Instance.SiraBenimdeMi())
-        {
-            Debug.Log("Sıra sende değil!");
-            return;
-        }
-
-        if (GameRules.Instance != null && !GameRules.Instance.OrtadanCekebilirMi())
-        {
-            if (GameRules.Instance.sonCekmeTuru == CekmeTuru.Yandan)
-                Debug.Log("Yandan taş aldın, bu tur ortadan çekemezsin! Şimdi 1 taş at.");
-            else
-                Debug.Log("Bu tur zaten taş çektin! Şimdi 1 taş at.");
-            return;
-        }
-
-        if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
-        if (masa == null || masa.tilePrefab == null) return;
-
-        Transform bosSlot = null;
         foreach (var s in masa.slotlar)
         {
-            if (s != null && s.childCount == 0) { bosSlot = s; break; }
-        }
-
-        if (bosSlot == null)
-        {
-            Debug.Log("Boş slot yok!");
-            return;
-        }
-
-        cekmeKilidi = true;
-
-        if (!DestedenTasAl(out var cekilen))
-        {
-            cekmeKilidi = false;
-            Debug.Log("Deste bitti!");
-            return;
-        }
-
-        var obj = Instantiate(masa.tilePrefab, bosSlot, false);
-        var r = obj.GetComponent<RectTransform>();
-        r.anchoredPosition = Vector2.zero;
-        r.localScale = Vector3.one;
-        r.sizeDelta = new Vector2(80, 100);
-
-        var tile = obj.GetComponent<Tile>();
-        if (tile != null)
-        {
-            tile.TasiAyarla(cekilen.Item1, cekilen.Item2);
-            tile.slotParent = bosSlot;
-            tile.atildi = false;
-            masa.TasiOkeyKontrolEt(tile);
-
-            if (tile.okeyMi && !tile.sahteOkeyMi)
+            if (s == null || s.childCount > 0) continue;
+            float d = Vector2.Distance(eventData.position, s.position);
+            if (d < enKucukMesafe)
             {
-                tile.tersDonmusMu = true;
-                var kapali = obj.GetComponent<OkeyKapali>();
-                if (kapali == null) kapali = obj.AddComponent<OkeyKapali>();
-                kapali.KapaliYap();
+                enKucukMesafe = d;
+                enYakin = s;
             }
         }
 
-        if (GameRules.Instance != null)
-            GameRules.Instance.OyuncuOrtadanCekti();
-
-        Debug.Log($"[OYUNCU] ORTADAN ÇEKTİ: ({cekilen.Item1},{cekilen.Item2}) - Artık yandan ve tekrar ortadan çekemez, sadece atabilir!");
-        cekmeKilidi = false;
+        return enYakin;
     }
 
-    void EliBitirVeBotlariDurdur()
+    private void OnizlemeOlustur(PointerEventData eventData)
     {
-        const string sebep = "Ortadaki deste bitti";
+        OnizlemeyiTemizle();
+        var canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) return;
 
-        if (GameRules.Instance == null)
-            GameRules.Instance = FindObjectOfType<GameRules>();
+        suruklenenOnizleme = new GameObject("DesteSuruklemeOnizleme", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+        suruklenenOnizleme.transform.SetParent(canvas.transform, false);
+        suruklenenOnizleme.transform.SetAsLastSibling();
 
-        if (GameRules.Instance != null)
-        {
-            GameRules.Instance.EliBitir(sebep);
-            return;
-        }
+        var cg = suruklenenOnizleme.GetComponent<CanvasGroup>();
+        cg.blocksRaycasts = false;
+        cg.alpha = 0.75f;
 
-        GameRules.oyunBasladi = false;
+        var img = suruklenenOnizleme.GetComponent<Image>();
+        img.sprite = desteArkaYuzSprite;
+        img.color = desteArkaYuzSprite != null ? Color.white : desteRenk;
+        img.raycastTarget = false;
 
-        var botlar = FindObjectsOfType<BotAI>(true);
-        foreach (var bot in botlar)
-        {
-            if (bot == null) continue;
-            bot.CancelInvoke();
-            bot.StopAllCoroutines();
-            bot.hamleYapiliyor = false;
-        }
-
-        if (ElBittiPaneli.Instance != null)
-            ElBittiPaneli.Instance.Goster(sebep);
+        var rt = suruklenenOnizleme.GetComponent<RectTransform>();
+        rt.sizeDelta = new Vector2(104f, 134f);
+        suruklenenOnizleme.transform.position = eventData.position;
     }
 
-    void SayacHazirlaVeGuncelle()
+    private void OnizlemeyiTemizle()
     {
-        if (desteAlan == null) return;
-
-        if (sayacYazi == null)
+        if (suruklenenOnizleme != null)
         {
-            var mevcut = desteAlan.Find("KalanSayac");
-            if (mevcut != null) sayacYazi = mevcut.GetComponent<TextMeshProUGUI>();
+            Destroy(suruklenenOnizleme);
+            suruklenenOnizleme = null;
+        }
+    }
+
+    private void DesteGorseliniGuncelle()
+    {
+        var img = desteAlan != null ? desteAlan.GetComponent<Image>() : GetComponent<Image>();
+        int adet = desteHavuzu.Count > 0 ? desteHavuzu.Count : Mathf.Max(0, kalanTasSayisi);
+
+        if (img != null)
+        {
+            bool tasVar = adet > 0;
+            img.enabled = tasVar;
+            img.raycastTarget = tasVar;
+            if (desteArkaYuzSprite != null) img.sprite = desteArkaYuzSprite;
+            var c = img.color;
+            c.a = tasVar ? Mathf.Max(c.a, 0.35f) : 0f;
+            img.color = c;
         }
 
-        if (sayacYazi == null)
-        {
-            var go = new GameObject("KalanSayac", typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(desteAlan, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        if (kalanTasText == null)
+            kalanTasText = GetComponentInChildren<TMP_Text>(true);
 
-            sayacYazi = go.GetComponent<TextMeshProUGUI>();
-            if (font != null) sayacYazi.font = font;
-            sayacYazi.alignment = TextAlignmentOptions.Center;
-            sayacYazi.verticalAlignment = VerticalAlignmentOptions.Middle;
-            sayacYazi.fontSize = 38f;
-            sayacYazi.fontStyle = FontStyles.Bold;
-            sayacYazi.color = Color.black;
-            sayacYazi.raycastTarget = false;
-        }
+        if (kalanTasText != null)
+            kalanTasText.text = adet.ToString();
+    }
 
-        sayacYazi.text = havuz.Count.ToString();
-        sayacYazi.transform.SetAsLastSibling();
+    void OnDisable()
+    {
+        OnizlemeyiTemizle();
     }
 }

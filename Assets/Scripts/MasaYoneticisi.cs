@@ -29,8 +29,21 @@ public class MasaYoneticisi : MonoBehaviour
 
     void Awake() { if (Instance != null && Instance != this) { Destroy(gameObject); return; } Instance = this; }
     void Start() { SlotlariOlustur(); NeonIstakaYap(); TaslariDagit106(); }
-    public void TasCekildi() { oyuncuTasCektiMi = true; if (GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti) GameRules.Instance.OyuncuOrtadanCekti(); }
-    public void TasAtildi() { oyuncuTasCektiMi = false; if (GameRules.Instance != null) GameRules.Instance.OyuncuAtti(); }
+
+    public void TasCekildi()
+    {
+        oyuncuTasCektiMi = true;
+        if (GameRules.Instance != null)
+            GameRules.Instance.OyuncuCekti();
+    }
+
+    public void TasAtildi()
+    {
+        oyuncuTasCektiMi = false;
+        if (GameRules.Instance != null)
+            GameRules.Instance.OyuncuAtti();
+    }
+
     public bool SeriAcabilirMi(int gerekliMinimumTas = 22)
     {
         bool cekmisSayilir = oyuncuTasCektiMi || (GameRules.Instance != null && GameRules.Instance.ilkTurAtmaZorunlu);
@@ -39,18 +52,22 @@ public class MasaYoneticisi : MonoBehaviour
         if (eldekiTasSayisi < gerekliMinimumTas) { Debug.LogWarning($"Seri acmak icin en az {gerekliMinimumTas} tas gerekir. Su an elinde {eldekiTasSayisi} tas var."); return false; }
         return true;
     }
+
     public void SeriAcButonuTiklandi() { if (!SeriAcabilirMi(22)) return; elAcildiMi = true; Debug.Log("Tas cekme kontrolu gecti, seri acma islemi baslatildi."); }
+
     void OkeyiBelirle(int gSayi, int gRenk)
     {
         gostergeSayi = gSayi; gostergeRenk = gRenk; okeyRenk = gRenk; okeySayi = (gSayi == 13) ? 1 : (gSayi + 1);
         Debug.Log($"[OKEY BELİRLENDİ] Gösterge: Renk {gostergeRenk} - Sayı {gostergeSayi} | Okey: Renk {okeyRenk} - Sayı {okeySayi}");
     }
+
     void SahteOkeyEtiketiniUygula(GameObject tasObj, int temsilSayi)
     {
         if (tasObj == null) return;
         var tmp = tasObj.GetComponentInChildren<TextMeshProUGUI>(true);
         if (tmp != null) { tmp.richText = true; tmp.text = $"{temsilSayi}\n<b><i><u>S</u></i></b>"; }
     }
+
     public void TasiOkeyKontrolEt(Tile tile)
     {
         if (tile == null) return;
@@ -66,6 +83,7 @@ public class MasaYoneticisi : MonoBehaviour
         }
         else { tile.okeyMi = false; tile.OkeyOlarakIsaretle(false); }
     }
+
     void OnYuzuAc(GameObject tasObj)
     {
         if (tasObj == null) return;
@@ -87,13 +105,15 @@ public class MasaYoneticisi : MonoBehaviour
                 if (!okeyMi) child.gameObject.SetActive(false);
         }
     }
+
     void SlotlariOlustur()
     {
+        if (benimAlan == null) return;
         var silinecek = new List<GameObject>();
-        foreach (Transform c in benimAlan) if (c.name.StartsWith("Slot_")) silinecek.Add(c.gameObject);
+        foreach (Transform c in benimAlan) if (c != null && c.name.StartsWith("Slot_")) silinecek.Add(c.gameObject);
         foreach (var o in silinecek) Destroy(o);
         slotlar.Clear();
-        float solX = -680f, adim = 96f, ustY = 60f, altY = -60f;
+        float solX = -760f, adim = 108f, ustY = 82f, altY = -82f;
         for (int i = 0; i < 30; i++)
         {
             int row = i / 15, col = i % 15;
@@ -102,11 +122,12 @@ public class MasaYoneticisi : MonoBehaviour
             var img = slot.GetComponent<Image>(); img.color = new Color(0, 0, 0, 0); img.raycastTarget = true;
             var rt = slot.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(90, 110);
+            rt.sizeDelta = new Vector2(106, 136);
             rt.anchoredPosition = new Vector2(solX + col * adim, row == 0 ? ustY : altY);
             slotlar.Add(slot.transform);
         }
     }
+
     List<Tuple<int, int>> TestIcinHazirElOlustur(List<Tuple<int, int>> havuz, int hedefAdet)
     {
         var hedefler = new List<Tuple<int, int>>
@@ -126,11 +147,42 @@ public class MasaYoneticisi : MonoBehaviour
         while (secilenler.Count < hedefAdet && havuz.Count > 0) { secilenler.Add(havuz[0]); havuz.RemoveAt(0); }
         return secilenler;
     }
+
+    void AlanCocuklariniTemizle(Transform alan)
+    {
+        if (alan == null) return;
+        for (int c = alan.childCount - 1; c >= 0; c--)
+        {
+            var child = alan.GetChild(c);
+            if (child == null) continue;
+            if (child.GetComponent<TMP_Text>() != null || child.GetComponent<Text>() != null)
+                continue;
+            Destroy(child.gameObject);
+        }
+    }
+
     public void TaslariDagit106()
     {
         oyuncuTasCektiMi = false; elAcildiMi = false;
-        foreach (var s in slotlar) foreach (Transform c in s) Destroy(c.gameObject);
-        foreach (var alan in new[] { karsiAlan, solAlan, sagAlan, desteYeri }) if (alan != null) foreach (Transform c in alan) Destroy(c.gameObject);
+
+        if (slotlar == null || slotlar.Count == 0 || slotlar[0] == null)
+            SlotlariOlustur();
+
+        for (int i = slotlar.Count - 1; i >= 0; i--)
+        {
+            var s = slotlar[i];
+            if (s == null)
+            {
+                slotlar.RemoveAt(i);
+                continue;
+            }
+            for (int c = s.childCount - 1; c >= 0; c--)
+                Destroy(s.GetChild(c).gameObject);
+        }
+
+        AlanCocuklariniTemizle(karsiAlan);
+        AlanCocuklariniTemizle(solAlan);
+        AlanCocuklariniTemizle(sagAlan);
 
         var tumTaslar = new List<Tuple<int, int>>();
         for (int set = 0; set < 2; set++) for (int renk = 0; renk < 4; renk++) for (int sayi = 1; sayi <= 13; sayi++) tumTaslar.Add(new Tuple<int, int>(sayi, renk));
@@ -153,11 +205,13 @@ public class MasaYoneticisi : MonoBehaviour
         if (testIcinIyiElVer) oyuncuEli = TestIcinHazirElOlustur(kalanHavuz, oyuncuAdet);
         else { oyuncuEli = new List<Tuple<int, int>>(); for (int i = 0; i < oyuncuAdet && kalanHavuz.Count > 0; i++) { oyuncuEli.Add(kalanHavuz[0]); kalanHavuz.RemoveAt(0); } }
 
+        Vector2 tasBoyutu = new Vector2(104f, 134f);
         for (int i = 0; i < oyuncuEli.Count && i < slotlar.Count; i++)
         {
+            if (slotlar[i] == null) continue;
             var tas = Instantiate(tilePrefab, slotlar[i], false); OnYuzuAc(tas);
-            var rt = tas.GetComponent<RectTransform>(); rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one; rt.sizeDelta = new Vector2(80, 100);
-            var tile = tas.GetComponent<Tile>(); if (tile != null) { tile.TasiAyarla(oyuncuEli[i].Item1, oyuncuEli[i].Item2); TasiOkeyKontrolEt(tile); tile.slotParent = slotlar[i]; }
+            var rt = tas.GetComponent<RectTransform>(); rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one; rt.sizeDelta = tasBoyutu;
+            var tile = tas.GetComponent<Tile>(); if (tile != null) { tile.istakaTasBoyutu = tasBoyutu; tile.TasiAyarla(oyuncuEli[i].Item1, oyuncuEli[i].Item2); TasiOkeyKontrolEt(tile); tile.slotParent = slotlar[i]; }
         }
 
         int idx = 0;
@@ -205,6 +259,7 @@ public class MasaYoneticisi : MonoBehaviour
         NeonIstakaYap();
         Debug.Log($"106 tas dagitildi! Baslayan: {ilkBaslayan} (22 tas) | Deste: {kalanList.Count}");
     }
+
     public void BotTasiOlustur(Transform alan, int sayi, int renk)
     {
         if (alan == null || tilePrefab == null) return;
@@ -214,14 +269,15 @@ public class MasaYoneticisi : MonoBehaviour
         if (rt != null)
         {
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(80, 100);
+            rt.sizeDelta = new Vector2(104, 134);
             rt.localScale = Vector3.one * 0.45f;
             rt.localRotation = Quaternion.identity;
-            rt.anchoredPosition = new Vector2((sira - 10) * 18f, 0f);
+            rt.anchoredPosition = new Vector2((sira - 10) * 20f, 0f);
         }
         var tile = obj.GetComponent<Tile>();
         if (tile != null)
         {
+            tile.istakaTasBoyutu = new Vector2(104f, 134f);
             tile.TasiAyarla(sayi, renk);
             TasiOkeyKontrolEt(tile);
             tile.slotParent = alan;
@@ -231,6 +287,7 @@ public class MasaYoneticisi : MonoBehaviour
         foreach (Transform child in obj.transform) child.gameObject.SetActive(false);
         var img = obj.GetComponent<Image>(); if (img != null) { img.color = botTasArkasi; img.raycastTarget = false; img.enabled = false; }
     }
+
     void DagitBota(Transform alan, int adet, List<Tuple<int, int>> liste, ref int idx)
     {
         if (alan == null) return;
@@ -239,12 +296,14 @@ public class MasaYoneticisi : MonoBehaviour
             BotTasiOlustur(alan, liste[idx].Item1, liste[idx].Item2);
         }
     }
+
     public List<Tile> EldekiTaslariAl()
     {
         var l = new List<Tile>();
         foreach (var s in slotlar) if (s != null) foreach (Transform c in s) { var t = c.GetComponent<Tile>(); if (t != null) l.Add(t); }
         return l;
     }
+
     public void PerleriDiz(List<List<Tile>> perler)
     {
         if (perler == null || perler.Count == 0) return;
@@ -315,7 +374,9 @@ public class MasaYoneticisi : MonoBehaviour
             }
         }
     }
+
     void NeonIstakaYap() { if (benimAlan == null) return; IstakayaNeonUygula(benimAlan); }
+
     void IstakayaNeonUygula(Transform alan)
     {
         if (alan == null) return;
@@ -328,6 +389,7 @@ public class MasaYoneticisi : MonoBehaviour
         var shadow = alan.GetComponent<Shadow>(); if (shadow == null) shadow = alan.gameObject.AddComponent<Shadow>();
         shadow.effectColor = new Color(0f, 0.6f, 1f, 0.6f); shadow.effectDistance = new Vector2(0, -8);
     }
+
     void BotIstakasiniDuzenle(Transform alan, bool yatayMi)
     {
         if (alan == null) return;

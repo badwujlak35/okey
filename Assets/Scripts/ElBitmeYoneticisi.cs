@@ -135,17 +135,10 @@ public class ElBitmeYoneticisi : MonoBehaviour
         var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
         if (deste == null) return;
 
-        Transform alan = deste.desteAlan != null ? deste.desteAlan : deste.transform;
-        if (alan == null) return;
+        int kalanDesteTasi = deste.kalanTasSayisi;
+        if (kalanDesteTasi > 0) return;
 
-        int kalanDesteTasi = 0;
-        for (int i = 0; i < alan.childCount; i++)
-        {
-            if (alan.GetChild(i).name == "DesteTasi")
-                kalanDesteTasi++;
-        }
-
-        if (kalanDesteTasi == 0 && GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti)
+        if (GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti)
         {
             var botlar = FindObjectsOfType<BotAI>(true);
             foreach (var b in botlar)
