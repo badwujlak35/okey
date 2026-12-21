@@ -9,6 +9,10 @@ public class KatlamaliAcmaKurali : MonoBehaviour
     public int baslangicSeriBaraji = 101;
     public int baslangicCiftBaraji = 5;
 
+    [Header("Ayarlar / PlayerPrefs Anahtarları")]
+    public string katlamaliPrefKey = "Katlamali";
+    public bool ayarlardaYoksaAktif = true;
+
     [Header("Masadaki En Yüksek Değerler")]
     public int enYuksekSeriPuan = 0;
     public int enYuksekCiftSayisi = 0;
@@ -27,11 +31,42 @@ public class KatlamaliAcmaKurali : MonoBehaviour
             return;
         }
         Instance = this;
+        AyarModunuYukle();
+        Sifirla();
+    }
+
+    public void AyarModunuYukle()
+    {
+        bool varsayilan = ayarlardaYoksaAktif ? true : aktif;
+
+        if (!string.IsNullOrEmpty(katlamaliPrefKey) && PlayerPrefs.HasKey(katlamaliPrefKey))
+        {
+            aktif = PlayerPrefs.GetInt(katlamaliPrefKey, varsayilan ? 1 : 0) == 1;
+        }
+        else if (PlayerPrefs.HasKey("Katlamali101"))
+        {
+            aktif = PlayerPrefs.GetInt("Katlamali101", varsayilan ? 1 : 0) == 1;
+        }
+        else
+        {
+            aktif = varsayilan;
+        }
+    }
+
+    public void KatlamaliModuAyarla(bool katlamaliAktif, bool kaydet = true)
+    {
+        aktif = katlamaliAktif;
+        if (kaydet && !string.IsNullOrEmpty(katlamaliPrefKey))
+        {
+            PlayerPrefs.SetInt(katlamaliPrefKey, aktif ? 1 : 0);
+            PlayerPrefs.Save();
+        }
         Sifirla();
     }
 
     public void Sifirla()
     {
+        AyarModunuYukle();
         enYuksekSeriPuan = 0;
         enYuksekCiftSayisi = 0;
         seriBarajiKilitli = false;
@@ -67,7 +102,9 @@ public class KatlamaliAcmaKurali : MonoBehaviour
         int gereken = GerekliSeriBaraji();
         if (toplamPuan < gereken)
         {
-            sebep = $"Katlamalı kural: En az {gereken} puan açmalısın (Mevcut: {toplamPuan}).";
+            sebep = aktif
+                ? $"Katlamalı kural: En az {gereken} puan açmalısın (Mevcut: {toplamPuan})."
+                : $"Katlamasız kural: En az {gereken} puan açmalısın (Mevcut: {toplamPuan}).";
             return false;
         }
         sebep = "";
@@ -79,7 +116,9 @@ public class KatlamaliAcmaKurali : MonoBehaviour
         int gereken = GerekliCiftBaraji();
         if (ciftSayisi < gereken)
         {
-            sebep = $"Katlamalı kural: En az {gereken} çift açmalısın (Mevcut: {ciftSayisi}).";
+            sebep = aktif
+                ? $"Katlamalı kural: En az {gereken} çift açmalısın (Mevcut: {ciftSayisi})."
+                : $"Katlamasız kural: En az {gereken} çift açmalısın (Mevcut: {ciftSayisi}).";
             return false;
         }
         sebep = "";
@@ -90,31 +129,29 @@ public class KatlamaliAcmaKurali : MonoBehaviour
     {
         if (!aktif || toplamPuan <= 0) return;
 
-        if (!seriBarajiKilitli)
-        {
-            kilitliSeriBaraji = toplamPuan;
-            seriBarajiKilitli = true;
-            enYuksekSeriPuan = toplamPuan;
-            return;
-        }
-
         if (toplamPuan > enYuksekSeriPuan)
             enYuksekSeriPuan = toplamPuan;
+
+        int yeniBaraj = toplamPuan + 1;
+        if (!seriBarajiKilitli || yeniBaraj > kilitliSeriBaraji)
+        {
+            kilitliSeriBaraji = yeniBaraj;
+            seriBarajiKilitli = true;
+        }
     }
 
     public void CiftAcilisKaydet(int ciftSayisi)
     {
         if (!aktif || ciftSayisi <= 0) return;
 
-        if (!ciftBarajiKilitli)
-        {
-            kilitliCiftBaraji = ciftSayisi;
-            ciftBarajiKilitli = true;
-            enYuksekCiftSayisi = ciftSayisi;
-            return;
-        }
-
         if (ciftSayisi > enYuksekCiftSayisi)
             enYuksekCiftSayisi = ciftSayisi;
+
+        int yeniBaraj = ciftSayisi + 1;
+        if (!ciftBarajiKilitli || yeniBaraj > kilitliCiftBaraji)
+        {
+            kilitliCiftBaraji = yeniBaraj;
+            ciftBarajiKilitli = true;
+        }
     }
 }

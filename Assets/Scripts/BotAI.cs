@@ -33,9 +33,24 @@ public class BotAI : MonoBehaviour
         OtomatikAlanBul();
     }
 
+    public void YeniElSifirla()
+    {
+        CancelInvoke();
+        hamleYapiliyor = false;
+        botSeriActiMi = false;
+        botCiftActiMi = false;
+        yerdenAlinanZorunluTas = null;
+    }
+
     bool ElBittiMi()
     {
         if (!GameRules.oyunBasladi) return true;
+
+        if (ElBitmeYoneticisi.Instance != null && ElBitmeYoneticisi.Instance.elBittiMi)
+            return true;
+
+        var elBittiPaneli = GameObject.Find("ElBittiPaneli");
+        if (elBittiPaneli != null && elBittiPaneli.activeInHierarchy) return true;
 
         var elBitmisPaneli = GameObject.Find("ElBitmisPaneli");
         if (elBitmisPaneli != null && elBitmisPaneli.activeInHierarchy) return true;

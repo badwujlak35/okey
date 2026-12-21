@@ -57,6 +57,18 @@ public class SeriAcici : MonoBehaviour
             seriAcButonu.interactable = !SonTekGrupMu();
     }
 
+    public void YeniElSifirla()
+    {
+        foreach (var kvp in aktifSuzulmeler)
+        {
+            if (kvp.Value != null) StopCoroutine(kvp.Value);
+        }
+        aktifSuzulmeler.Clear();
+        acilmisTaslar.Clear();
+        perdeEklenenEsTasSayisi.Clear();
+        acilanPerler.Clear();
+    }
+
     public bool ElAcilmisMi()
     {
         if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
@@ -638,6 +650,9 @@ public class SeriAcici : MonoBehaviour
         TumAcilanPerleriHizala();
         IslemeYoneticisi.Instance?.DisaridanIslekYenile();
         if (masa != null) masa.elAcildiMi = true;
+        if (GameRules.Instance != null) GameRules.Instance.oyuncuActiMi = true;
+
+        Debug.Log($"[OYUNCU SERİ AÇTI] {yeniSeriPerler.Count} seri per açıldı ({toplamPuan} puan).");
     }
 
     IEnumerator TasiHavadaSuzdur(Tile tile, RectTransform rt, Vector2 baslangicPos, Vector2 hedefPos, Vector2 baslangicBoyut, Vector2 hedefBoyut, float gecikme)

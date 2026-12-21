@@ -43,6 +43,18 @@ public class CiftAcici : MonoBehaviour
             ciftAcButonu.interactable = SeriAcici.Instance == null || !SeriAcici.Instance.SonTekGrupMu();
     }
 
+    public void YeniElSifirla()
+    {
+        foreach (var kvp in aktifSuzulmeler)
+        {
+            if (kvp.Value != null) StopCoroutine(kvp.Value);
+        }
+        aktifSuzulmeler.Clear();
+        acilmisTaslar.Clear();
+        acilanCiftler.Clear();
+        ciftAcildiMi = false;
+    }
+
     void SabitOlculeriUygula()
     {
         acilanTasBoyutu = new Vector2(42f, 54f);
@@ -239,6 +251,9 @@ public class CiftAcici : MonoBehaviour
         IslemeYoneticisi.Instance?.DisaridanIslekYenile();
         ciftAcildiMi = true;
         if (masa != null) masa.elAcildiMi = true;
+        if (GameRules.Instance != null) GameRules.Instance.oyuncuActiMi = true;
+
+        Debug.Log($"[OYUNCU ÇİFT AÇTI] {bulunanCiftler.Count} çift açıldı.");
     }
 
     IEnumerator TasiHavadaSuzdur(Tile tile, RectTransform rt, Vector2 baslangicPos, Vector2 hedefPos, Vector2 baslangicBoyut, float gecikme)

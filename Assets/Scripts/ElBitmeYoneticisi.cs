@@ -29,6 +29,11 @@ public class ElBitmeYoneticisi : MonoBehaviour
     private int takipEdilenSira = -1;
     private bool oyuncuAcmaKaydedildiMi = false;
 
+    private bool sonTasCekildiBekleniyor = false;
+    private int sonTasCekildigiAndakiAtilanSayisi = -1;
+    private float sonTasCekildigiZaman = -1f;
+    private bool desteBitisTetiklendi = false;
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -62,6 +67,11 @@ public class ElBitmeYoneticisi : MonoBehaviour
         buTurAcmaYapanlar.Clear();
         takipEdilenSira = -1;
         oyuncuAcmaKaydedildiMi = false;
+
+        sonTasCekildiBekleniyor = false;
+        sonTasCekildigiAndakiAtilanSayisi = -1;
+        sonTasCekildigiZaman = -1f;
+        desteBitisTetiklendi = false;
 
         if (SkorPaneli101.Instance != null)
             SkorPaneli101.Instance.YeniElIslekSayaclariniSifirla();
@@ -130,24 +140,73 @@ public class ElBitmeYoneticisi : MonoBehaviour
         }
     }
 
+    int AtilanTasSayisiniSay()
+    {
+        int toplam = 0;
+
+        foreach (var alan in FindObjectsOfType<AtmaAlani>(true))
+        {
+            if (alan != null)
+                toplam += alan.transform.childCount;
+        }
+
+        foreach (var tile in FindObjectsOfType<Tile>(true))
+        {
+            if (tile != null && tile.atildi && tile.GetComponentInParent<AtmaAlani>() == null)
+                toplam++;
+        }
+
+        return toplam;
+    }
+
+    public void SonTasAtildiKontrolEt()
+    {
+        if (desteBitisTetiklendi || elBittiMi) return;
+
+        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+        if (deste == null || deste.kalanTasSayisi > 0) return;
+
+        if (!sonTasCekildiBekleniyor)
+        {
+            sonTasCekildiBekleniyor = true;
+            sonTasCekildigiAndakiAtilanSayisi = AtilanTasSayisiniSay();
+            sonTasCekildigiZaman = Time.unscaledTime;
+            return;
+        }
+
+        if (Time.unscaledTime - sonTasCekildigiZaman < 0.25f) return;
+        if (AtilanTasSayisiniSay() <= sonTasCekildigiAndakiAtilanSayisi) return;
+
+        if (GameRules.Instance != null && GameRules.Instance.oyuncuTasCekti) return;
+
+        var botlar = FindObjectsOfType<BotAI>(true);
+        foreach (var bot in botlar)
+        {
+            if (bot != null && bot.hamleYapiliyor) return;
+        }
+
+        desteBitisTetiklendi = true;
+        sonTasCekildiBekleniyor = false;
+        BitmeyiTetikle(-1, "Deste", BitmeTuru.DesteBitti);
+    }
+
     void DesteBittiMiKontrolEt()
     {
+        if (desteBitisTetiklendi || elBittiMi) return;
+
         var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
         if (deste == null) return;
 
-        int kalanDesteTasi = deste.kalanTasSayisi;
-        if (kalanDesteTasi > 0) return;
-
-        if (GameRules.Instance != null && !GameRules.Instance.oyuncuTasCekti)
+        if (deste.kalanTasSayisi <= 0 && !sonTasCekildiBekleniyor)
         {
-            var botlar = FindObjectsOfType<BotAI>(true);
-            foreach (var b in botlar)
-            {
-                if (b != null && b.hamleYapiliyor) return;
-            }
-
-            BitmeyiTetikle(-1, "Deste", BitmeTuru.DesteBitti);
+            sonTasCekildiBekleniyor = true;
+            sonTasCekildigiAndakiAtilanSayisi = AtilanTasSayisiniSay();
+            sonTasCekildigiZaman = Time.unscaledTime;
+            return;
         }
+
+        if (sonTasCekildiBekleniyor)
+            SonTasAtildiKontrolEt();
     }
 
     int EldekiAtilmamisTasSayisi(int oyuncuIndex, Transform alan)

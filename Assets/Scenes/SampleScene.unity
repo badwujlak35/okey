@@ -291,11 +291,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 281286188}
-  m_Father: {fileID: 741085372}
+  m_Father: {fileID: 2133945485}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1445, y: -1010}
+  m_AnchoredPosition: {x: 710, y: -10}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &132884708
@@ -1350,11 +1350,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2046058569}
-  m_Father: {fileID: 741085372}
+  m_Father: {fileID: 2133945485}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1135, y: -1010}
+  m_AnchoredPosition: {x: 400, y: -10}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &587361070
@@ -1811,6 +1811,7 @@ GameObject:
   - component: {fileID: 737585874}
   - component: {fileID: 737585875}
   - component: {fileID: 737585876}
+  - component: {fileID: 737585877}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2163,6 +2164,8 @@ MonoBehaviour:
   aktif: 1
   baslangicSeriBaraji: 101
   baslangicCiftBaraji: 5
+  katlamaliPrefKey: Katlamali
+  ayarlardaYoksaAktif: 1
   enYuksekSeriPuan: 0
   enYuksekCiftSayisi: 0
 --- !u!114 &737585876
@@ -2178,8 +2181,40 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OyunModuYonetici
   aktifMod: 0
+  renkliAktif: 1
   seciliElSayisi: 7
   oynananEl: 0
+  ayarlarPanelKok: {fileID: 0}
+  otomatikBul: 1
+  logYaz: 1
+  renkliButon: {fileID: 0}
+  renksizButon: {fileID: 0}
+  duzOkeyElButonlari: []
+  duzOkeyElDegerleri: 050000000a0000000f00000014000000i
+  okey101ElButonlari: []
+  okey101ElDegerleri: 03000000070000000b000000i
+  katlamaliButon: {fileID: 0}
+  katlamasizButon: {fileID: 0}
+  katlamaliSatirGrubu: {fileID: 0}
+  ozetYazisi: {fileID: 0}
+  seciliRenk: {r: 0.96, g: 0.76, b: 0.08, a: 1}
+  aktifYesilRenk: {r: 0.18, g: 0.72, b: 0.28, a: 1}
+  pasifRenk: {r: 0.22, g: 0.28, b: 0.48, a: 1}
+  kilitliRenk: {r: 0.35, g: 0.35, b: 0.38, a: 0.55}
+--- !u!114 &737585877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1600d046dd9d8f4aab438683b1c94d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KatlamaliAyarPanelBaglantisi
+  katlamaliToggle: {fileID: 0}
+  durumYazisi: {fileID: 0}
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0
@@ -2279,12 +2314,6 @@ RectTransform:
   - {fileID: 767601229}
   - {fileID: 1430264674}
   - {fileID: 1367643853}
-  - {fileID: 587361069}
-  - {fileID: 911208026}
-  - {fileID: 1544053572}
-  - {fileID: 1227969036}
-  - {fileID: 132884707}
-  - {fileID: 1233648145}
   - {fileID: 2133945485}
   - {fileID: 1847361180}
   m_Father: {fileID: 0}
@@ -2381,11 +2410,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 111455915}
-  m_Father: {fileID: 741085372}
+  m_Father: {fileID: 2133945485}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 350, y: -500}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: -280, y: -220}
   m_SizeDelta: {x: 150, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &911208027
@@ -2494,6 +2523,57 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6552b09cab4313e4299c052fe583e065, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SeriDizButonu
+--- !u!1 &950188321
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 950188323}
+  - component: {fileID: 950188322}
+  m_Layer: 0
+  m_Name: OyunUstBarYoneticisi
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &950188322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 950188321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e12412d79bc8f542a0057c7ce3c83bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OyunUstBarYoneticisi
+  anaMenuSahneAdi: AnaMenu
+  oyunBasindaDuraklatma: 0
+  barOlcegi: 1
+  menuButonOlcegi: 0.8
+  basilincaOlcek: 0.86
+  birakincaTepeOlcek: 1.14
+  animasyonHizi: 12
+--- !u!4 &950188323
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 950188321}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &991124096
 GameObject:
   m_ObjectHideFlags: 0
@@ -3062,11 +3142,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1058044036}
-  m_Father: {fileID: 741085372}
+  m_Father: {fileID: 2133945485}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1289, y: -1010}
+  m_AnchoredPosition: {x: 555, y: -10}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1227969037
@@ -3196,11 +3276,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1134521232}
-  m_Father: {fileID: 741085372}
+  m_Father: {fileID: 2133945485}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1600, y: -1010}
+  m_AnchoredPosition: {x: 865, y: -10}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1233648146
@@ -3747,11 +3827,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 527092656}
-  m_Father: {fileID: 741085372}
+  m_Father: {fileID: 2133945485}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 2215, y: -1220}
+  m_AnchoredPosition: {x: 1590, y: -220}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1544053573
@@ -4348,7 +4428,13 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 132884707}
+  - {fileID: 1227969036}
+  - {fileID: 1544053572}
+  - {fileID: 911208026}
+  - {fileID: 587361069}
+  - {fileID: 1233648145}
   m_Father: {fileID: 741085372}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
@@ -4363,7 +4449,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2133945484}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
   m_Name: 
@@ -4396,3 +4482,4 @@ SceneRoots:
   - {fileID: 1449037196}
   - {fileID: 387005117}
   - {fileID: 1811471948}
+  - {fileID: 950188323}

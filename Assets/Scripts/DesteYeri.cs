@@ -54,8 +54,6 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
             desteHavuzu.RemoveAt(0);
             kalanTasSayisi = desteHavuzu.Count;
             DesteGorseliniGuncelle();
-            if (kalanTasSayisi == 0 && GameRules.Instance != null)
-                GameRules.Instance.EliBitir("Ortadaki deste bitti");
             return tas;
         }
 

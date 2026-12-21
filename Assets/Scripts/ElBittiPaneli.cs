@@ -19,15 +19,28 @@ public class ElBittiPaneli : MonoBehaviour
     private TMP_Text toplamYazi;
     private TMP_Text acilisYazi;
     private TMP_Text sureYazi;
-    private TMP_Text sagBotYazi;
-    private TMP_Text karsiBotYazi;
-    private TMP_Text solBotYazi;
+
+    private TMP_Text sagBotAdYazi;
+    private TMP_Text sagBotElYazi;
+    private TMP_Text sagBotToplamYazi;
+
+    private TMP_Text karsiBotAdYazi;
+    private TMP_Text karsiBotElYazi;
+    private TMP_Text karsiBotToplamYazi;
+
+    private TMP_Text solBotAdYazi;
+    private TMP_Text solBotElYazi;
+    private TMP_Text solBotToplamYazi;
+
     private float baslangicZamani;
     private int toplamSkor;
     private int sonSenElPuani;
+    private int[] botElSkor = new int[4];
     private int[] botToplamSkor = new int[4];
     private bool manuelSkorAktif;
     private bool gecisYapiliyor;
+
+    private readonly string[] varsayilanBotIsimleri = { "SAMET", "ASMİN", "AYŞE" };
 
     void Awake()
     {
@@ -88,62 +101,98 @@ public class ElBittiPaneli : MonoBehaviour
         kokRt.anchorMax = Vector2.one;
         kokRt.offsetMin = Vector2.zero;
         kokRt.offsetMax = Vector2.zero;
-        panelKok.GetComponent<Image>().color = new Color(0.01f, 0.03f, 0.10f, 0.85f);
+        panelKok.GetComponent<Image>().color = new Color(0.01f, 0.03f, 0.10f, 0.88f);
         panelKok.GetComponent<ElBittiTetikleyici>().panel = this;
 
-        GameObject kart = Kutu(panelKok.transform, "Kart", new Vector2(0, 0), new Vector2(560, 880),
-            new Color(0.10f, 0.35f, 0.85f), new Color(0.03f, 0.10f, 0.30f), new Color(0.25f, 0.85f, 1f), 42f);
+        GameObject kart = Kutu(panelKok.transform, "Kart", new Vector2(0, 0), new Vector2(950, 1020),
+            new Color(0.10f, 0.35f, 0.85f), new Color(0.03f, 0.10f, 0.30f), new Color(1f, 0.76f, 0.03f), 46f);
 
-        Yazi(kart.transform, "Baslik", "EL BİTTİ", 58f, new Color(0.65f, 0.95f, 1f), new Vector2(0, 375), new Vector2(500, 80));
+        Yazi(kart.transform, "Baslik", "EL BİTTİ", 66f, new Color(0.65f, 0.95f, 1f), new Vector2(0, 442), new Vector2(860, 86));
 
-        GameObject rozet = Kutu(kart.transform, "Rozet", new Vector2(0, 305), new Vector2(120, 58),
+        GameObject rozet = Kutu(kart.transform, "Rozet", new Vector2(0, 366), new Vector2(146, 64),
             new Color(0.85f, 0.55f, 0.05f), new Color(0.45f, 0.25f, 0.02f), new Color(1f, 0.85f, 0.35f), 28f);
-        Yazi(rozet.transform, "RB", "RB", 34f, new Color(1f, 0.90f, 0.45f), Vector2.zero, new Vector2(110, 50));
-        Yazi(kart.transform, "OyunAdi", "RENKLİ BANKOLU OKEY 101", 24f, new Color(1f, 0.85f, 0.40f), new Vector2(0, 255), new Vector2(520, 40));
-        altYazi = Yazi(kart.transform, "AltYazi", "", 20f, new Color(0.80f, 0.95f, 1f), new Vector2(0, 218), new Vector2(500, 36));
+        Yazi(rozet.transform, "RB", "RB", 38f, new Color(1f, 0.90f, 0.45f), Vector2.zero, new Vector2(134, 54));
+        Yazi(kart.transform, "OyunAdi", "RENKLİ BANKOLU OKEY 101", 28f, new Color(1f, 0.85f, 0.40f), new Vector2(0, 310), new Vector2(880, 44));
+        altYazi = Yazi(kart.transform, "AltYazi", "", 24f, new Color(0.80f, 0.95f, 1f), new Vector2(0, 266), new Vector2(880, 40));
         altYazi.textWrappingMode = TextWrappingModes.NoWrap;
         altYazi.overflowMode = TextOverflowModes.Ellipsis;
 
-        senYazi = SkorKutusu(kart.transform, "SEN", -178f, 128f, Color.white);
-        alinanYazi = SkorKutusu(kart.transform, "ALINAN PUAN", 0f, 128f, new Color(0.45f, 1f, 0.75f));
-        toplamYazi = SkorKutusu(kart.transform, "TOPLAM SKOR", 178f, 128f, new Color(1f, 0.85f, 0.35f));
+        senYazi = SkorKutusu(kart.transform, "SEN", -295f, 162f, Color.white);
+        alinanYazi = SkorKutusu(kart.transform, "ALINAN PUAN", 0f, 162f, new Color(0.45f, 1f, 0.75f));
+        toplamYazi = SkorKutusu(kart.transform, "TOPLAM SKOR", 295f, 162f, new Color(1f, 0.85f, 0.35f));
 
-        acilisYazi = BilgiKutusu(kart.transform, "AÇILIŞ", -178f, 18f);
-        BilgiKutusu(kart.transform, "MOD", 0f, 18f).text = "101";
-        sureYazi = BilgiKutusu(kart.transform, "SÜRE", 178f, 18f);
+        acilisYazi = BilgiKutusu(kart.transform, "AÇILIŞ", -295f, 24f);
+        BilgiKutusu(kart.transform, "MOD", 0f, 24f).text = "101";
+        sureYazi = BilgiKutusu(kart.transform, "SÜRE", 295f, 24f);
 
-        sagBotYazi = BotKutusu(kart.transform, "SAĞ BOT", -178f);
-        karsiBotYazi = BotKutusu(kart.transform, "KARŞI BOT", 0f);
-        solBotYazi = BotKutusu(kart.transform, "SOL BOT", 178f);
+        BotKutusuKur(kart.transform, "SOL BOT", -295f, out solBotAdYazi, out solBotElYazi, out solBotToplamYazi);
+        BotKutusuKur(kart.transform, "KARŞI BOT", 0f, out karsiBotAdYazi, out karsiBotElYazi, out karsiBotToplamYazi);
+        BotKutusuKur(kart.transform, "SAĞ BOT", 295f, out sagBotAdYazi, out sagBotElYazi, out sagBotToplamYazi);
 
-        Buton(kart.transform, "BtnDevamEt", "DEVAM ET »", new Vector2(0, -238), new Vector2(350, 76),
-            new Color(0.10f, 0.55f, 1f), new Color(0.02f, 0.25f, 0.75f), 30f, DevamEt);
-        Buton(kart.transform, "BtnAnaMenu", "Ana Menü", new Vector2(0, -328), new Vector2(230, 56),
-            new Color(0.16f, 0.30f, 0.60f), new Color(0.06f, 0.14f, 0.35f), 22f, AnaMenu);
+        BotIsimleriniYaz();
+
+        Buton(kart.transform, "BtnDevamEt", "DEVAM ET »", new Vector2(0, -308), new Vector2(410, 86),
+            new Color(0.10f, 0.55f, 1f), new Color(0.02f, 0.25f, 0.75f), 34f, DevamEt);
+        Buton(kart.transform, "BtnAnaMenu", "Ana Menü", new Vector2(0, -416), new Vector2(260, 64),
+            new Color(0.16f, 0.30f, 0.60f), new Color(0.06f, 0.14f, 0.35f), 25f, AnaMenu);
+    }
+
+    string BotIsmiGetir(int koltukIndex)
+    {
+        int prefsSlot = koltukIndex switch
+        {
+            1 => 0,
+            2 => 2,
+            3 => 1,
+            _ => 0
+        };
+
+        string varsayilan = varsayilanBotIsimleri[prefsSlot];
+        string kayitli = PlayerPrefs.GetString("BotIsim" + prefsSlot, varsayilan);
+        string isim = string.IsNullOrWhiteSpace(kayitli) ? varsayilan : kayitli.Trim().ToUpper();
+
+        var profilYon = FindObjectOfType<IstakaProfilYoneticisi>();
+        if (profilYon != null)
+        {
+            var alan = profilYon.GetType().GetField("botIsimleri", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            if (alan != null && alan.GetValue(profilYon) is string[] dizi && dizi.Length > prefsSlot && !string.IsNullOrWhiteSpace(dizi[prefsSlot]))
+                isim = dizi[prefsSlot].Trim().ToUpper();
+        }
+
+        return isim;
+    }
+
+    void BotIsimleriniYaz()
+    {
+        if (sagBotAdYazi != null) sagBotAdYazi.text = BotIsmiGetir(1);
+        if (karsiBotAdYazi != null) karsiBotAdYazi.text = BotIsmiGetir(2);
+        if (solBotAdYazi != null) solBotAdYazi.text = BotIsmiGetir(3);
     }
 
     TMP_Text SkorKutusu(Transform parent, string etiket, float x, float y, Color degerRengi)
     {
-        GameObject kutu = Kutu(parent, "Kutu_" + etiket, new Vector2(x, y), new Vector2(164, 150),
-            new Color(0.06f, 0.22f, 0.55f), new Color(0.02f, 0.08f, 0.25f), new Color(0.25f, 0.80f, 1f), 20f);
-        Yazi(kutu.transform, "Etiket", etiket, 17f, new Color(0.65f, 0.90f, 1f), new Vector2(0, 48), new Vector2(156, 34));
-        return Yazi(kutu.transform, "Deger", "0", 40f, degerRengi, new Vector2(0, -18), new Vector2(156, 60));
+        GameObject kutu = Kutu(parent, "Kutu_" + etiket, new Vector2(x, y), new Vector2(276, 162),
+            new Color(0.06f, 0.22f, 0.55f), new Color(0.02f, 0.08f, 0.25f), new Color(0.25f, 0.80f, 1f), 22f);
+        Yazi(kutu.transform, "Etiket", etiket, 20f, new Color(0.65f, 0.90f, 1f), new Vector2(0, 52), new Vector2(256, 36));
+        return Yazi(kutu.transform, "Deger", "0", 46f, degerRengi, new Vector2(0, -18), new Vector2(256, 66));
     }
 
     TMP_Text BilgiKutusu(Transform parent, string etiket, float x, float y)
     {
-        GameObject kutu = Kutu(parent, "Bilgi_" + etiket, new Vector2(x, y), new Vector2(164, 96),
+        GameObject kutu = Kutu(parent, "Bilgi_" + etiket, new Vector2(x, y), new Vector2(276, 102),
             new Color(0.05f, 0.18f, 0.45f), new Color(0.02f, 0.07f, 0.22f), new Color(0.20f, 0.70f, 0.95f), 18f);
-        Yazi(kutu.transform, "Etiket", etiket, 16f, new Color(0.65f, 0.90f, 1f), new Vector2(0, 27), new Vector2(156, 30));
-        return Yazi(kutu.transform, "Deger", "-", 28f, Color.white, new Vector2(0, -16), new Vector2(156, 44));
+        Yazi(kutu.transform, "Etiket", etiket, 18f, new Color(0.65f, 0.90f, 1f), new Vector2(0, 29), new Vector2(256, 32));
+        return Yazi(kutu.transform, "Deger", "-", 32f, Color.white, new Vector2(0, -16), new Vector2(256, 46));
     }
 
-    TMP_Text BotKutusu(Transform parent, string etiket, float x)
+    void BotKutusuKur(Transform parent, string ad, float x, out TMP_Text adTxt, out TMP_Text elTxt, out TMP_Text toplamTxt)
     {
-        GameObject kutu = Kutu(parent, "Bot_" + etiket, new Vector2(x, -108f), new Vector2(164, 118),
-            new Color(0.10f, 0.16f, 0.38f), new Color(0.03f, 0.06f, 0.18f), new Color(0.55f, 0.65f, 0.95f), 18f);
-        Yazi(kutu.transform, "Etiket", etiket, 17f, new Color(0.80f, 0.88f, 1f), new Vector2(0, 36), new Vector2(156, 32));
-        return Yazi(kutu.transform, "Deger", "0", 36f, Color.white, new Vector2(0, -16), new Vector2(156, 52));
+        GameObject kutu = Kutu(parent, "Bot_" + ad, new Vector2(x, -142f), new Vector2(276, 174),
+            new Color(0.10f, 0.16f, 0.38f), new Color(0.03f, 0.06f, 0.18f), new Color(0.55f, 0.65f, 0.95f), 20f);
+
+        adTxt = Yazi(kutu.transform, "Ad", ad, 22f, new Color(1f, 0.86f, 0.38f), new Vector2(0, 58), new Vector2(256, 36));
+        elTxt = Yazi(kutu.transform, "ElPuan", "0", 40f, new Color(0.45f, 1f, 0.75f), new Vector2(0, 4), new Vector2(256, 56));
+        toplamTxt = Yazi(kutu.transform, "ToplamPuan", "TOPLAM: 0", 21f, new Color(0.80f, 0.90f, 1f), new Vector2(0, -54), new Vector2(256, 36));
     }
 
     GameObject Kutu(Transform parent, string ad, Vector2 pos, Vector2 boyut, Color ustRenk, Color altRenk, Color cerceve, float kose)
@@ -163,7 +212,7 @@ public class ElBittiPaneli : MonoBehaviour
     void Buton(Transform parent, string ad, string etiket, Vector2 pos, Vector2 boyut,
         Color ustRenk, Color altRenk, float yaziBoyutu, UnityEngine.Events.UnityAction tiklama)
     {
-        GameObject go = Kutu(parent, ad, pos, boyut, ustRenk, altRenk, new Color(0.45f, 0.92f, 1f), boyut.y / 2f);
+        GameObject go = Kutu(parent, ad, pos, boyut, ustRenk, altRenk, new Color(1f, 0.82f, 0.32f), boyut.y / 2f);
         go.AddComponent<Button>();
         var btn = go.GetComponent<Button>();
         btn.transition = Selectable.Transition.None;
@@ -223,7 +272,10 @@ public class ElBittiPaneli : MonoBehaviour
         toplamSkor += elPuanlari[0];
 
         for (int i = 1; i < 4; i++)
+        {
+            botElSkor[i] = elPuanlari[i];
             botToplamSkor[i] += elPuanlari[i];
+        }
 
         if (altYazi != null && !string.IsNullOrEmpty(ozetSatir))
             altYazi.text = ozetSatir;
@@ -237,11 +289,20 @@ public class ElBittiPaneli : MonoBehaviour
         if (toplamYazi != null)
             toplamYazi.text = toplamSkor.ToString();
 
-        if (sagBotYazi != null) sagBotYazi.text = botToplamSkor[1].ToString();
-        if (karsiBotYazi != null) karsiBotYazi.text = botToplamSkor[2].ToString();
-        if (solBotYazi != null) solBotYazi.text = botToplamSkor[3].ToString();
+        BotIsimleriniYaz();
+        BotSatirlariniYaz(1, sagBotElYazi, sagBotToplamYazi);
+        BotSatirlariniYaz(2, karsiBotElYazi, karsiBotToplamYazi);
+        BotSatirlariniYaz(3, solBotElYazi, solBotToplamYazi);
 
         Yenile();
+    }
+
+    void BotSatirlariniYaz(int index, TMP_Text elTxt, TMP_Text toplamTxt)
+    {
+        if (elTxt != null)
+            elTxt.text = (botElSkor[index] >= 0 ? "+" : "") + botElSkor[index];
+        if (toplamTxt != null)
+            toplamTxt.text = "TOPLAM: " + botToplamSkor[index];
     }
 
     public void Goster(string sebep, int alinanPuan = 0)
@@ -260,6 +321,7 @@ public class ElBittiPaneli : MonoBehaviour
             altYazi.text = tekSatir;
         }
 
+        BotIsimleriniYaz();
         Yenile();
 
         if (panelKok != null)
@@ -295,15 +357,7 @@ public class ElBittiPaneli : MonoBehaviour
                 string ad = alan.Name.ToLower();
                 if (!ad.Contains("skor") && !ad.Contains("puan")) continue;
 
-                if (alan.FieldType == typeof(int))
-                {
-                    int deger = (int)alan.GetValue(mb);
-                    bulunanlar.Add(mb.GetType().Name + "." + alan.Name + "=" + deger);
-                    if (ad.Contains("sag") || ad.Contains("sağ")) sag = deger;
-                    else if (ad.Contains("karsi") || ad.Contains("karşı") || ad.Contains("orta") || ad.Contains("ust") || ad.Contains("üst")) karsi = deger;
-                    else if (ad.Contains("sol")) sol = deger;
-                }
-                else if (alan.FieldType == typeof(int[]))
+                if (alan.FieldType == typeof(int[]))
                 {
                     int[] dizi = (int[])alan.GetValue(mb);
                     if (dizi != null && dizi.Length >= 4)
@@ -324,10 +378,14 @@ public class ElBittiPaneli : MonoBehaviour
             }
         }
 
+        if (sag.HasValue) botToplamSkor[1] = sag.Value;
+        if (karsi.HasValue) botToplamSkor[2] = karsi.Value;
+        if (sol.HasValue) botToplamSkor[3] = sol.Value;
+
         Debug.Log("[ElBittiPaneli] Bulunan skorlar: " + string.Join(" | ", bulunanlar));
-        if (sagBotYazi != null) sagBotYazi.text = (sag ?? 0).ToString();
-        if (karsiBotYazi != null) karsiBotYazi.text = (karsi ?? 0).ToString();
-        if (solBotYazi != null) solBotYazi.text = (sol ?? 0).ToString();
+        BotSatirlariniYaz(1, sagBotElYazi, sagBotToplamYazi);
+        BotSatirlariniYaz(2, karsiBotElYazi, karsiBotToplamYazi);
+        BotSatirlariniYaz(3, solBotElYazi, solBotToplamYazi);
     }
 
     public void DevamEt()
@@ -345,9 +403,71 @@ public class ElBittiPaneli : MonoBehaviour
         PlayerPrefs.SetInt(IlkBaslayanPrefsKey, sonrakiBaslayan);
         PlayerPrefs.Save();
 
-        SceneManager.sceneLoaded -= YeniSahneDagitiminiTetikle;
-        SceneManager.sceneLoaded += YeniSahneDagitiminiTetikle;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        YeniElKurulumRunner.Baslat(SceneManager.GetActiveScene().buildIndex);
+    }
+    public class YeniElKurulumRunner : MonoBehaviour
+    {
+        private static YeniElKurulumRunner instance;
+        private static int hedefBuildIndex;
+
+        public static void Baslat(int buildIndex)
+        {
+            hedefBuildIndex = buildIndex;
+
+            if (instance == null)
+            {
+                var go = new GameObject("YeniElKurulumRunner");
+                DontDestroyOnLoad(go);
+                instance = go.AddComponent<YeniElKurulumRunner>();
+            }
+
+            instance.StopAllCoroutines();
+            instance.StartCoroutine(instance.SahneYukleVeKur());
+        }
+
+        private IEnumerator SahneYukleVeKur()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            SceneManager.LoadScene(hedefBuildIndex);
+            yield break;
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            StartCoroutine(YeniElKurulumuCoroutine());
+        }
+
+        private IEnumerator YeniElKurulumuCoroutine()
+        {
+            yield return null;
+            yield return new WaitForEndOfFrame();
+
+            Time.timeScale = 1f;
+
+            if (SeriAcici.Instance != null) SeriAcici.Instance.acilanPerler.Clear();
+            if (CiftAcici.Instance != null) CiftAcici.Instance.acilanCiftler.Clear();
+            if (GameRules.Instance != null && GameRules.Instance.masadakiPerler != null)
+                GameRules.Instance.masadakiPerler.Clear();
+
+            foreach (var alan in FindObjectsOfType<AtmaAlani>(true))
+            {
+                if (alan == null) continue;
+                for (int c = alan.transform.childCount - 1; c >= 0; c--)
+                    Destroy(alan.transform.GetChild(c).gameObject);
+            }
+
+            var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
+            if (masa != null)
+                masa.TaslariDagit106();
+
+            if (ElBittiPaneli.Instance != null)
+                ElBittiPaneli.Instance.gecisYapiliyor = false;
+
+            Destroy(gameObject);
+            instance = null;
+        }
     }
 
     private void YeniSahneDagitiminiTetikle(Scene scene, LoadSceneMode mode)
@@ -418,25 +538,36 @@ public class ButonBuyumeEfekti : MonoBehaviour, IPointerEnterHandler, IPointerEx
         yazi = hedefYazi;
     }
 
-    public void OnPointerEnter(PointerEventData e) { hedef = Vector3.one * 1.08f; Baslat(); }
+    public void OnPointerEnter(PointerEventData e) { hedef = Vector3.one * 1.06f; Baslat(); }
     public void OnPointerExit(PointerEventData e) { hedef = Vector3.one; Baslat(); }
-    public void OnPointerDown(PointerEventData e) { hedef = Vector3.one * 0.96f; Baslat(); }
-    public void OnPointerUp(PointerEventData e) { hedef = Vector3.one * 1.08f; Baslat(); }
+    public void OnPointerDown(PointerEventData e) { hedef = Vector3.one * 0.86f; Baslat(); }
+    public void OnPointerUp(PointerEventData e) { hedef = Vector3.one * 1.14f; Baslat(true); }
 
-    void Baslat()
+    void Baslat(bool ziplaVeDon = false)
     {
         if (!gameObject.activeInHierarchy) return;
         if (cor != null) StopCoroutine(cor);
-        cor = StartCoroutine(Animasyon());
+        cor = StartCoroutine(Animasyon(ziplaVeDon));
     }
 
-    IEnumerator Animasyon()
+    IEnumerator Animasyon(bool ziplaVeDon)
     {
-        while (rt != null && Vector3.Distance(rt.localScale, hedef) > 0.003f)
+        while (rt != null && Vector3.Distance(rt.localScale, hedef) > 0.005f)
         {
             rt.localScale = Vector3.Lerp(rt.localScale, hedef, Mathf.Clamp01(Time.unscaledDeltaTime * 14f));
             yield return null;
         }
         if (rt != null) rt.localScale = hedef;
+
+        if (ziplaVeDon)
+        {
+            Vector3 normal = Vector3.one;
+            while (rt != null && Vector3.Distance(rt.localScale, normal) > 0.005f)
+            {
+                rt.localScale = Vector3.Lerp(rt.localScale, normal, Mathf.Clamp01(Time.unscaledDeltaTime * 14f));
+                yield return null;
+            }
+            if (rt != null) rt.localScale = normal;
+        }
     }
 }
