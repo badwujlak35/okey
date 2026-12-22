@@ -33,6 +33,36 @@ public class BotAI : MonoBehaviour
         OtomatikAlanBul();
     }
 
+    bool DuzOkeyAktifMi()
+    {
+        return DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi();
+    }
+
+    bool DesteBittiVeBitmeliMi()
+    {
+        if (ElBitmeYoneticisi.Instance != null && ElBitmeYoneticisi.Instance.elBittiMi)
+        {
+            CancelInvoke();
+            hamleYapiliyor = false;
+            return true;
+        }
+
+        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+        if (deste == null || deste.kalanTasSayisi > 0) return false;
+
+        if (ElBitmeYoneticisi.Instance != null)
+            ElBitmeYoneticisi.Instance.SonTasAtildiKontrolEt();
+
+        if (ElBitmeYoneticisi.Instance != null && ElBitmeYoneticisi.Instance.elBittiMi)
+        {
+            CancelInvoke();
+            hamleYapiliyor = false;
+            return true;
+        }
+
+        return false;
+    }
+
     public void YeniElSifirla()
     {
         CancelInvoke();
@@ -166,6 +196,22 @@ public class BotAI : MonoBehaviour
     {
         if (yerdekiTas == null || botEli == null || botEli.Count == 0) return false;
 
+        if (DuzOkeyAktifMi())
+        {
+            if (GercekOkeyMi(yerdekiTas)) return true;
+
+            int ayniSayi = botEli.Count(t => t != null && !t.atildi && !t.sahteOkeyMi && t.sayi == yerdekiTas.sayi);
+            if (ayniSayi >= 2) return true;
+
+            bool varOnceki = botEli.Any(t => t != null && !t.atildi && !t.sahteOkeyMi && t.renk == yerdekiTas.renk && t.sayi == yerdekiTas.sayi - 1);
+            bool varSonraki = botEli.Any(t => t != null && !t.atildi && !t.sahteOkeyMi && t.renk == yerdekiTas.renk && t.sayi == yerdekiTas.sayi + 1);
+            if (varOnceki && varSonraki) return true;
+
+            bool varIkiOnceki = botEli.Any(t => t != null && !t.atildi && !t.sahteOkeyMi && t.renk == yerdekiTas.renk && t.sayi == yerdekiTas.sayi - 2);
+            bool varIkiSonraki = botEli.Any(t => t != null && !t.atildi && !t.sahteOkeyMi && t.renk == yerdekiTas.renk && t.sayi == yerdekiTas.sayi + 2);
+            return (varOnceki && varIkiOnceki) || (varSonraki && varIkiSonraki);
+        }
+
         if ((botSeriActiMi || botCiftActiMi) && IslemeYoneticisi.Instance != null)
         {
             IslemeYoneticisi.Instance.MasadakiPerleriSenkronizeEt();
@@ -272,7 +318,7 @@ public class BotAI : MonoBehaviour
 
     public void SiraylaOyna()
     {
-        if (ElBittiMi())
+        if (ElBittiMi() || DesteBittiVeBitmeliMi())
         {
             CancelInvoke();
             hamleYapiliyor = false;
@@ -285,7 +331,9 @@ public class BotAI : MonoBehaviour
         if (akilliBot == null) akilliBot = GetComponent<AkilliBot>();
         OtomatikAlanBul();
 
-        bool ilkTurZorunluAtis = GameRules.Instance != null &&
+        bool duzOkey = DuzOkeyAktifMi();
+        bool ilkTurZorunluAtis = !duzOkey &&
+                                GameRules.Instance != null &&
                                 GameRules.Instance.ilkTurAtmaZorunlu &&
                                 GameRules.Instance.GetSira() == BotIndexBul();
 
@@ -310,14 +358,14 @@ public class BotAI : MonoBehaviour
                     masa.BotTasiOlustur(botAlan, s, r);
                     if (botAlan != null && botAlan.childCount > 0)
                         yerdenAlinanZorunluTas = botAlan.GetChild(botAlan.childCount - 1).GetComponent<Tile>();
-                    Debug.Log($"[AKILLI BOT] {botAlan.name} YERDEN ALDI (Açmak/İşlemek İçin): {s}");
+                    Debug.Log($"[AKILLI BOT] {botAlan.name} YERDEN ALDI: {s}");
                     isineYaradi = true;
                 }
             }
 
-            if (!isineYaradi)
+            if (!isineYaradi && deste != null && deste.kalanTasSayisi > 0)
             {
-                if (deste != null && masa != null && deste.DestedenTasAl(out var cekilen))
+                if (masa != null && deste.DestedenTasAl(out var cekilen))
                 {
                     masa.BotTasiOlustur(botAlan, cekilen.Item1, cekilen.Item2);
                     Debug.Log($"[BOT] {botAlan.name} ortadan cekti");
@@ -329,7 +377,7 @@ public class BotAI : MonoBehaviour
             Debug.Log($"[BOT] {botAlan.name} 22 taşla başladı, ilk tur çekmeden taş atacak.");
         }
 
-        if (ElBittiMi())
+        if (ElBittiMi() || DesteBittiVeBitmeliMi())
         {
             CancelInvoke();
             hamleYapiliyor = false;
@@ -341,6 +389,7 @@ public class BotAI : MonoBehaviour
 
     bool SeriAcmaDenemesi(int botIdx, List<Tile> botEli)
     {
+        if (DuzOkeyAktifMi()) return false;
         if (botCiftActiMi || SeriAcici.Instance == null) return false;
         var perBulucu = FindObjectOfType<PerBulucu>();
         if (perBulucu == null) return false;
@@ -396,6 +445,7 @@ public class BotAI : MonoBehaviour
 
     bool CiftAcmaDenemesi(int botIdx, List<Tile> botEli)
     {
+        if (DuzOkeyAktifMi()) return false;
         if (botSeriActiMi || CiftAcici.Instance == null) return false;
         var ciftBulucu = FindObjectOfType<CiftBulucu>();
         if (ciftBulucu == null) return false;
@@ -444,7 +494,7 @@ public class BotAI : MonoBehaviour
 
     void BotElAcmaVeCiftDene(int botIdx)
     {
-        if (botAlan == null) return;
+        if (DuzOkeyAktifMi() || botAlan == null) return;
 
         List<Tile> botEli = botAlan.GetComponentsInChildren<Tile>(true)
             .Where(t => t != null && !t.atildi)
@@ -469,7 +519,7 @@ public class BotAI : MonoBehaviour
 
     void BotElAcmaKontrolu()
     {
-        if (ElBittiMi())
+        if (ElBittiMi() || DesteBittiVeBitmeliMi())
         {
             CancelInvoke();
             hamleYapiliyor = false;
@@ -483,23 +533,31 @@ public class BotAI : MonoBehaviour
         }
 
         int botIdx = BotIndexBul();
-        bool onceSeri = botSeriActiMi;
-        bool onceCift = botCiftActiMi;
-
-        BotElAcmaVeCiftDene(botIdx);
-        BotIslemeYoneticisi.BotIslemesiniCalistir(botAlan, botIdx, botSeriActiMi, botCiftActiMi);
-
         bool elindeOkeyVar = botAlan.GetComponentsInChildren<Tile>(true).Any(t => t != null && !t.atildi && GercekOkeyMi(t));
-        if (elindeOkeyVar && (botSeriActiMi || botCiftActiMi))
+
+        if (!DuzOkeyAktifMi())
         {
+            bool onceSeri = botSeriActiMi;
+            bool onceCift = botCiftActiMi;
+
             BotElAcmaVeCiftDene(botIdx);
             BotIslemeYoneticisi.BotIslemesiniCalistir(botAlan, botIdx, botSeriActiMi, botCiftActiMi);
+
+            if (elindeOkeyVar && (botSeriActiMi || botCiftActiMi))
+            {
+                BotElAcmaVeCiftDene(botIdx);
+                BotIslemeYoneticisi.BotIslemesiniCalistir(botAlan, botIdx, botSeriActiMi, botCiftActiMi);
+            }
+
+            if (botSeriActiMi != onceSeri || botCiftActiMi != onceCift || elindeOkeyVar)
+                BotOkeyiKendiAlaninaAl(botIdx);
+        }
+        else if (elindeOkeyVar)
+        {
+            BotOkeyiKendiAlaninaAl(botIdx);
         }
 
-        if (botSeriActiMi != onceSeri || botCiftActiMi != onceCift || elindeOkeyVar)
-            BotOkeyiKendiAlaninaAl(botIdx);
-
-        if (ElBittiMi())
+        if (ElBittiMi() || DesteBittiVeBitmeliMi())
         {
             CancelInvoke();
             hamleYapiliyor = false;
@@ -568,7 +626,7 @@ public class BotAI : MonoBehaviour
     void GarantiliAt()
     {
         CancelInvoke(nameof(GarantiliAt));
-        if (ElBittiMi())
+        if (ElBittiMi() || DesteBittiVeBitmeliMi())
         {
             CancelInvoke();
             hamleYapiliyor = false;
@@ -672,7 +730,14 @@ public class BotAI : MonoBehaviour
         }
 
         yerdenAlinanZorunluTas = null;
-        if (ElBittiMi())
+
+        if (ElBitmeYoneticisi.Instance != null)
+        {
+            ElBitmeYoneticisi.Instance.OyuncuTasAttiKontrol(BotIndexBul(), botAlan);
+            ElBitmeYoneticisi.Instance.SonTasAtildiKontrolEt();
+        }
+
+        if (ElBittiMi() || DesteBittiVeBitmeliMi())
         {
             CancelInvoke();
             hamleYapiliyor = false;
@@ -686,7 +751,7 @@ public class BotAI : MonoBehaviour
     {
         CancelInvoke();
         hamleYapiliyor = false;
-        if (ElBittiMi()) return;
+        if (ElBittiMi() || DesteBittiVeBitmeliMi()) return;
 
         if (GameRules.Instance != null) GameRules.Instance.SiraGecti();
         else FindObjectOfType<GameRules>().SiraGecti();

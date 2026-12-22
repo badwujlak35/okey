@@ -76,11 +76,45 @@ public static class PerDogrulayici
         {
             var sirali = normalSayilar.OrderBy(x => x).ToList();
             if (sirali.Distinct().Count() != sirali.Count) return false;
+
+            bool duzOkeySarmal = DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi();
+            int toplam = taslar.Count;
+
+            if (duzOkeySarmal && sirali.Contains(1) && sirali.Contains(13))
+            {
+                var donusturulmus = sirali.Select(s => s == 1 ? 14 : s).OrderBy(x => x).ToList();
+                int araEksikSarmal = 0;
+                for (int i = 1; i < donusturulmus.Count; i++)
+                    araEksikSarmal += (donusturulmus[i] - donusturulmus[i - 1] - 1);
+                if (araEksikSarmal > jokerSayisi) return false;
+
+                int minS = donusturulmus.First();
+                int maxS = donusturulmus.Last();
+                for (int baslangic = 1; baslangic <= 15 - toplam; baslangic++)
+                {
+                    int bitis = baslangic + toplam - 1;
+                    if (bitis > 14) break;
+                    if (minS < baslangic || maxS > bitis) continue;
+                    puan = 0;
+                    for (int k = 0; k < toplam; k++)
+                    {
+                        int deger = baslangic + k;
+                        puan += deger == 14 ? 1 : deger;
+                    }
+                    return true;
+                }
+                return false;
+            }
+
             if (sirali.Contains(1) && sirali.Contains(13)) return false;
 
-            int toplam = taslar.Count;
             int minNormal = sirali.First();
             int maxNormal = sirali.Last();
+
+            int araEksik = 0;
+            for (int i = 1; i < sirali.Count; i++)
+                araEksik += (sirali[i] - sirali[i - 1] - 1);
+            if (araEksik > jokerSayisi) return false;
 
             for (int baslangic = 1; baslangic <= 14 - toplam; baslangic++)
             {
@@ -203,7 +237,6 @@ public static class PerDogrulayici
             bool ayniRenk = digerNormalTaslar.All(t => EtkinRenk(t, okeyRenk) == EtkinRenk(digerNormalTaslar[0], okeyRenk));
             if (ayniRenk && eldekiRenk == EtkinRenk(digerNormalTaslar[0], okeyRenk))
             {
-                // Okey sadece perdeki mevcut gerçek karşılığı olan taş geldiğinde yerinden alınabilir
                 int okeyinMevcutSayisi = JokerinPerdekiSayisi(grup.perTaslari, okeySayi, okeyRenk);
                 if (eldekiSayi != okeyinMevcutSayisi) return null;
 

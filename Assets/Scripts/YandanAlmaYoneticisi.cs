@@ -40,6 +40,11 @@ public class YandanAlmaYoneticisi : MonoBehaviour
         Instance = this;
     }
 
+    bool DuzOkeyAktifMi()
+    {
+        return DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi();
+    }
+
     public bool AktifYandanTasVarMi()
     {
         if (yandanAlinanTas == null) return false;
@@ -86,7 +91,7 @@ public class YandanAlmaYoneticisi : MonoBehaviour
 
         yandanAlinanTas = tas;
         alanBotMu = botMu;
-        yandanTasKullanildiMi = false;
+        yandanTasKullanildiMi = DuzOkeyAktifMi();
 
         MasaYoneticisi masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
         oncekiElAcildiMi = masa != null && masa.elAcildiMi;
@@ -201,6 +206,12 @@ public class YandanAlmaYoneticisi : MonoBehaviour
 
     public bool AcilmadanTasAtilamazKontrolVeGeriDonus(Tile atilanTas = null)
     {
+        if (DuzOkeyAktifMi())
+        {
+            DurumuTemizle();
+            return false;
+        }
+
         if (!yandanAlinanTasiAcamazsaGeriDondur) return false;
         if (!AktifYandanTasVarMi()) return false;
         if (yandanTasKullanildiMi) return false;

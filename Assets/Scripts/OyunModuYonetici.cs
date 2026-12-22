@@ -25,6 +25,7 @@ public class OyunModuYonetici : MonoBehaviour
     public const string PrefKeyElSayisi = "SeciliElSayisi";
     public const string PrefKeyRenkli = "RenkliMod";
     public const string PrefKeyKatlamali = "Katlamali";
+    private const string PrefKeyOynananEl = "Renkli101_OynananEl";
 
     [Header("Mod ve El Ayarlari")]
     public OyunModuTipi aktifMod = OyunModuTipi.Katlamali101;
@@ -63,6 +64,8 @@ public class OyunModuYonetici : MonoBehaviour
     public Color pasifRenk = new Color(0.22f, 0.28f, 0.48f, 1f);
     public Color kilitliRenk = new Color(0.35f, 0.35f, 0.38f, 0.55f);
 
+    public event Action<OyunModuTipi> OnModDegisti;
+
     private Coroutine gecikmeliGuncelleRoutine;
     private bool manuelBaglandi;
 
@@ -85,7 +88,9 @@ public class OyunModuYonetici : MonoBehaviour
             OtomatikButonlariBul();
         ButonOlaylariniBagla();
         UIGuncelle();
-        KuraliSenkronla(sifirla: true);
+        KuraliSenkronla(sifirla: oynananEl == 0);
+        if (aktifMod == OyunModuTipi.DuzOkey && DuzOkeyYoneticisi.Instance != null && oynananEl == 0)
+            DuzOkeyYoneticisi.Instance.MaciSifirla();
         GecikmeliUIGuncelleBaslat();
     }
 
@@ -100,7 +105,6 @@ public class OyunModuYonetici : MonoBehaviour
         GecikmeliUIGuncelleBaslat();
     }
 
-    // Mevcut imza (geri uyumluluk)
     public void AyarlarPaneliniBagla(Transform panelKok)
     {
         if (panelKok == null) return;
@@ -124,7 +128,6 @@ public class OyunModuYonetici : MonoBehaviour
         GecikmeliUIGuncelleBaslat();
     }
 
-    // Yeni overload: Doğrudan Button[] ve değer dizisi ile bağlama (tarama çakışmasını önler)
     public void AyarlarPaneliniBagla(
         Transform panelKok,
         Button[] duzButonlar,
@@ -173,7 +176,7 @@ public class OyunModuYonetici : MonoBehaviour
         {
             int dCount = duzOkeyElButonlari?.Length ?? 0;
             int oCount = okey101ElButonlari?.Length ?? 0;
-            Debug.Log($"[OyunModuYonetici] Manuel bağlandı -> Kok={ayarlarPanelKok?.name}, Duz={dCount}, 101={oCount}");
+            Debug.Log($"[OyunModuYonetici] Manuel baglandi -> Kok={ayarlarPanelKok?.name}, Duz={dCount}, 101={oCount}");
         }
     }
 
@@ -231,6 +234,8 @@ public class OyunModuYonetici : MonoBehaviour
 
         if (PlayerPrefs.HasKey(PrefKeyElSayisi))
             seciliElSayisi = PlayerPrefs.GetInt(PrefKeyElSayisi, seciliElSayisi);
+
+        oynananEl = Mathf.Max(0, PlayerPrefs.GetInt(PrefKeyOynananEl, oynananEl));
     }
 
     public void RenkliSec(bool renkli)
@@ -244,6 +249,27 @@ public class OyunModuYonetici : MonoBehaviour
     public void DuzOkeyElSec(int elSayisi)
     {
         ModuAyarla(OyunModuTipi.DuzOkey, elSayisi);
+    }
+
+    public void DuzOkeyModuSec(int varsayilanEl = 10)
+    {
+        int hedefEl = Array.IndexOf(DuzOkeyElSecenekleri, varsayilanEl) >= 0
+            ? varsayilanEl
+            : DuzOkeyElSecenekleri[1];
+
+        ModuAyarla(OyunModuTipi.DuzOkey, hedefEl);
+        MasayiModaGoreYenile();
+    }
+
+    public void Okey101ModuSec(bool katlamali, int varsayilanEl = 7)
+    {
+        int hedefEl = Array.IndexOf(Okey101ElSecenekleri, varsayilanEl) >= 0
+            ? varsayilanEl
+            : Okey101ElSecenekleri[1];
+
+        OyunModuTipi hedefMod = katlamali ? OyunModuTipi.Katlamali101 : OyunModuTipi.Katlamasiz101;
+        ModuAyarla(hedefMod, hedefEl);
+        MasayiModaGoreYenile();
     }
 
     public void Okey101ElSec(int elSayisi)
@@ -277,6 +303,28 @@ public class OyunModuYonetici : MonoBehaviour
         Kaydet();
         UIGuncelle();
         KuraliSenkronla(sifirla: true);
+
+        if (aktifMod == OyunModuTipi.DuzOkey && DuzOkeyYoneticisi.Instance != null)
+            DuzOkeyYoneticisi.Instance.MaciSifirla();
+
+        OnModDegisti?.Invoke(aktifMod);
+    }
+
+    public void MasayiModaGoreYenile()
+    {
+        if (aktifMod == OyunModuTipi.DuzOkey && DuzOkeyYoneticisi.Instance != null)
+            DuzOkeyYoneticisi.Instance.MaciSifirla();
+
+        var elBitme = ElBitmeYoneticisi.Instance ?? FindFirstObjectByType<ElBitmeYoneticisi>(FindObjectsInactive.Include);
+        if (elBitme != null)
+            elBitme.YeniElBaslat();
+
+        var masa = MasaYoneticisi.Instance ?? FindFirstObjectByType<MasaYoneticisi>(FindObjectsInactive.Include);
+        if (masa != null && masa.isActiveAndEnabled)
+            masa.TaslariDagit106();
+
+        foreach (var bot in FindObjectsByType<BotAI>(FindObjectsInactive.Include))
+            bot.YeniElSifirla();
     }
 
     public void Kaydet()
@@ -285,6 +333,7 @@ public class OyunModuYonetici : MonoBehaviour
         PlayerPrefs.SetInt(PrefKeyElSayisi, seciliElSayisi);
         PlayerPrefs.SetInt(PrefKeyRenkli, renkliAktif ? 1 : 0);
         PlayerPrefs.SetInt(PrefKeyKatlamali, KatlamaliMi() ? 1 : 0);
+        PlayerPrefs.SetInt(PrefKeyOynananEl, Mathf.Max(0, oynananEl));
         PlayerPrefs.Save();
     }
 
@@ -302,6 +351,8 @@ public class OyunModuYonetici : MonoBehaviour
     public void YeniMaciSifirla()
     {
         oynananEl = 0;
+        PlayerPrefs.SetInt(PrefKeyOynananEl, 0);
+        PlayerPrefs.Save();
     }
 
     public void ModIcinElSayisiniDogrula()
@@ -314,6 +365,8 @@ public class OyunModuYonetici : MonoBehaviour
     public bool ElBittiVeMacTamamlandiMi()
     {
         oynananEl++;
+        PlayerPrefs.SetInt(PrefKeyOynananEl, oynananEl);
+        PlayerPrefs.Save();
         return oynananEl >= seciliElSayisi;
     }
 
@@ -321,10 +374,10 @@ public class OyunModuYonetici : MonoBehaviour
     {
         string renk = renkliAktif ? "Renkli" : "Renksiz";
         if (!Okey101Mi())
-            return $"Seçili: {renk} Düz Okey • {seciliElSayisi} El";
+            return $"Secili: {renk} Duz Okey • {seciliElSayisi} El";
 
-        string katlama = KatlamaliMi() ? "Katlamalı" : "Katlamasız";
-        return $"Seçili: {renk} 101 Okey • {seciliElSayisi} El • {katlama}";
+        string katlama = KatlamaliMi() ? "Katlamali" : "Katlamasiz";
+        return $"Secili: {renk} 101 Okey • {seciliElSayisi} El • {katlama}";
     }
 
     private Transform KokPaneliBul()
@@ -358,7 +411,7 @@ public class OyunModuYonetici : MonoBehaviour
         Transform kok = KokPaneliBul();
         if (kok == null)
         {
-            if (logYaz) Debug.LogWarning("[OyunModuYonetici] Ayarlar panel kökü bulunamadı.");
+            if (logYaz) Debug.LogWarning("[OyunModuYonetici] Ayarlar panel koku bulunamadi.");
             return;
         }
         ayarlarPanelKok = kok;

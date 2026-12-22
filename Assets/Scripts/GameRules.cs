@@ -314,20 +314,26 @@ public class GameRules : MonoBehaviour
             macTamamlandiMi = OyunModuYonetici.Instance.ElBittiVeMacTamamlandiMi();
 
         string panelMetni = sebep;
-        bool skorTablosuHazir = !string.IsNullOrEmpty(sebep) && sebep.Contains("SKOR");
+        bool skorTablosuHazir = !string.IsNullOrEmpty(sebep) &&
+            (sebep.Contains("SKOR") || sebep.Contains("Bitiş:"));
+
         if (!skorTablosuHazir && SkorPaneli101.Instance != null)
         {
-            int kazanan = eskiYonetici != null ? eskiYonetici.bitenOyuncuIndex : 0;
-            BitmeTuru tur = eskiYonetici != null ? eskiYonetici.bitmeTuru : BitmeTuru.NormalBitme;
-            panelMetni = SkorPaneli101.Instance.HesaplaVeMetinOlustur(sebep, kazanan, tur);
+            int kazanan = eskiYonetici != null ? eskiYonetici.bitenOyuncuIndex : -1;
+            BitmeTuru tur = eskiYonetici != null ? eskiYonetici.bitmeTuru : BitmeTuru.DesteBitti;
+            int[] netElPuanlari;
+            panelMetni = SkorPaneli101.Instance.HesaplaVeMetinOlustur(sebep, kazanan, tur, out netElPuanlari);
         }
         else if (OyunModuYonetici.Instance != null)
         {
             int hedefEl = OyunModuYonetici.Instance.seciliElSayisi;
             int oynanan = OyunModuYonetici.Instance.oynananEl;
-            panelMetni += macTamamlandiMi
-                ? $"\n\n<b>MAÇ BİTTİ ({oynanan}/{hedefEl} El)</b>"
-                : $"\n\n<size=85%>El: {oynanan} / {hedefEl}</size>";
+            if (!string.IsNullOrEmpty(panelMetni) && !panelMetni.Contains("El:"))
+            {
+                panelMetni += macTamamlandiMi
+                    ? $"\n\n<b>MAÇ BİTTİ ({oynanan}/{hedefEl} El)</b>"
+                    : $"\n\n<size=85%>El: {oynanan} / {hedefEl}</size>";
+            }
         }
 
         if (ElBittiPaneli.Instance != null)

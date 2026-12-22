@@ -14,11 +14,14 @@ public class ElBittiPaneli : MonoBehaviour
 
     private GameObject panelKok;
     private TMP_Text altYazi;
+    private TMP_Text elSayisiYazi;
     private TMP_Text senYazi;
     private TMP_Text alinanYazi;
     private TMP_Text toplamYazi;
     private TMP_Text acilisYazi;
+    private TMP_Text modYazi;
     private TMP_Text sureYazi;
+    private TMP_Text devamBtnYazi;
 
     private TMP_Text sagBotAdYazi;
     private TMP_Text sagBotElYazi;
@@ -37,8 +40,10 @@ public class ElBittiPaneli : MonoBehaviour
     private int sonSenElPuani;
     private int[] botElSkor = new int[4];
     private int[] botToplamSkor = new int[4];
+    private int[] oyuncuAcilisSayilari = new int[4];
     private bool manuelSkorAktif;
     private bool gecisYapiliyor;
+    private bool macBittiAktif;
 
     private readonly string[] varsayilanBotIsimleri = { "SAMET", "ASMİN", "AYŞE" };
 
@@ -56,14 +61,68 @@ public class ElBittiPaneli : MonoBehaviour
         if (panelKok != null) panelKok.SetActive(false);
     }
 
+    void OnEnable()
+    {
+        if (SkorPaneli101.Instance != null)
+            SkorPaneli101.Instance.OnSkorGuncellendi += SkorPanelindenGuncelle;
+    }
+
+    void OnDisable()
+    {
+        if (SkorPaneli101.Instance != null)
+            SkorPaneli101.Instance.OnSkorGuncellendi -= SkorPanelindenGuncelle;
+    }
+
     void OnDestroy()
     {
+        if (SkorPaneli101.Instance != null)
+            SkorPaneli101.Instance.OnSkorGuncellendi -= SkorPanelindenGuncelle;
         if (Instance == this) Instance = null;
     }
 
     void Start()
     {
+        if (SkorPaneli101.Instance != null)
+        {
+            SkorPaneli101.Instance.OnSkorGuncellendi -= SkorPanelindenGuncelle;
+            SkorPaneli101.Instance.OnSkorGuncellendi += SkorPanelindenGuncelle;
+            SkorPanelindenGuncelle(SkorPaneli101.Instance.OyuncuToplamPuanlari);
+        }
         BaglantilariKur();
+        ElSayisiniGuncelle();
+    }
+
+    void SkorPanelindenGuncelle(int[] toplamlar)
+    {
+        var skorYon = SkorPaneli101.Instance;
+        if (skorYon == null) return;
+
+        int[] top = toplamlar != null && toplamlar.Length >= 4
+            ? toplamlar
+            : skorYon.OyuncuToplamPuanlari;
+
+        if (top != null && top.Length >= 4)
+        {
+            toplamSkor = top[0];
+            for (int i = 1; i < 4; i++)
+                botToplamSkor[i] = top[i];
+        }
+
+        if (skorYon.SonElPuanlari != null && skorYon.SonElPuanlari.Length >= 4)
+        {
+            sonSenElPuani = skorYon.SonElPuanlari[0];
+            for (int i = 1; i < 4; i++)
+                botElSkor[i] = skorYon.SonElPuanlari[i];
+        }
+
+        ElSayisiniGuncelle();
+        if (panelKok != null && panelKok.activeSelf)
+            Yenile();
+    }
+
+    bool DuzOkeyAktifMi()
+    {
+        return DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi();
     }
 
     void BaglantilariKur()
@@ -112,6 +171,13 @@ public class ElBittiPaneli : MonoBehaviour
         GameObject rozet = Kutu(kart.transform, "Rozet", new Vector2(0, 366), new Vector2(146, 64),
             new Color(0.85f, 0.55f, 0.05f), new Color(0.45f, 0.25f, 0.02f), new Color(1f, 0.85f, 0.35f), 28f);
         Yazi(rozet.transform, "RB", "RB", 38f, new Color(1f, 0.90f, 0.45f), Vector2.zero, new Vector2(134, 54));
+
+        GameObject elRozet = Kutu(kart.transform, "ElRozeti", new Vector2(330, 366), new Vector2(215, 58),
+            new Color(0.07f, 0.24f, 0.58f), new Color(0.03f, 0.10f, 0.28f), new Color(1f, 0.82f, 0.32f), 22f);
+        elSayisiYazi = Yazi(elRozet.transform, "ElSayisi", "EL: 0 / 0", 26f, new Color(1f, 0.90f, 0.42f), Vector2.zero, new Vector2(200, 46));
+        elSayisiYazi.textWrappingMode = TextWrappingModes.NoWrap;
+        elRozet.transform.SetAsLastSibling();
+
         Yazi(kart.transform, "OyunAdi", "RENKLİ BANKOLU OKEY 101", 28f, new Color(1f, 0.85f, 0.40f), new Vector2(0, 310), new Vector2(880, 44));
         altYazi = Yazi(kart.transform, "AltYazi", "", 24f, new Color(0.80f, 0.95f, 1f), new Vector2(0, 266), new Vector2(880, 40));
         altYazi.textWrappingMode = TextWrappingModes.NoWrap;
@@ -122,7 +188,8 @@ public class ElBittiPaneli : MonoBehaviour
         toplamYazi = SkorKutusu(kart.transform, "TOPLAM SKOR", 295f, 162f, new Color(1f, 0.85f, 0.35f));
 
         acilisYazi = BilgiKutusu(kart.transform, "AÇILIŞ", -295f, 24f);
-        BilgiKutusu(kart.transform, "MOD", 0f, 24f).text = "101";
+        modYazi = BilgiKutusu(kart.transform, "MOD", 0f, 24f);
+        modYazi.text = "101";
         sureYazi = BilgiKutusu(kart.transform, "SÜRE", 295f, 24f);
 
         BotKutusuKur(kart.transform, "SOL BOT", -295f, out solBotAdYazi, out solBotElYazi, out solBotToplamYazi);
@@ -133,8 +200,32 @@ public class ElBittiPaneli : MonoBehaviour
 
         Buton(kart.transform, "BtnDevamEt", "DEVAM ET »", new Vector2(0, -308), new Vector2(410, 86),
             new Color(0.10f, 0.55f, 1f), new Color(0.02f, 0.25f, 0.75f), 34f, DevamEt);
+        var btnDevamObj = kart.transform.Find("BtnDevamEt");
+        if (btnDevamObj != null)
+            devamBtnYazi = btnDevamObj.GetComponentInChildren<TMP_Text>();
+
         Buton(kart.transform, "BtnAnaMenu", "Ana Menü", new Vector2(0, -416), new Vector2(260, 64),
             new Color(0.16f, 0.30f, 0.60f), new Color(0.06f, 0.14f, 0.35f), 25f, AnaMenu);
+
+        ElSayisiniGuncelle();
+    }
+
+    void ElSayisiniGuncelle()
+    {
+        if (elSayisiYazi == null) return;
+        var modYon = OyunModuYonetici.Instance;
+        int hedefEl = modYon != null && modYon.seciliElSayisi > 0
+            ? modYon.seciliElSayisi
+            : PlayerPrefs.GetInt("SeciliElSayisi", 0);
+
+        int oynanan = modYon != null ? modYon.oynananEl : 0;
+        if (SkorPaneli101.Instance != null && SkorPaneli101.Instance.OynananElSayisi > oynanan)
+            oynanan = SkorPaneli101.Instance.OynananElSayisi;
+
+        if (hedefEl > 0)
+            elSayisiYazi.text = $"EL: {oynanan} / {hedefEl}";
+        else
+            elSayisiYazi.text = "EL: - / -";
     }
 
     string BotIsmiGetir(int koltukIndex)
@@ -263,63 +354,134 @@ public class ElBittiPaneli : MonoBehaviour
         return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
     }
 
+    void AcilisSayilariniHesapla()
+    {
+        for (int i = 0; i < 4; i++)
+            oyuncuAcilisSayilari[i] = 0;
+
+        if (GameRules.Instance == null || GameRules.Instance.masadakiPerler == null)
+            return;
+
+        foreach (var grup in GameRules.Instance.masadakiPerler)
+        {
+            if (grup == null) continue;
+            int idx = Mathf.Clamp(grup.acanOyuncuIndex, 0, 3);
+            int grupPuan = 0;
+            if (grup.sayilar != null)
+            {
+                for (int s = 0; s < grup.sayilar.Count; s++)
+                    grupPuan += Mathf.Max(0, grup.sayilar[s]);
+            }
+            if (grupPuan <= 0 && grup.perTaslari != null)
+            {
+                foreach (var t in grup.perTaslari)
+                {
+                    if (t != null) grupPuan += Mathf.Max(0, t.sayi);
+                }
+            }
+            oyuncuAcilisSayilari[idx] += grupPuan;
+        }
+    }
+
     public void SkorlariUygula(int[] elPuanlari, string ozetSatir)
     {
         if (elPuanlari == null || elPuanlari.Length < 4) return;
 
         manuelSkorAktif = true;
         sonSenElPuani = elPuanlari[0];
-        toplamSkor += elPuanlari[0];
 
-        for (int i = 1; i < 4; i++)
+        var skorYon = SkorPaneli101.Instance;
+        if (skorYon != null && skorYon.OyuncuToplamPuanlari != null && skorYon.OyuncuToplamPuanlari.Length >= 4)
         {
-            botElSkor[i] = elPuanlari[i];
-            botToplamSkor[i] += elPuanlari[i];
+            toplamSkor = skorYon.OyuncuToplamPuanlari[0];
+            for (int i = 1; i < 4; i++)
+            {
+                botElSkor[i] = elPuanlari[i];
+                botToplamSkor[i] = skorYon.OyuncuToplamPuanlari[i];
+            }
+        }
+        else
+        {
+            toplamSkor += elPuanlari[0];
+            for (int i = 1; i < 4; i++)
+            {
+                botElSkor[i] = elPuanlari[i];
+                botToplamSkor[i] += elPuanlari[i];
+            }
         }
 
         if (altYazi != null && !string.IsNullOrEmpty(ozetSatir))
-            altYazi.text = ozetSatir;
-
-        if (senYazi != null)
-            senYazi.text = (sonSenElPuani >= 0 ? "+" : "") + sonSenElPuani;
-
-        if (alinanYazi != null)
-            alinanYazi.text = (elPuanlari[0] >= 0 ? "+" : "") + elPuanlari[0];
-
-        if (toplamYazi != null)
-            toplamYazi.text = toplamSkor.ToString();
+            altYazi.text = ozetSatir.Split('\n')[0];
 
         BotIsimleriniYaz();
-        BotSatirlariniYaz(1, sagBotElYazi, sagBotToplamYazi);
-        BotSatirlariniYaz(2, karsiBotElYazi, karsiBotToplamYazi);
-        BotSatirlariniYaz(3, solBotElYazi, solBotToplamYazi);
-
         Yenile();
+    }
+
+    public void MacBittiDurumunuUygula(bool macBitti, string kazananEtiketi = "")
+    {
+        macBittiAktif = macBitti;
+        ElSayisiniGuncelle();
+
+        if (devamBtnYazi != null)
+            devamBtnYazi.text = macBitti ? "YENİ MAÇ" : "DEVAM ET »";
+
+        if (macBitti && altYazi != null)
+            altYazi.text = string.IsNullOrEmpty(kazananEtiketi)
+                ? "MAÇ BİTTİ"
+                : $"MAÇ BİTTİ — Kazanan: {kazananEtiketi}";
     }
 
     void BotSatirlariniYaz(int index, TMP_Text elTxt, TMP_Text toplamTxt)
     {
         if (elTxt != null)
-            elTxt.text = (botElSkor[index] >= 0 ? "+" : "") + botElSkor[index];
+            elTxt.text = Mathf.Abs(botElSkor[index]).ToString();
         if (toplamTxt != null)
-            toplamTxt.text = "TOPLAM: " + botToplamSkor[index];
+            toplamTxt.text = $"TOPLAM: {Mathf.Abs(botToplamSkor[index])}";
     }
 
     public void Goster(string sebep, int alinanPuan = 0)
     {
+        bool duzOkey = DuzOkeyAktifMi();
         bool skorUygulandi = manuelSkorAktif;
 
-        if (!skorUygulandi)
+        AcilisSayilariniHesapla();
+
+        if (duzOkey)
         {
-            toplamSkor += alinanPuan;
-            if (alinanYazi != null) alinanYazi.text = (alinanPuan >= 0 ? "+" : "") + alinanPuan;
+            var dYon = DuzOkeyYoneticisi.Instance;
+            int dusulen = dYon != null ? dYon.sonDusenPuan : Mathf.Abs(alinanPuan);
+            int kalanSen = dYon != null && dYon.oyuncuPuanlari.Length > 0 ? dYon.oyuncuPuanlari[0] : 10;
+
+            if (alinanYazi != null) alinanYazi.text = dusulen > 0 ? "-" + dusulen : "0";
+            if (senYazi != null) senYazi.text = kalanSen.ToString();
+            if (toplamYazi != null) toplamYazi.text = kalanSen.ToString();
+        }
+        else if (!skorUygulandi)
+        {
+            var skorYon = SkorPaneli101.Instance;
+            if (skorYon != null && skorYon.OyuncuToplamPuanlari != null && skorYon.OyuncuToplamPuanlari.Length >= 4)
+            {
+                toplamSkor = skorYon.OyuncuToplamPuanlari[0];
+                sonSenElPuani = skorYon.SonElPuanlari != null && skorYon.SonElPuanlari.Length > 0
+                    ? skorYon.SonElPuanlari[0]
+                    : alinanPuan;
+                for (int i = 1; i < 4; i++)
+                {
+                    botToplamSkor[i] = skorYon.OyuncuToplamPuanlari[i];
+                    botElSkor[i] = skorYon.SonElPuanlari != null && skorYon.SonElPuanlari.Length > i
+                        ? skorYon.SonElPuanlari[i]
+                        : 0;
+                }
+            }
+            else
+            {
+                sonSenElPuani = alinanPuan;
+                toplamSkor += alinanPuan;
+            }
         }
 
-        if (altYazi != null && !string.IsNullOrEmpty(sebep))
-        {
-            string tekSatir = sebep.Split('\n')[0];
-            altYazi.text = tekSatir;
-        }
+        if (altYazi != null && !string.IsNullOrEmpty(sebep) && !macBittiAktif)
+            altYazi.text = sebep.Split('\n')[0];
 
         BotIsimleriniYaz();
         Yenile();
@@ -335,57 +497,65 @@ public class ElBittiPaneli : MonoBehaviour
 
     public void Yenile()
     {
-        bool actiMi = GameRules.Instance != null && GameRules.Instance.oyuncuActiMi;
-        if (senYazi != null && !manuelSkorAktif) senYazi.text = actiMi ? "101" : "0";
-        if (toplamYazi != null) toplamYazi.text = toplamSkor.ToString();
-        if (acilisYazi != null) acilisYazi.text = actiMi ? "VAR" : "YOK";
-        float gecen = Mathf.Max(0f, Time.unscaledTime - baslangicZamani);
-        if (sureYazi != null) sureYazi.text = $"{Mathf.FloorToInt(gecen / 60f):00}:{Mathf.FloorToInt(gecen % 60f):00}";
-        if (!manuelSkorAktif) BotSkorlariniYaz();
-    }
+        ElSayisiniGuncelle();
+        AcilisSayilariniHesapla();
 
-    void BotSkorlariniYaz()
-    {
-        int? sag = null, karsi = null, sol = null;
-        var bulunanlar = new List<string>();
-
-        foreach (var mb in FindObjectsOfType<MonoBehaviour>())
+        if (DuzOkeyAktifMi())
         {
-            if (mb == null || mb == this) continue;
-            foreach (var alan in mb.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
-            {
-                string ad = alan.Name.ToLower();
-                if (!ad.Contains("skor") && !ad.Contains("puan")) continue;
+            var dYon = DuzOkeyYoneticisi.Instance;
+            int[] puanlar = dYon != null ? dYon.oyuncuPuanlari : new int[] { 10, 10, 10, 10 };
 
-                if (alan.FieldType == typeof(int[]))
+            if (senYazi != null) senYazi.text = puanlar[0].ToString();
+            if (toplamYazi != null) toplamYazi.text = puanlar[0].ToString();
+            if (acilisYazi != null) acilisYazi.text = "YOK";
+            if (modYazi != null) modYazi.text = "DÜZ OKEY";
+
+            if (sagBotElYazi != null) sagBotElYazi.text = dYon != null && dYon.sonKazananIndex == 1 ? "-" + dYon.sonDusenPuan : "0";
+            if (sagBotToplamYazi != null) sagBotToplamYazi.text = "KALAN: " + puanlar[1];
+
+            if (karsiBotElYazi != null) karsiBotElYazi.text = dYon != null && dYon.sonKazananIndex == 2 ? "-" + dYon.sonDusenPuan : "0";
+            if (karsiBotToplamYazi != null) karsiBotToplamYazi.text = "KALAN: " + puanlar[2];
+
+            if (solBotElYazi != null) solBotElYazi.text = dYon != null && dYon.sonKazananIndex == 3 ? "-" + dYon.sonDusenPuan : "0";
+            if (solBotToplamYazi != null) solBotToplamYazi.text = "KALAN: " + puanlar[3];
+        }
+        else
+        {
+            var skorYon = SkorPaneli101.Instance;
+            if (skorYon != null && skorYon.OyuncuToplamPuanlari != null && skorYon.OyuncuToplamPuanlari.Length >= 4)
+            {
+                toplamSkor = skorYon.OyuncuToplamPuanlari[0];
+                for (int i = 1; i < 4; i++)
+                    botToplamSkor[i] = skorYon.OyuncuToplamPuanlari[i];
+
+                if (skorYon.SonElPuanlari != null && skorYon.SonElPuanlari.Length >= 4)
                 {
-                    int[] dizi = (int[])alan.GetValue(mb);
-                    if (dizi != null && dizi.Length >= 4)
-                    {
-                        bulunanlar.Add(mb.GetType().Name + "." + alan.Name + "=[" + string.Join(",", dizi) + "]");
-                        if (sag == null) { sag = dizi[1]; karsi = dizi[2]; sol = dizi[3]; }
-                    }
-                }
-                else if (alan.FieldType == typeof(List<int>))
-                {
-                    var liste = (List<int>)alan.GetValue(mb);
-                    if (liste != null && liste.Count >= 4)
-                    {
-                        bulunanlar.Add(mb.GetType().Name + "." + alan.Name + "=[" + string.Join(",", liste) + "]");
-                        if (sag == null) { sag = liste[1]; karsi = liste[2]; sol = liste[3]; }
-                    }
+                    sonSenElPuani = skorYon.SonElPuanlari[0];
+                    for (int i = 1; i < 4; i++)
+                        botElSkor[i] = skorYon.SonElPuanlari[i];
                 }
             }
+
+            bool actiMi = oyuncuAcilisSayilari[0] > 0 || (GameRules.Instance != null && GameRules.Instance.oyuncuActiMi);
+            int senGosterim = Mathf.Abs(sonSenElPuani);
+            if (senYazi != null)
+                senYazi.text = senGosterim.ToString();
+            if (alinanYazi != null)
+                alinanYazi.text = senGosterim.ToString();
+            if (toplamYazi != null)
+                toplamYazi.text = Mathf.Abs(toplamSkor).ToString();
+            if (acilisYazi != null)
+                acilisYazi.text = actiMi ? "VAR" : "YOK";
+            if (modYazi != null)
+                modYazi.text = "101";
+
+            BotSatirlariniYaz(1, sagBotElYazi, sagBotToplamYazi);
+            BotSatirlariniYaz(2, karsiBotElYazi, karsiBotToplamYazi);
+            BotSatirlariniYaz(3, solBotElYazi, solBotToplamYazi);
         }
 
-        if (sag.HasValue) botToplamSkor[1] = sag.Value;
-        if (karsi.HasValue) botToplamSkor[2] = karsi.Value;
-        if (sol.HasValue) botToplamSkor[3] = sol.Value;
-
-        Debug.Log("[ElBittiPaneli] Bulunan skorlar: " + string.Join(" | ", bulunanlar));
-        BotSatirlariniYaz(1, sagBotElYazi, sagBotToplamYazi);
-        BotSatirlariniYaz(2, karsiBotElYazi, karsiBotToplamYazi);
-        BotSatirlariniYaz(3, solBotElYazi, solBotToplamYazi);
+        float gecen = Mathf.Max(0f, Time.unscaledTime - baslangicZamani);
+        if (sureYazi != null) sureYazi.text = $"{Mathf.FloorToInt(gecen / 60f):00}:{Mathf.FloorToInt(gecen % 60f):00}";
     }
 
     public void DevamEt()
@@ -396,6 +566,32 @@ public class ElBittiPaneli : MonoBehaviour
 
         if (panelKok != null) panelKok.SetActive(false);
 
+        if (macBittiAktif)
+        {
+            macBittiAktif = false;
+            if (devamBtnYazi != null) devamBtnYazi.text = "DEVAM ET »";
+
+            toplamSkor = 0;
+            sonSenElPuani = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                botElSkor[i] = 0;
+                botToplamSkor[i] = 0;
+                oyuncuAcilisSayilari[i] = 0;
+            }
+
+            if (SkorPaneli101.Instance != null)
+                SkorPaneli101.Instance.YeniMacBaslat();
+            else if (OyunModuYonetici.Instance != null)
+                OyunModuYonetici.Instance.YeniMaciSifirla();
+
+            PlayerPrefs.DeleteKey(IlkBaslayanPrefsKey);
+            PlayerPrefs.Save();
+
+            YeniElKurulumRunner.Baslat(SceneManager.GetActiveScene().buildIndex, yeniMac: true);
+            return;
+        }
+
         int mevcutBaslayan = GameRules.Instance != null
             ? Mathf.Clamp(GameRules.Instance.ilkBaslayanOyuncuIndex, 0, 3)
             : PlayerPrefs.GetInt(IlkBaslayanPrefsKey, 0);
@@ -403,16 +599,19 @@ public class ElBittiPaneli : MonoBehaviour
         PlayerPrefs.SetInt(IlkBaslayanPrefsKey, sonrakiBaslayan);
         PlayerPrefs.Save();
 
-        YeniElKurulumRunner.Baslat(SceneManager.GetActiveScene().buildIndex);
+        YeniElKurulumRunner.Baslat(SceneManager.GetActiveScene().buildIndex, yeniMac: false);
     }
+
     public class YeniElKurulumRunner : MonoBehaviour
     {
         private static YeniElKurulumRunner instance;
         private static int hedefBuildIndex;
+        private static bool yeniMacIstendi;
 
-        public static void Baslat(int buildIndex)
+        public static void Baslat(int buildIndex, bool yeniMac = false)
         {
             hedefBuildIndex = buildIndex;
+            yeniMacIstendi = yeniMac;
 
             if (instance == null)
             {
@@ -446,6 +645,14 @@ public class ElBittiPaneli : MonoBehaviour
 
             Time.timeScale = 1f;
 
+            if (yeniMacIstendi)
+            {
+                if (OyunModuYonetici.Instance != null)
+                    OyunModuYonetici.Instance.YeniMaciSifirla();
+                if (SkorPaneli101.Instance != null)
+                    SkorPaneli101.Instance.ToplamPuanlariSifirla();
+            }
+
             if (SeriAcici.Instance != null) SeriAcici.Instance.acilanPerler.Clear();
             if (CiftAcici.Instance != null) CiftAcici.Instance.acilanCiftler.Clear();
             if (GameRules.Instance != null && GameRules.Instance.masadakiPerler != null)
@@ -463,42 +670,18 @@ public class ElBittiPaneli : MonoBehaviour
                 masa.TaslariDagit106();
 
             if (ElBittiPaneli.Instance != null)
+            {
                 ElBittiPaneli.Instance.gecisYapiliyor = false;
+                ElBittiPaneli.Instance.ElSayisiniGuncelle();
+            }
 
+            if (SkorTablosuButonu.Instance != null)
+                SkorTablosuButonu.Instance.VerileriYenile();
+
+            yeniMacIstendi = false;
             Destroy(gameObject);
             instance = null;
         }
-    }
-
-    private void YeniSahneDagitiminiTetikle(Scene scene, LoadSceneMode mode)
-    {
-        SceneManager.sceneLoaded -= YeniSahneDagitiminiTetikle;
-        StartCoroutine(YeniElKurulumuCoroutine());
-    }
-
-    private IEnumerator YeniElKurulumuCoroutine()
-    {
-        yield return null;
-        yield return new WaitForEndOfFrame();
-
-        gecisYapiliyor = false;
-        Time.timeScale = 1f;
-
-        if (SeriAcici.Instance != null) SeriAcici.Instance.acilanPerler.Clear();
-        if (CiftAcici.Instance != null) CiftAcici.Instance.acilanCiftler.Clear();
-        if (GameRules.Instance != null && GameRules.Instance.masadakiPerler != null)
-            GameRules.Instance.masadakiPerler.Clear();
-
-        foreach (var alan in FindObjectsOfType<AtmaAlani>(true))
-        {
-            if (alan == null) continue;
-            for (int c = alan.transform.childCount - 1; c >= 0; c--)
-                Destroy(alan.transform.GetChild(c).gameObject);
-        }
-
-        var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
-        if (masa != null)
-            masa.TaslariDagit106();
     }
 
     public void AnaMenu()

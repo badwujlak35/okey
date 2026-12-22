@@ -91,15 +91,64 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
             YandanAlmaYoneticisi.Instance.TurBittiDurumuTemizle();
         }
 
+        bool elBitti = false;
+        if (ElBitmeYoneticisi.Instance != null)
+        {
+            Transform alanRef = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.benimAlan : null;
+            int kalanEldeki = KalanAtilmamisTasSayisi(tile, alanRef);
+            bool duzAktif = DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi();
+
+            Debug.Log($"[DUZ_BITIS_DEBUG] aktif={duzAktif} kalan={kalanEldeki} elBitti={ElBitmeYoneticisi.Instance.elBittiMi} basladi={GameRules.oyunBasladi}");
+
+            ElBitmeYoneticisi.Instance.OyuncuTasAttiKontrol(0, alanRef);
+
+            if (!ElBitmeYoneticisi.Instance.elBittiMi && duzAktif && kalanEldeki <= 0)
+            {
+                bool ciftBitis = CiftAcici.Instance != null && CiftAcici.Instance.ciftAcildiMi;
+                ElBitmeYoneticisi.Instance.DuzOkeyBitisiniTetikle(0, ciftBitis, false, tile);
+            }
+
+            elBitti = ElBitmeYoneticisi.Instance.elBittiMi;
+        }
+
         if (GameRules.Instance != null)
         {
             GameRules.Instance.OyuncuAtti();
-            if (ElBitmeYoneticisi.Instance != null)
-                ElBitmeYoneticisi.Instance.OyuncuTasAttiKontrol(0, MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.benimAlan : null);
-            GameRules.Instance.SiraGecti();
+            if (!elBitti)
+                GameRules.Instance.SiraGecti();
         }
 
         return true;
+    }
+
+    int KalanAtilmamisTasSayisi(Tile sonAtilan, Transform alanRef)
+    {
+        if (MasaYoneticisi.Instance == null) return 1;
+
+        int kalan = 0;
+        var taslar = MasaYoneticisi.Instance.EldekiTaslariAl();
+        if (taslar != null)
+        {
+            for (int i = 0; i < taslar.Count; i++)
+            {
+                var t = taslar[i];
+                if (t == null || t == sonAtilan || !t.enabled || !t.gameObject.activeInHierarchy || t.atildi) continue;
+                kalan++;
+            }
+        }
+
+        if (kalan == 0 && alanRef != null)
+        {
+            var cocukTaslar = alanRef.GetComponentsInChildren<Tile>(false);
+            for (int i = 0; i < cocukTaslar.Length; i++)
+            {
+                var t = cocukTaslar[i];
+                if (t == null || t == sonAtilan || t.atildi) continue;
+                kalan++;
+            }
+        }
+
+        return kalan;
     }
 
     public void BotTasiBirak(Tile tile)

@@ -28,7 +28,31 @@ public class MasaYoneticisi : MonoBehaviour
     public Color botTasArkasi = new Color(0.05f, 0.45f, 0.25f, 1f);
 
     void Awake() { if (Instance != null && Instance != this) { Destroy(gameObject); return; } Instance = this; }
-    void Start() { SlotlariOlustur(); NeonIstakaYap(); TaslariDagit106(); }
+    void Start() { SlotlariOlustur(); NeonIstakaYap(); TaslariDagit106(); ModButonGorunurlugunuAyarla(); }
+
+    bool DuzOkeyModuAktifMi()
+    {
+        return DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi();
+    }
+
+    void ModButonGorunurlugunuAyarla()
+    {
+        bool duzOkey = DuzOkeyModuAktifMi();
+        string[] okey101ButonAdlari = { "Btn_SeriAc", "Btn_CiftAc", "Btn_SeriIsle", "Btn_CiftIsle" };
+
+        foreach (var btn in FindObjectsOfType<Button>(true))
+        {
+            if (btn == null) continue;
+            for (int i = 0; i < okey101ButonAdlari.Length; i++)
+            {
+                if (btn.name.Equals(okey101ButonAdlari[i], StringComparison.OrdinalIgnoreCase))
+                {
+                    btn.gameObject.SetActive(!duzOkey);
+                    break;
+                }
+            }
+        }
+    }
 
     public void TasCekildi()
     {
@@ -46,6 +70,7 @@ public class MasaYoneticisi : MonoBehaviour
 
     public bool SeriAcabilirMi(int gerekliMinimumTas = 22)
     {
+        if (DuzOkeyModuAktifMi()) return false;
         bool cekmisSayilir = oyuncuTasCektiMi || (GameRules.Instance != null && GameRules.Instance.ilkTurAtmaZorunlu);
         if (!cekmisSayilir) { Debug.LogWarning("Tas cekmeden seri acamazsin! Once yerden veya yandan tas cek."); return false; }
         int eldekiTasSayisi = EldekiTaslariAl().Count;
@@ -53,7 +78,7 @@ public class MasaYoneticisi : MonoBehaviour
         return true;
     }
 
-    public void SeriAcButonuTiklandi() { if (!SeriAcabilirMi(22)) return; elAcildiMi = true; Debug.Log("Tas cekme kontrolu gecti, seri acma islemi baslatildi."); }
+    public void SeriAcButonuTiklandi() { if (DuzOkeyModuAktifMi()) return; if (!SeriAcabilirMi(22)) return; elAcildiMi = true; Debug.Log("Tas cekme kontrolu gecti, seri acma islemi baslatildi."); }
 
     void OkeyiBelirle(int gSayi, int gRenk)
     {
@@ -195,14 +220,27 @@ public class MasaYoneticisi : MonoBehaviour
         if (GostergeYeri.Instance != null) GostergeYeri.Instance.GostergeBelirle(gostergeTas.Item1, gostergeTas.Item2);
 
         int ilkBaslayan = GameRules.Instance != null ? Mathf.Clamp(GameRules.Instance.ilkBaslayanOyuncuIndex, 0, 3) : 0;
-        int oyuncuAdet = (ilkBaslayan == 0) ? 22 : 21;
-        int sagAdet = (ilkBaslayan == 1) ? 22 : 21;
-        int karsiAdet = (ilkBaslayan == 2) ? 22 : 21;
-        int solAdet = (ilkBaslayan == 3) ? 22 : 21;
+        int oyuncuAdet, sagAdet, karsiAdet, solAdet;
+
+        if (DuzOkeyModuAktifMi())
+        {
+            DuzOkeyYoneticisi.Instance.BaslangicAdetleriniAl(ilkBaslayan, out int baslayanAdet, out int digerAdet);
+            oyuncuAdet = (ilkBaslayan == 0) ? baslayanAdet : digerAdet;
+            sagAdet = (ilkBaslayan == 1) ? baslayanAdet : digerAdet;
+            karsiAdet = (ilkBaslayan == 2) ? baslayanAdet : digerAdet;
+            solAdet = (ilkBaslayan == 3) ? baslayanAdet : digerAdet;
+        }
+        else
+        {
+            oyuncuAdet = (ilkBaslayan == 0) ? 22 : 21;
+            sagAdet = (ilkBaslayan == 1) ? 22 : 21;
+            karsiAdet = (ilkBaslayan == 2) ? 22 : 21;
+            solAdet = (ilkBaslayan == 3) ? 22 : 21;
+        }
 
         var kalanHavuz = new List<Tuple<int, int>>(tumTaslar);
         List<Tuple<int, int>> oyuncuEli;
-        if (testIcinIyiElVer) oyuncuEli = TestIcinHazirElOlustur(kalanHavuz, oyuncuAdet);
+        if (testIcinIyiElVer && !DuzOkeyModuAktifMi()) oyuncuEli = TestIcinHazirElOlustur(kalanHavuz, oyuncuAdet);
         else { oyuncuEli = new List<Tuple<int, int>>(); for (int i = 0; i < oyuncuAdet && kalanHavuz.Count > 0; i++) { oyuncuEli.Add(kalanHavuz[0]); kalanHavuz.RemoveAt(0); } }
 
         Vector2 tasBoyutu = new Vector2(104f, 134f);
@@ -257,7 +295,8 @@ public class MasaYoneticisi : MonoBehaviour
         BotIstakasiniDuzenle(solAlan, false);
         BotIstakasiniDuzenle(sagAlan, false);
         NeonIstakaYap();
-        Debug.Log($"106 tas dagitildi! Baslayan: {ilkBaslayan} (22 tas) | Deste: {kalanList.Count}");
+        ModButonGorunurlugunuAyarla();
+        Debug.Log($"106 tas dagitildi! Baslayan: {ilkBaslayan} (Adet: {oyuncuAdet}) | Deste: {kalanList.Count}");
     }
 
     public void BotTasiOlustur(Transform alan, int sayi, int renk)

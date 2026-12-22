@@ -295,7 +295,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 710, y: -10}
+  m_AnchoredPosition: {x: 710, y: 0}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &132884708
@@ -1354,7 +1354,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 400, y: -10}
+  m_AnchoredPosition: {x: 400, y: 0}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &587361070
@@ -1812,6 +1812,8 @@ GameObject:
   - component: {fileID: 737585875}
   - component: {fileID: 737585876}
   - component: {fileID: 737585877}
+  - component: {fileID: 737585878}
+  - component: {fileID: 737585879}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1868,7 +1870,7 @@ MonoBehaviour:
   slotlar: []
   oyuncuTasCektiMi: 0
   elAcildiMi: 0
-  testIcinIyiElVer: 0
+  testIcinIyiElVer: 1
   gostergeSayi: 0
   gostergeRenk: 0
   okeySayi: 0
@@ -2076,6 +2078,8 @@ MonoBehaviour:
   bitenOyuncuIndex: -1
   bitenOyuncuAdi: 
   bitmeTuru: 0
+  duzOkeyCiftBitisi: 0
+  duzOkeyGostergeBitisi: 0
   otomatikPanelOlustur: 1
   bitisPaneli: {fileID: 0}
   bitisBilgiYazisi: {fileID: 0}
@@ -2215,6 +2219,42 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KatlamaliAyarPanelBaglantisi
   katlamaliToggle: {fileID: 0}
   durumYazisi: {fileID: 0}
+--- !u!114 &737585878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b32b87a7f60b114ea5f80e5ef0b591b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DuzOkeyYoneticisi
+  baslangicPuani: 10
+  oyuncuPuanlari: 0a0000000a0000000a0000000a000000i
+  sonBitisTipi: 0
+  sonDusenPuan: 0
+  sonKazananIndex: -1
+--- !u!114 &737585879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737585855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6873a441ad4c72147beef7caccb376c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkorTablosuButonu
+  kaymaHizi: 14
+  varsayilanGenislik: 140
+  varsayilanYukseklik: 58
+  panelYuksekligi: 520
+  yanBosluk: 28
+  menuSolBoslugu: 12
+  overlaySortingOrder: 250
 --- !u!1 &741085368
 GameObject:
   m_ObjectHideFlags: 0
@@ -2523,6 +2563,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6552b09cab4313e4299c052fe583e065, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SeriDizButonu
+  acikPerlerdenOduncAl: 1
+  ciftleriDeDegerlendir: 0
 --- !u!1 &950188321
 GameObject:
   m_ObjectHideFlags: 0
@@ -3146,7 +3188,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 555, y: -10}
+  m_AnchoredPosition: {x: 555, y: 0}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1227969037
@@ -3280,7 +3322,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 865, y: -10}
+  m_AnchoredPosition: {x: 865, y: 0}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1233648146
