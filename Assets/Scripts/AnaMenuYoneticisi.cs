@@ -82,7 +82,7 @@ public class AnaMenuYoneticisi : MonoBehaviour
         float ayarY0 = 0.195f, ayarY1 = 0.335f;
         float kuralY0 = 0.055f, kuralY1 = 0.19f;
 
-        ResimliButonYap(safeArea.transform, "ButonOyna", new Vector2(solX, oynaY0), new Vector2(sagX, oynaY1), () => SceneManager.LoadScene(oyunSahneAdi));
+        ResimliButonYap(safeArea.transform, "ButonOyna", new Vector2(solX, oynaY0), new Vector2(sagX, oynaY1), OyunuTemizBaslat);
         ResimliButonYap(safeArea.transform, "ButonAyarlar", new Vector2(solX, ayarY0), new Vector2(sagX, ayarY1), () => { ayarPaneli.SetActive(true); ModSenkronUIGuncelle(); });
         ResimliButonYap(safeArea.transform, "ButonKurallar", new Vector2(solX, kuralY0), new Vector2(sagX, kuralY1), () => Debug.Log("Kurallar"));
 
@@ -113,48 +113,26 @@ public class AnaMenuYoneticisi : MonoBehaviour
 
         ButonYap(ayarPaneli.transform, "Geri", new Vector2(0.42f, 0.03f), new Vector2(0.58f, 0.105f), "← GERİ", altin, Color.black, 25, () => ayarPaneli.SetActive(false));
 
-        OyunModuYoneticisineBagla();
         ModSenkronUIGuncelle();
         ayarPaneli.SetActive(false);
     }
 
-    private void OyunModuYoneticisineBagla()
+    private void OyunuTemizBaslat()
     {
-        var yonetici = OyunModuYonetici.Instance ?? FindFirstObjectByType<OyunModuYonetici>(FindObjectsInactive.Include);
-        if (yonetici == null) return;
-
-        Button[] duzDizisi = ListedenButonDizisi(duzElButonlari);
-        Button[] okey101Dizisi = ListedenButonDizisi(okey101ElButonlari);
-
-        Button katlamaliBtn = katlamaliButonlari.Count > 0 && katlamaliButonlari[0] != null
-            ? katlamaliButonlari[0].GetComponent<Button>() : null;
-        Button katlamasizBtn = katlamaliButonlari.Count > 1 && katlamaliButonlari[1] != null
-            ? katlamaliButonlari[1].GetComponent<Button>() : null;
-
-        yonetici.AyarlarPaneliniBagla(
-            panelKok: ayarPaneli.transform,
-            duzButonlar: duzDizisi,
-            duzDegerler: new[] { 5, 10, 15, 20 },
-            okey101Butonlar: okey101Dizisi,
-            okey101Degerler: new[] { 3, 7, 11 },
-            renkli: renkliAcikButon,
-            renksiz: renksizAcikButon,
-            katlamali: katlamaliBtn,
-            katlamasiz: katlamasizBtn,
-            katlamaliGrup: katlamaliSatirGrubu
-        );
-    }
-
-    private static Button[] ListedenButonDizisi(List<GameObject> liste)
-    {
-        var sonuc = new List<Button>();
-        for (int i = 0; i < liste.Count; i++)
+        for (int i = 0; i < 4; i++)
         {
-            if (liste[i] == null) continue;
-            var btn = liste[i].GetComponent<Button>();
-            if (btn != null) sonuc.Add(btn);
+            PlayerPrefs.DeleteKey("PanelSkor_" + i);
+            PlayerPrefs.DeleteKey("Renkli101_MacToplam_" + i);
+            PlayerPrefs.DeleteKey("MacToplamSkor_" + i);
         }
-        return sonuc.ToArray();
+        PlayerPrefs.DeleteKey("PanelOynananEl");
+        PlayerPrefs.DeleteKey("PanelSonIslenenEl");
+        PlayerPrefs.DeleteKey("Renkli101_MacToplam_El");
+        PlayerPrefs.DeleteKey("Renkli101_OynananEl");
+        PlayerPrefs.DeleteKey("Renkli101_IlkBaslayanIndex");
+        PlayerPrefs.Save();
+
+        SceneManager.LoadScene(oyunSahneAdi);
     }
 
     void ButonSusle(GameObject obj, float cerceveKalinligi, bool icParlama)

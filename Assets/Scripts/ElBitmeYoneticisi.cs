@@ -19,6 +19,8 @@ public class ElBitmeYoneticisi : MonoBehaviour
     public int bitenOyuncuIndex = -1; // 0: Oyuncu, 1: Sag, 2: Karsi, 3: Sol
     public string bitenOyuncuAdi = "";
     public BitmeTuru bitmeTuru = BitmeTuru.Yok;
+    public bool sonBitmeOkeyleMi = false;
+    public bool sonBitmeCiftleMi = false;
 
     [Header("Duz Okey Bitis Ayarlari")]
     public bool duzOkeyCiftBitisi = false;
@@ -73,6 +75,8 @@ public class ElBitmeYoneticisi : MonoBehaviour
         bitenOyuncuIndex = -1;
         bitenOyuncuAdi = "";
         bitmeTuru = BitmeTuru.Yok;
+        sonBitmeOkeyleMi = false;
+        sonBitmeCiftleMi = false;
         duzOkeyCiftBitisi = false;
         duzOkeyGostergeBitisi = false;
         buTurAcmaYapanlar.Clear();
@@ -173,8 +177,83 @@ public class ElBitmeYoneticisi : MonoBehaviour
                 ? BitmeTuru.EldenBitme
                 : BitmeTuru.NormalBitme;
 
-            BitmeyiTetikle(oyuncuIndex, OyuncuAdiniGetir(oyuncuIndex, alan), tur);
+            bool okeyleMi = tur == BitmeTuru.EldenBitme && EldenOkeyleBitirildiMi(oyuncuIndex, alan, null);
+            bool ciftleMi = tur != BitmeTuru.EldenBitme && OyuncuCiftleBitirdiMi(oyuncuIndex);
+            BitmeyiTetikle(oyuncuIndex, OyuncuAdiniGetir(oyuncuIndex, alan), tur, null, okeyleMi, ciftleMi);
         }
+    }
+
+    bool OyuncuCiftleBitirdiMi(int oyuncuIndex)
+    {
+        if (oyuncuIndex < 0 || oyuncuIndex >= 4 || GameRules.Instance == null)
+            return false;
+
+        var bot = FindObjectsOfType<BotAI>(true);
+        if (oyuncuIndex > 0)
+        {
+            foreach (var b in bot)
+            {
+                if (b == null || b.botAlan == null) continue;
+                string ad = b.botAlan.name.ToLower();
+                if ((oyuncuIndex == 1 && ad.Contains("sag")) ||
+                    (oyuncuIndex == 2 && ad.Contains("karsi")) ||
+                    (oyuncuIndex == 3 && ad.Contains("sol")))
+                {
+                    if (b.botCiftActiMi) return true;
+                }
+            }
+        }
+
+        if (GameRules.Instance.masadakiPerler != null)
+        {
+            bool oyuncuCiftGrubuVar = false;
+            bool oyuncuSeriGrubuVar = false;
+            foreach (var grup in GameRules.Instance.masadakiPerler)
+            {
+                if (grup == null || grup.acanOyuncuIndex != oyuncuIndex) continue;
+                if (grup.tur == PerTuru.Cift) oyuncuCiftGrubuVar = true;
+                else if (grup.tur == PerTuru.Seri) oyuncuSeriGrubuVar = true;
+            }
+            if (oyuncuCiftGrubuVar && !oyuncuSeriGrubuVar)
+                return true;
+        }
+
+        return false;
+    }
+
+    bool EldenOkeyleBitirildiMi(int oyuncuIndex, Transform alan, Tile bitenTas)
+    {
+        if (bitenTas != null && TasOkeyMi(bitenTas))
+            return true;
+
+        if (oyuncuIndex == 0 && MasaYoneticisi.Instance != null)
+        {
+            foreach (var t in MasaYoneticisi.Instance.EldekiTaslariAl())
+            {
+                if (t != null && t.enabled && t.gameObject.activeInHierarchy && !t.atildi && TasOkeyMi(t))
+                    return true;
+            }
+            return false;
+        }
+
+        if (alan != null)
+        {
+            foreach (var t in alan.GetComponentsInChildren<Tile>(true))
+            {
+                if (t != null && t.gameObject.activeInHierarchy && !t.atildi && TasOkeyMi(t))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool TasOkeyMi(Tile t)
+    {
+        if (t == null || t.sahteOkeyMi) return false;
+        if (t.okeyMi) return true;
+        var masa = MasaYoneticisi.Instance;
+        return masa != null && masa.okeySayi > 0 && t.sayi == masa.okeySayi && t.renk == masa.okeyRenk;
     }
 
     bool DuzOkey14TasGecerliMi(int oyuncuIndex, Transform alan, out bool ciftBitisMi)
@@ -303,7 +382,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
         if (elBittiMi) return;
         duzOkeyCiftBitisi = ciftBitisMi;
         duzOkeyGostergeBitisi = gostergeBitisiMi;
-        BitmeyiTetikle(kazananIndex, OyuncuAdiniGetir(kazananIndex, null), BitmeTuru.NormalBitme, bitenTas);
+        BitmeyiTetikle(kazananIndex, OyuncuAdiniGetir(kazananIndex, null), BitmeTuru.NormalBitme, bitenTas, false, false);
     }
 
     int AtilanTasSayisiniSay()
@@ -354,7 +433,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
 
         desteBitisTetiklendi = true;
         sonTasCekildiBekleniyor = false;
-        BitmeyiTetikle(-1, "Deste", BitmeTuru.DesteBitti);
+        BitmeyiTetikle(-1, "Deste", BitmeTuru.DesteBitti, null, false, false);
     }
 
     void DesteBittiMiKontrolEt()
@@ -439,41 +518,6 @@ public class ElBitmeYoneticisi : MonoBehaviour
         return kalanPuanlar;
     }
 
-    int[] AcmaDurumunaGoreKalanPuanHazirla(int[] elKalanPuanlari)
-    {
-        int[] sonuc = new int[4];
-        for (int i = 0; i < 4; i++)
-            sonuc[i] = elKalanPuanlari != null && i < elKalanPuanlari.Length ? Mathf.Max(0, elKalanPuanlari[i]) : 0;
-
-        bool kimseAcamadiMi = true;
-        if (GameRules.Instance != null)
-        {
-            if (GameRules.Instance.oyuncuActiMi)
-                kimseAcamadiMi = false;
-
-            if (GameRules.Instance.masadakiPerler != null)
-            {
-                for (int i = 0; i < GameRules.Instance.masadakiPerler.Count; i++)
-                {
-                    var grup = GameRules.Instance.masadakiPerler[i];
-                    if (grup != null && grup.acanOyuncuIndex >= 0 && grup.acanOyuncuIndex <= 3)
-                    {
-                        kimseAcamadiMi = false;
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (kimseAcamadiMi)
-        {
-            for (int i = 0; i < 4; i++)
-                if (sonuc[i] == 0) sonuc[i] = 1;
-        }
-
-        return sonuc;
-    }
-
     string OyuncuAdiniGetir(int oyuncuIndex, Transform alan)
     {
         if (oyuncuIndex == 0) return "Oyuncu (Sen)";
@@ -487,7 +531,13 @@ public class ElBitmeYoneticisi : MonoBehaviour
         };
     }
 
-    void BitmeyiTetikle(int oyuncuIndex, string oyuncuAdi, BitmeTuru tur, Tile bitenTas = null)
+    void BitmeyiTetikle(
+        int oyuncuIndex,
+        string oyuncuAdi,
+        BitmeTuru tur,
+        Tile bitenTas = null,
+        bool okeyleBittiMi = false,
+        bool ciftleBittiMi = false)
     {
         if (elBittiMi) return;
 
@@ -495,13 +545,17 @@ public class ElBitmeYoneticisi : MonoBehaviour
         bitenOyuncuIndex = oyuncuIndex;
         bitenOyuncuAdi = oyuncuAdi;
         bitmeTuru = tur;
+        sonBitmeOkeyleMi = okeyleBittiMi;
+        sonBitmeCiftleMi = ciftleBittiMi;
 
         if (bitisPaneli != null)
             bitisPaneli.SetActive(false);
 
         string sebep = tur switch
         {
-            BitmeTuru.EldenBitme => $"{oyuncuAdi} ELDEN BİTİRDİ!",
+            BitmeTuru.EldenBitme => okeyleBittiMi
+                ? $"{oyuncuAdi} ELDEN OKEYLE BİTİRDİ!"
+                : $"{oyuncuAdi} ELDEN BİTİRDİ!",
             BitmeTuru.NormalBitme => $"{oyuncuAdi} elindeki son taşı atarak bitirdi!",
             BitmeTuru.DesteBitti => "Ortadaki deste bitti!",
             _ => "El tamamlandı!"
@@ -563,14 +617,14 @@ public class ElBitmeYoneticisi : MonoBehaviour
         int[] netElPuanlari = null;
         if (SkorPaneli101.Instance != null)
         {
-            int[] elKalanPuanlari = AcmaDurumunaGoreKalanPuanHazirla(EldekiKalanTasPuanlariniHesapla());
-            bool desteBitti = tur == BitmeTuru.DesteBitti || oyuncuIndex < 0;
-            bool elOkey = !desteBitti && tur == BitmeTuru.EldenBitme;
-            bool ciftle = !desteBitti && CiftAcici.Instance != null && CiftAcici.Instance.acilanCiftler != null && CiftAcici.Instance.acilanCiftler.Count > 0;
-            int hesapKazanan = desteBitti ? -1 : oyuncuIndex;
+            int[] elKalanPuanlari = EldekiKalanTasPuanlariniHesapla();
+            var sonuc = Okey101PuanKurallari.Hesapla(
+                tur, oyuncuIndex, okeyleBittiMi, ciftleBittiMi, elKalanPuanlari);
 
-            panelMetni = SkorPaneli101.Instance.HesaplaVeMetinOlustur(
-                hesapKazanan, elOkey, ciftle, elKalanPuanlari, out netElPuanlari);
+            netElPuanlari = sonuc.netPuanlar;
+            panelMetni = sonuc.ozet;
+
+            SkorPaneli101.Instance.ElSkoruEkle(netElPuanlari, elSayaciniArtir: false);
         }
 
         if (ElBittiPaneli.Instance != null && netElPuanlari != null)

@@ -414,7 +414,11 @@ public class SkorTablosuButonu : MonoBehaviour
     public static void KaliciSkorlariSifirla()
     {
         for (int i = 0; i < 4; i++)
+        {
             PlayerPrefs.DeleteKey(MacSkorPrefsPrefix + i);
+            PlayerPrefs.DeleteKey("Renkli101_MacToplam_" + i);
+        }
+        PlayerPrefs.DeleteKey("Renkli101_MacToplam_El");
         PlayerPrefs.Save();
 
         var skorYon = SkorPaneli101.Instance;
@@ -432,19 +436,22 @@ public class SkorTablosuButonu : MonoBehaviour
     static int[] KaliciSkorlariOku()
     {
         int[] sonuc = new int[4];
+        var modYon = OyunModuYonetici.Instance;
         var skorYon = SkorPaneli101.Instance;
 
-        // Tek kaynak: SkorPaneli101 aktifse asla PlayerPrefs'ten geri yükleme yapma
+        int oynanan = 0;
+        if (skorYon != null) oynanan = Mathf.Max(oynanan, skorYon.OynananElSayisi);
+        if (modYon != null) oynanan = Mathf.Max(oynanan, modYon.oynananEl);
+
+        if (oynanan <= 0)
+            return sonuc;
+
         if (skorYon != null && skorYon.OyuncuToplamPuanlari != null && skorYon.OyuncuToplamPuanlari.Length >= 4)
         {
             for (int i = 0; i < 4; i++)
                 sonuc[i] = skorYon.OyuncuToplamPuanlari[i];
             return sonuc;
         }
-
-        var modYon = OyunModuYonetici.Instance;
-        if (modYon != null && modYon.oynananEl <= 0)
-            return sonuc;
 
         for (int i = 0; i < 4; i++)
             sonuc[i] = PlayerPrefs.GetInt(MacSkorPrefsPrefix + i, 0);
@@ -459,7 +466,12 @@ public class SkorTablosuButonu : MonoBehaviour
             ? modYon.renkliAktif
             : (PlayerPrefs.GetInt("RenkliMod", 1) == 1 || PlayerPrefs.GetInt("RenkliTas", 0) == 1);
         int hedefEl = modYon != null ? Mathf.Max(1, modYon.seciliElSayisi) : Mathf.Max(1, PlayerPrefs.GetInt("SeciliElSayisi", 3));
-        int oynanan = modYon != null ? modYon.oynananEl : 0;
+
+        int oynanan = 0;
+        if (SkorPaneli101.Instance != null && SkorPaneli101.Instance.OynananElSayisi > 0)
+            oynanan = SkorPaneli101.Instance.OynananElSayisi;
+        else if (modYon != null && modYon.oynananEl > 0)
+            oynanan = modYon.oynananEl;
 
         int gosterilenEl = oynanan <= 0 ? 1 : Mathf.Min(oynanan, hedefEl);
 

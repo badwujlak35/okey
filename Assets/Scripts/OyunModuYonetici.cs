@@ -68,6 +68,7 @@ public class OyunModuYonetici : MonoBehaviour
 
     private Coroutine gecikmeliGuncelleRoutine;
     private bool manuelBaglandi;
+    private static bool yeniMacSifirlaniyor;
 
     void Awake()
     {
@@ -294,12 +295,12 @@ public class OyunModuYonetici : MonoBehaviour
     public void ModuAyarla(OyunModuTipi yeniMod, int? elSayisi = null)
     {
         aktifMod = yeniMod;
-        YeniMaciSifirla();
 
         if (elSayisi.HasValue)
             seciliElSayisi = elSayisi.Value;
 
         ModIcinElSayisiniDogrula();
+        YeniMaciSifirla();
         Kaydet();
         UIGuncelle();
         KuraliSenkronla(sifirla: true);
@@ -315,11 +316,11 @@ public class OyunModuYonetici : MonoBehaviour
         if (aktifMod == OyunModuTipi.DuzOkey && DuzOkeyYoneticisi.Instance != null)
             DuzOkeyYoneticisi.Instance.MaciSifirla();
 
-        var elBitme = ElBitmeYoneticisi.Instance ?? FindFirstObjectByType<ElBitmeYoneticisi>(FindObjectsInactive.Include);
+        var elBitme = ElBitmeYoneticisi.Instance ?? FindAnyObjectByType<ElBitmeYoneticisi>(FindObjectsInactive.Include);
         if (elBitme != null)
             elBitme.YeniElBaslat();
 
-        var masa = MasaYoneticisi.Instance ?? FindFirstObjectByType<MasaYoneticisi>(FindObjectsInactive.Include);
+        var masa = MasaYoneticisi.Instance ?? FindAnyObjectByType<MasaYoneticisi>(FindObjectsInactive.Include);
         if (masa != null && masa.isActiveAndEnabled)
             masa.TaslariDagit106();
 
@@ -339,7 +340,7 @@ public class OyunModuYonetici : MonoBehaviour
 
     public void KuraliSenkronla(bool sifirla)
     {
-        var kural = KatlamaliAcmaKurali.Instance ?? FindFirstObjectByType<KatlamaliAcmaKurali>(FindObjectsInactive.Include);
+        var kural = KatlamaliAcmaKurali.Instance ?? FindAnyObjectByType<KatlamaliAcmaKurali>(FindObjectsInactive.Include);
         if (kural == null) return;
 
         if (sifirla)
@@ -350,9 +351,50 @@ public class OyunModuYonetici : MonoBehaviour
 
     public void YeniMaciSifirla()
     {
-        oynananEl = 0;
-        PlayerPrefs.SetInt(PrefKeyOynananEl, 0);
-        PlayerPrefs.Save();
+        if (yeniMacSifirlaniyor) return;
+        yeniMacSifirlaniyor = true;
+
+        try
+        {
+            oynananEl = 0;
+            PlayerPrefs.SetInt(PrefKeyOynananEl, 0);
+            PlayerPrefs.SetInt(ElBittiPaneli.PanelOynananElKey, 1);
+
+            int eskiMacId = PlayerPrefs.GetInt("PanelMacId", 1);
+            PlayerPrefs.DeleteKey($"PanelSonIslenenEl_{eskiMacId}");
+            PlayerPrefs.DeleteKey("PanelSonIslenenEl");
+            PlayerPrefs.DeleteKey(ElBittiPaneli.IlkBaslayanPrefsKey);
+            PlayerPrefs.SetInt("PanelMacId", 1);
+
+            string modEk = $"{aktifMod}_{(renkliAktif ? "R" : "S")}_{seciliElSayisi}";
+            PlayerPrefs.DeleteKey($"Renkli101_MacToplam_{modEk}_El");
+            PlayerPrefs.DeleteKey("Renkli101_MacToplam_El");
+
+            for (int i = 0; i < 4; i++)
+            {
+                PlayerPrefs.SetInt(ElBittiPaneli.PanelSkorPrefix + i, 0);
+                PlayerPrefs.DeleteKey($"Renkli101_MacToplam_{modEk}_{i}");
+                PlayerPrefs.DeleteKey($"Renkli101_MacToplam_{i}");
+                PlayerPrefs.DeleteKey($"MacToplamSkor_{i}");
+            }
+
+            PlayerPrefs.Save();
+
+            if (SkorPaneli101.Instance != null)
+            {
+                SkorPaneli101.Instance.ToplamPuanlariSifirla(macIdSifirla: false);
+            }
+
+            if (ElBittiPaneli.Instance != null)
+            {
+                ElBittiPaneli.Instance.DisaridanMacSifirla();
+                ElBittiPaneli.Instance.Yenile();
+            }
+        }
+        finally
+        {
+            yeniMacSifirlaniyor = false;
+        }
     }
 
     public void ModIcinElSayisiniDogrula()
@@ -364,8 +406,19 @@ public class OyunModuYonetici : MonoBehaviour
 
     public bool ElBittiVeMacTamamlandiMi()
     {
-        oynananEl++;
+        if (SkorPaneli101.Instance != null)
+        {
+            int panelEli = SkorPaneli101.Instance.OynananElSayisi;
+            oynananEl = panelEli > oynananEl ? panelEli : oynananEl + 1;
+        }
+        else
+        {
+            oynananEl++;
+        }
+
+        oynananEl = Mathf.Clamp(oynananEl, 1, Mathf.Max(1, seciliElSayisi));
         PlayerPrefs.SetInt(PrefKeyOynananEl, oynananEl);
+        PlayerPrefs.SetInt(ElBittiPaneli.PanelOynananElKey, oynananEl);
         PlayerPrefs.Save();
         return oynananEl >= seciliElSayisi;
     }
@@ -389,7 +442,7 @@ public class OyunModuYonetici : MonoBehaviour
         if (go != null)
             return go.transform;
 
-        Canvas[] kanvaslar = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Canvas[] kanvaslar = FindObjectsByType<Canvas>(FindObjectsInactive.Include);
         foreach (var cv in kanvaslar)
         {
             Transform[] cocuklar = cv.GetComponentsInChildren<Transform>(true);

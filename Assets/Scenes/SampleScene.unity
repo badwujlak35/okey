@@ -2078,6 +2078,8 @@ MonoBehaviour:
   bitenOyuncuIndex: -1
   bitenOyuncuAdi: 
   bitmeTuru: 0
+  sonBitmeOkeyleMi: 0
+  sonBitmeCiftleMi: 0
   duzOkeyCiftBitisi: 0
   duzOkeyGostergeBitisi: 0
   otomatikPanelOlustur: 1
@@ -2135,24 +2137,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f222d1e757a57744aa048e1866b0c40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkorPaneli101
-  aktifMod: 1
-  renkliModAktif: 0
-  testCarpani: 0
-  bitenOdulu: -101
-  acmamisCezasi: 202
-  eldeOkeyCezasi: 101
-  islekTasCezasi: 101
-  seriBaraj1: 53
-  seriOdul1: -101
-  seriBaraj2Renksiz: 57
-  seriBaraj2Renkli: 186
-  seriOdul2: -202
-  ciftKalanCarpani: 2
-  ciftBaraj1: 7
-  ciftOdul1: -101
-  ciftBaraj2: 9
-  ciftOdul2: -202
-  hedefSkorYazisi: {fileID: 0}
+  OyuncuToplamPuanlari: 00000000000000000000000000000000i
+  IslekTasSayaclari: 00000000000000000000000000000000i
+  islekTasBirlikCeza: 25
+  acilistaKaliciSkorYukle: 1
 --- !u!114 &737585875
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2563,7 +2551,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6552b09cab4313e4299c052fe583e065, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SeriDizButonu
-  acikPerlerdenOduncAl: 1
+  acikPerlerdenOduncAl: 0
   ciftleriDeDegerlendir: 0
 --- !u!1 &950188321
 GameObject:
@@ -2779,7 +2767,6 @@ GameObject:
   - component: {fileID: 1026159763}
   - component: {fileID: 1026159765}
   - component: {fileID: 1026159764}
-  - component: {fileID: 1026159766}
   - component: {fileID: 1026159767}
   m_Layer: 5
   m_Name: ' BenimAtilanAlani'
@@ -2846,18 +2833,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1026159762}
   m_CullTransparentMesh: 1
---- !u!114 &1026159766
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1026159762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 11dd9f8fcfb993847b808c62f2bd594e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TasAtmaAlani
 --- !u!114 &1026159767
 MonoBehaviour:
   m_ObjectHideFlags: 0

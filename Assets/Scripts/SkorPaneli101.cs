@@ -23,6 +23,8 @@ public class SkorPaneli101 : MonoBehaviour
 
     public event Action<int[]> OnSkorGuncellendi;
 
+    private bool macSifirlaniyor;
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -40,7 +42,9 @@ public class SkorPaneli101 : MonoBehaviour
         if (acilistaKaliciSkorYukle)
             KaliciPuanlariYukle();
         else
-            OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
+            PanelSkorlariylaSenkronla();
+
+        OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
     }
 
     void OnDestroy()
@@ -49,10 +53,51 @@ public class SkorPaneli101 : MonoBehaviour
             Instance = null;
     }
 
+    private string AktifModAnahtarEki()
+    {
+        var modYon = OyunModuYonetici.Instance;
+        if (modYon != null)
+            return $"{modYon.aktifMod}_{(modYon.renkliAktif ? "R" : "S")}_{modYon.seciliElSayisi}";
+
+        string mod = PlayerPrefs.GetString(OyunModuYonetici.PrefKeyMod, OyunModuTipi.Katlamali101.ToString());
+        int renk = PlayerPrefs.GetInt(OyunModuYonetici.PrefKeyRenkli, 1);
+        int el = PlayerPrefs.GetInt(OyunModuYonetici.PrefKeyElSayisi, 7);
+        return $"{mod}_{(renk == 1 ? "R" : "S")}_{el}";
+    }
+
+    public bool KatlamaliModAktifMi()
+    {
+        if (OyunModuYonetici.Instance != null)
+            return OyunModuYonetici.Instance.KatlamaliMi();
+
+        return PlayerPrefs.GetInt(OyunModuYonetici.PrefKeyKatlamali, 1) == 1;
+    }
+
+    public void PanelSkorlariylaSenkronla()
+    {
+        int panelEl = Mathf.Max(0, PlayerPrefs.GetInt(ElBittiPaneli.PanelOynananElKey, 0));
+        bool paneldeSkorVar = false;
+
+        for (int i = 0; i < 4; i++)
+        {
+            int pSkor = PlayerPrefs.GetInt(ElBittiPaneli.PanelSkorPrefix + i, 0);
+            if (pSkor != 0) paneldeSkorVar = true;
+            OyuncuToplamPuanlari[i] = pSkor;
+        }
+
+        if (paneldeSkorVar || panelEl > 0)
+            OynananElSayisi = panelEl;
+    }
+
     public void KaliciPuanlariYukle()
     {
-        if (!PlayerPrefs.HasKey(PrefsPrefix + "0"))
+        string ek = AktifModAnahtarEki();
+        if (!PlayerPrefs.HasKey(PrefsPrefix + ek + "_0"))
+        {
+            PanelSkorlariylaSenkronla();
+            OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
             return;
+        }
 
         bool sahneDizisiBos =
             OyuncuToplamPuanlari[0] == 0 &&
@@ -64,9 +109,9 @@ public class SkorPaneli101 : MonoBehaviour
             return;
 
         for (int i = 0; i < 4; i++)
-            OyuncuToplamPuanlari[i] = PlayerPrefs.GetInt(PrefsPrefix + i, 0);
+            OyuncuToplamPuanlari[i] = PlayerPrefs.GetInt(PrefsPrefix + ek + "_" + i, 0);
 
-        OynananElSayisi = PlayerPrefs.GetInt(PrefsPrefix + "El", 0);
+        OynananElSayisi = PlayerPrefs.GetInt(PrefsPrefix + ek + "_El", 0);
         OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
     }
 
@@ -75,10 +120,15 @@ public class SkorPaneli101 : MonoBehaviour
         if (OyuncuToplamPuanlari == null || OyuncuToplamPuanlari.Length < 4)
             return;
 
+        string ek = AktifModAnahtarEki();
         for (int i = 0; i < 4; i++)
-            PlayerPrefs.SetInt(PrefsPrefix + i, OyuncuToplamPuanlari[i]);
+        {
+            PlayerPrefs.SetInt(PrefsPrefix + ek + "_" + i, OyuncuToplamPuanlari[i]);
+            PlayerPrefs.SetInt(ElBittiPaneli.PanelSkorPrefix + i, OyuncuToplamPuanlari[i]);
+        }
 
-        PlayerPrefs.SetInt(PrefsPrefix + "El", OynananElSayisi);
+        PlayerPrefs.SetInt(PrefsPrefix + ek + "_El", OynananElSayisi);
+        // PlayerPrefs.SetInt(ElBittiPaneli.PanelOynananElKey, Mathf.Max(1, OynananElSayisi));
         PlayerPrefs.Save();
     }
 
@@ -100,6 +150,37 @@ public class SkorPaneli101 : MonoBehaviour
             return;
 
         IslekTasSayaclari[oyuncuIndex] += Mathf.Max(1, adet);
+    }
+
+    public string EldenBitmeSkoruUygula(
+        int bitenOyuncuIndex,
+        bool okeyleBittiMi,
+        out int[] netElPuanlari)
+    {
+        netElPuanlari = new int[4];
+        if (OyuncuToplamPuanlari == null || OyuncuToplamPuanlari.Length < 4)
+            OyuncuToplamPuanlari = new int[4];
+        if (SonElPuanlari == null || SonElPuanlari.Length < 4)
+            SonElPuanlari = new int[4];
+
+        int kazanan = Mathf.Clamp(bitenOyuncuIndex, 0, 3);
+        int katCarpan = KatlamaliModAktifMi() ? 1 : 1; // İstersen katlamalı sabit ceza kuralını buraya bağla
+        int kazananCeza = (okeyleBittiMi ? -404 : -202) * katCarpan;
+        int rakipCeza = (okeyleBittiMi ? 800 : 404) * katCarpan;
+
+        for (int i = 0; i < 4; i++)
+        {
+            netElPuanlari[i] = (i == kazanan) ? kazananCeza : rakipCeza;
+            SonElPuanlari[i] = netElPuanlari[i];
+            OyuncuToplamPuanlari[i] += netElPuanlari[i];
+        }
+
+        OynananElSayisi++;
+        KaliciPuanlariKaydet();
+        OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
+
+        string etiket = okeyleBittiMi ? "Elden + Okey" : "Elden Bitme";
+        return $"Bitiş: {etiket} | Sen: {(netElPuanlari[0] >= 0 ? "+" : "")}{netElPuanlari[0]}";
     }
 
     public string HesaplaVeMetinOlustur(
@@ -224,9 +305,8 @@ public class SkorPaneli101 : MonoBehaviour
             OyuncuToplamPuanlari[i] += netElPuanlari[i];
         }
 
-        OynananElSayisi++;
+        // OynananElSayisi++;
         KaliciPuanlariKaydet();
-        SkorTablosuButonu.KaliciSkorlariKaydet(OyuncuToplamPuanlari);
         OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
 
         string bitisEtiketi = desteBitti
@@ -253,7 +333,6 @@ public class SkorPaneli101 : MonoBehaviour
             OynananElSayisi++;
 
         KaliciPuanlariKaydet();
-        SkorTablosuButonu.KaliciSkorlariKaydet(OyuncuToplamPuanlari);
         OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
     }
 
@@ -272,31 +351,57 @@ public class SkorPaneli101 : MonoBehaviour
             OynananElSayisi = Mathf.Max(0, oynananEl.Value);
 
         KaliciPuanlariKaydet();
-        SkorTablosuButonu.KaliciSkorlariKaydet(OyuncuToplamPuanlari);
         OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
     }
 
-    public void ToplamPuanlariSifirla()
+    public void ToplamPuanlariSifirla() => ToplamPuanlariSifirla(true);
+
+    public void ToplamPuanlariSifirla(bool macIdSifirla)
     {
         OyuncuToplamPuanlari = new int[4];
         SonElPuanlari = new int[4];
         IslekTasSayaclari = new int[4];
         OynananElSayisi = 0;
 
-        for (int i = 0; i < 4; i++)
-            PlayerPrefs.DeleteKey(PrefsPrefix + i);
-        PlayerPrefs.DeleteKey(PrefsPrefix + "El");
-        PlayerPrefs.Save();
+        string ek = AktifModAnahtarEki();
+        int macId = PlayerPrefs.GetInt("PanelMacId", 1);
 
-        SkorTablosuButonu.KaliciSkorlariSifirla();
+        for (int i = 0; i < 4; i++)
+        {
+            PlayerPrefs.DeleteKey(PrefsPrefix + i);
+            PlayerPrefs.DeleteKey(PrefsPrefix + ek + "_" + i);
+            PlayerPrefs.DeleteKey(ElBittiPaneli.PanelSkorPrefix + i);
+            PlayerPrefs.DeleteKey("MacToplamSkor_" + i);
+        }
+
+        PlayerPrefs.DeleteKey(PrefsPrefix + "El");
+        PlayerPrefs.DeleteKey(PrefsPrefix + ek + "_El");
+        PlayerPrefs.DeleteKey(ElBittiPaneli.PanelOynananElKey);
+        PlayerPrefs.DeleteKey("PanelSonIslenenEl");
+        PlayerPrefs.DeleteKey($"PanelSonIslenenEl_{macId}");
+        PlayerPrefs.DeleteKey("Renkli101_OynananEl");
+
+        if (macIdSifirla)
+            PlayerPrefs.SetInt("PanelMacId", 1);
+
+        PlayerPrefs.Save();
         OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
     }
 
     public void YeniMacBaslat()
     {
-        ToplamPuanlariSifirla();
-        if (OyunModuYonetici.Instance != null)
-            OyunModuYonetici.Instance.YeniMaciSifirla();
+        if (macSifirlaniyor) return;
+        macSifirlaniyor = true;
+        try
+        {
+            ToplamPuanlariSifirla(macIdSifirla: true);
+            if (OyunModuYonetici.Instance != null)
+                OyunModuYonetici.Instance.YeniMaciSifirla();
+        }
+        finally
+        {
+            macSifirlaniyor = false;
+        }
     }
 
     public static int[] GuvenliToplamKopyasi(IList<int> kaynak = null)
