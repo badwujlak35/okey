@@ -11,10 +11,37 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
     public void OnDrop(PointerEventData eventData)
     {
         if (eventData == null || eventData.pointerDrag == null) return;
+
         Tile tile = eventData.pointerDrag.GetComponent<Tile>();
         if (tile == null) return;
 
+        Transform hedefSlot = HedefSlotuBul(eventData);
+        if (hedefSlot != null)
+        {
+            tile.slotParent = hedefSlot;
+            tile.transform.SetParent(hedefSlot, false);
+            var rt = tile.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchoredPosition = Vector2.zero;
+                rt.localScale = Vector3.one;
+                rt.localRotation = Quaternion.identity;
+            }
+        }
+
         TasiBirak(tile);
+    }
+
+    private Transform HedefSlotuBul(PointerEventData eventData)
+    {
+        var go = eventData.pointerCurrentRaycast.gameObject;
+        if (go == null) return null;
+
+        // Bırakılan obje doğrudan bir slot ise onu al, taş/alt obje ise parent'ına bak
+        if (go.GetComponent<Tile>() != null && go.transform.parent != null)
+            return go.transform.parent;
+
+        return go.transform;
     }
 
     public bool TasiBirak(Tile tile)

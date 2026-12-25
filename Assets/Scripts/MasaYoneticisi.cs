@@ -32,7 +32,11 @@ public class MasaYoneticisi : MonoBehaviour
 
     bool DuzOkeyModuAktifMi()
     {
-        return DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi();
+        if (DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi())
+            return true;
+
+        var mod = OyunModuYonetici.Instance ?? FindFirstObjectByType<OyunModuYonetici>(FindObjectsInactive.Include);
+        return mod != null && mod.aktifMod == OyunModuTipi.DuzOkey;
     }
 
     void ModButonGorunurlugunuAyarla()
@@ -190,6 +194,12 @@ public class MasaYoneticisi : MonoBehaviour
     {
         oyuncuTasCektiMi = false; elAcildiMi = false;
 
+        if (tilePrefab == null || benimAlan == null)
+        {
+            Debug.LogWarning($"[MasaYoneticisi] Dagitim atlandi -> tilePrefab={(tilePrefab != null)}, benimAlan={(benimAlan != null)}");
+            return;
+        }
+
         if (slotlar == null || slotlar.Count == 0 || slotlar[0] == null)
             SlotlariOlustur();
 
@@ -222,13 +232,20 @@ public class MasaYoneticisi : MonoBehaviour
         int ilkBaslayan = GameRules.Instance != null ? Mathf.Clamp(GameRules.Instance.ilkBaslayanOyuncuIndex, 0, 3) : 0;
         int oyuncuAdet, sagAdet, karsiAdet, solAdet;
 
-        if (DuzOkeyModuAktifMi())
+        if (DuzOkeyModuAktifMi() && DuzOkeyYoneticisi.Instance != null)
         {
             DuzOkeyYoneticisi.Instance.BaslangicAdetleriniAl(ilkBaslayan, out int baslayanAdet, out int digerAdet);
             oyuncuAdet = (ilkBaslayan == 0) ? baslayanAdet : digerAdet;
             sagAdet = (ilkBaslayan == 1) ? baslayanAdet : digerAdet;
             karsiAdet = (ilkBaslayan == 2) ? baslayanAdet : digerAdet;
             solAdet = (ilkBaslayan == 3) ? baslayanAdet : digerAdet;
+        }
+        else if (DuzOkeyModuAktifMi())
+        {
+            oyuncuAdet = (ilkBaslayan == 0) ? 15 : 14;
+            sagAdet = (ilkBaslayan == 1) ? 15 : 14;
+            karsiAdet = (ilkBaslayan == 2) ? 15 : 14;
+            solAdet = (ilkBaslayan == 3) ? 15 : 14;
         }
         else
         {

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Renkli101.DuzOkey;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -90,8 +91,10 @@ public class OyunModuYonetici : MonoBehaviour
         ButonOlaylariniBagla();
         UIGuncelle();
         KuraliSenkronla(sifirla: oynananEl == 0);
-        if (aktifMod == OyunModuTipi.DuzOkey && DuzOkeyYoneticisi.Instance != null && oynananEl == 0)
-            DuzOkeyYoneticisi.Instance.MaciSifirla();
+
+        if (aktifMod == OyunModuTipi.DuzOkey && oynananEl == 0)
+            DuzOkeyOturumunuSenkronla(yeniMac: true);
+
         GecikmeliUIGuncelleBaslat();
     }
 
@@ -178,6 +181,25 @@ public class OyunModuYonetici : MonoBehaviour
             int dCount = duzOkeyElButonlari?.Length ?? 0;
             int oCount = okey101ElButonlari?.Length ?? 0;
             Debug.Log($"[OyunModuYonetici] Manuel baglandi -> Kok={ayarlarPanelKok?.name}, Duz={dCount}, 101={oCount}");
+        }
+    }
+
+    private void DuzOkeyOturumunuSenkronla(bool yeniMac)
+    {
+        try
+        {
+            if (DuzOkeyYoneticisi.Instance != null && yeniMac)
+                DuzOkeyYoneticisi.Instance.MaciSifirla();
+
+            var oturum = DuzOkeyOturumu.Aktif ??
+                         FindAnyObjectByType<DuzOkeyOturumu>(FindObjectsInactive.Include);
+            if (oturum != null && yeniMac)
+                oturum.YeniMacBaslat(4, seciliElSayisi);
+        }
+        catch (Exception ex)
+        {
+            if (logYaz)
+                Debug.LogWarning($"[OyunModuYonetici] DuzOkey senkron uyarisi: {ex.Message}");
         }
     }
 
@@ -305,16 +327,16 @@ public class OyunModuYonetici : MonoBehaviour
         UIGuncelle();
         KuraliSenkronla(sifirla: true);
 
-        if (aktifMod == OyunModuTipi.DuzOkey && DuzOkeyYoneticisi.Instance != null)
-            DuzOkeyYoneticisi.Instance.MaciSifirla();
+        if (aktifMod == OyunModuTipi.DuzOkey)
+            DuzOkeyOturumunuSenkronla(yeniMac: true);
 
         OnModDegisti?.Invoke(aktifMod);
     }
 
     public void MasayiModaGoreYenile()
     {
-        if (aktifMod == OyunModuTipi.DuzOkey && DuzOkeyYoneticisi.Instance != null)
-            DuzOkeyYoneticisi.Instance.MaciSifirla();
+        if (aktifMod == OyunModuTipi.DuzOkey)
+            DuzOkeyOturumunuSenkronla(yeniMac: true);
 
         var elBitme = ElBitmeYoneticisi.Instance ?? FindAnyObjectByType<ElBitmeYoneticisi>(FindObjectsInactive.Include);
         if (elBitme != null)
@@ -381,9 +403,7 @@ public class OyunModuYonetici : MonoBehaviour
             PlayerPrefs.Save();
 
             if (SkorPaneli101.Instance != null)
-            {
                 SkorPaneli101.Instance.ToplamPuanlariSifirla(macIdSifirla: false);
-            }
 
             if (ElBittiPaneli.Instance != null)
             {
@@ -463,10 +483,7 @@ public class OyunModuYonetici : MonoBehaviour
 
         Transform kok = KokPaneliBul();
         if (kok == null)
-        {
-            if (logYaz) Debug.LogWarning("[OyunModuYonetici] Ayarlar panel koku bulunamadi.");
             return;
-        }
         ayarlarPanelKok = kok;
 
         duzOkeyElButonlari = null;

@@ -25,11 +25,13 @@ public class DuzOkeyYoneticisi : MonoBehaviour
     public int sonDusenPuan = 0;
     public int sonKazananIndex = -1;
 
+    public event Action<int, int, DuzOkeyBitisTipi, int[]> OnElSonuSenkronlandi;
+
     void Awake()
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
         Instance = this;
@@ -98,6 +100,9 @@ public class DuzOkeyYoneticisi : MonoBehaviour
 
         oyuncuPuanlari[sonKazananIndex] = Mathf.Max(0, oyuncuPuanlari[sonKazananIndex] - sonDusenPuan);
 
+        OturumSenkronla(sonKazananIndex, tip);
+        OnElSonuSenkronlandi?.Invoke(sonKazananIndex, sonDusenPuan, sonBitisTipi, oyuncuPuanlari);
+
         string tipAdi = tip switch
         {
             DuzOkeyBitisTipi.CiftVeOkeyle => "ÇİFT + OKEY (-8)",
@@ -108,6 +113,23 @@ public class DuzOkeyYoneticisi : MonoBehaviour
         };
 
         return $"Düz Okey Bitiş ({tipAdi}) | Kazanan: {sonKazananIndex} | Kalan Puan: {oyuncuPuanlari[sonKazananIndex]}";
+    }
+
+    private void OturumSenkronla(int kazananIndex, DuzOkeyBitisTipi tip)
+    {
+        var oturum = Renkli101.DuzOkey.DuzOkeyOturumu.Aktif ??
+                     FindFirstObjectByType<Renkli101.DuzOkey.DuzOkeyOturumu>(FindObjectsInactive.Include);
+        if (oturum == null) return;
+
+        var oturumTipi = tip switch
+        {
+            DuzOkeyBitisTipi.CiftVeOkeyle => Renkli101.DuzOkey.DuzOkeyBitisTipi.CiftVeOkeyleBitirme,
+            DuzOkeyBitisTipi.Cifte => Renkli101.DuzOkey.DuzOkeyBitisTipi.CiftleBitirme,
+            DuzOkeyBitisTipi.Okeyle => Renkli101.DuzOkey.DuzOkeyBitisTipi.OkeyleBitirme,
+            _ => Renkli101.DuzOkey.DuzOkeyBitisTipi.NormalEl
+        };
+
+        oturum.ElSonuPuanla(kazananIndex, oturumTipi);
     }
 
     public bool MacTamamlandiMi()

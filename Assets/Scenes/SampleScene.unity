@@ -295,7 +295,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 710, y: 0}
+  m_AnchoredPosition: {x: 710, y: 30}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &132884708
@@ -721,7 +721,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 5, y: 20}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 80, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &286433105
@@ -940,6 +940,60 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6db7000326d0e2f49870fc923c21ad82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButonSusleyici
+--- !u!1 &403592882
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 403592884}
+  - component: {fileID: 403592883}
+  m_Layer: 5
+  m_Name: DuzOkeyPanel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &403592883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403592882}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4158b837332f9446a3f99fde5bd24e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Renkli101.DuzOkey.DuzOkeyPanelBaglayici
+  oturum: {fileID: 604615019}
+  panelKoku: {fileID: 403592882}
+  elMetni: {fileID: 0}
+  skorTablosuMetni: {fileID: 0}
+  durumMetni: {fileID: 0}
+--- !u!224 &403592884
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403592882}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 741085372}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &472943794
 GameObject:
   m_ObjectHideFlags: 0
@@ -1354,7 +1408,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 400, y: 0}
+  m_AnchoredPosition: {x: 400, y: 30}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &587361070
@@ -1585,6 +1639,95 @@ MonoBehaviour:
   seriEsneklikPayi: 0
   botSeriActiMi: 0
   botCiftActiMi: 0
+--- !u!1 &604615018
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 604615020}
+  - component: {fileID: 604615019}
+  - component: {fileID: 604615022}
+  - component: {fileID: 604615021}
+  m_Layer: 0
+  m_Name: DuzOkeyModu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &604615019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 604615018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e07b76f0c9a35b745bf1b37f87980f4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Renkli101.DuzOkey.DuzOkeyOturumu
+  seciliElSayisi: 10
+  baslangicTasSayisi: 15
+  katlamaAktif: 0
+  tabanPuan: 10
+  normalDususu: 2
+  okeyDususu: 4
+  ciftDususu: 4
+  ciftVeOkeyDususu: 8
+--- !u!4 &604615020
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 604615018}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &604615021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 604615018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33d5fbefb31b6f546a7e7c2cb77c0de5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Renkli101.DuzOkey.DuzOkeyBaslatici
+  oturum: {fileID: 604615019}
+  duzOkeyPanelKoku: {fileID: 403592882}
+  gizlenecek101Panelleri: []
+  oyuncuSayisi: 4
+  varsayilanElSayisi: 10
+  playModundaTestBaslat: 1
+--- !u!114 &604615022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 604615018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b32b87a7f60b114ea5f80e5ef0b591b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DuzOkeyYoneticisi
+  baslangicPuani: 10
+  oyuncuPuanlari: 0a0000000a0000000a0000000a000000i
+  sonBitisTipi: 0
+  sonDusenPuan: 0
+  sonKazananIndex: -1
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -1725,7 +1868,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 600, y: -230}
+  m_AnchoredPosition: {x: 600, y: -180}
   m_SizeDelta: {x: 90, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &620467040
@@ -2344,6 +2487,7 @@ RectTransform:
   - {fileID: 1367643853}
   - {fileID: 2133945485}
   - {fileID: 1847361180}
+  - {fileID: 403592884}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3163,7 +3307,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 555, y: 0}
+  m_AnchoredPosition: {x: 555, y: 30}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1227969037
@@ -3297,7 +3441,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 865, y: 0}
+  m_AnchoredPosition: {x: 865, y: 30}
   m_SizeDelta: {x: 150, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1233648146
@@ -3476,7 +3620,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 500, y: -230}
+  m_AnchoredPosition: {x: 500, y: -180}
   m_SizeDelta: {x: 90, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1399881172
@@ -4500,3 +4644,4 @@ SceneRoots:
   - {fileID: 387005117}
   - {fileID: 1811471948}
   - {fileID: 950188323}
+  - {fileID: 604615020}

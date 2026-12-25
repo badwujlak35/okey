@@ -27,6 +27,7 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
     private bool buSuruklemedeCekildi;
     private Vector2 baslangicEkranPozisyonu;
     private GameObject suruklenenOnizleme;
+    private static Sprite uretilenDesteSprite;
 
     void Awake()
     {
@@ -56,7 +57,6 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
             DesteGorseliniGuncelle();
             return tas;
         }
-
         kalanTasSayisi = 0;
         DesteGorseliniGuncelle();
         return null;
@@ -71,15 +71,8 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
     public bool DestedenTasAl(out int sayi, out int renk)
     {
         var tas = DestedenTasAl();
-        if (tas != null)
-        {
-            sayi = tas.Item1;
-            renk = tas.Item2;
-            return true;
-        }
-
-        sayi = 0;
-        renk = 0;
+        if (tas != null) { sayi = tas.Item1; renk = tas.Item2; return true; }
+        sayi = 0; renk = 0;
         return false;
     }
 
@@ -108,7 +101,6 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
             buSuruklemedeCekildi = false;
             return;
         }
-
         DestedenTasCekVeYerlestir(null);
     }
 
@@ -116,7 +108,6 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
     {
         var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
         if (!CekmeIzniniKontrolEt(masa)) return;
-
         suruklemeAktif = true;
         buSuruklemedeCekildi = false;
         baslangicEkranPozisyonu = eventData.position;
@@ -126,7 +117,6 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
     public void OnDrag(PointerEventData eventData)
     {
         if (!suruklemeAktif) return;
-
         if (suruklenenOnizleme != null)
             suruklenenOnizleme.transform.position = eventData.position;
     }
@@ -134,14 +124,12 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
     public void OnEndDrag(PointerEventData eventData)
     {
         if (!suruklemeAktif) return;
-
         float mesafe = Vector2.Distance(eventData.position, baslangicEkranPozisyonu);
         if (mesafe >= suruklemeEsigi * 0.5f)
         {
             Transform hedefSlot = HedefSlotuBul(eventData);
             buSuruklemedeCekildi = DestedenTasCekVeYerlestir(hedefSlot);
         }
-
         suruklemeAktif = false;
         OnizlemeyiTemizle();
     }
@@ -157,11 +145,7 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
             yerlesecekSlot = null;
             foreach (var s in masa.slotlar)
             {
-                if (s != null && s.childCount == 0)
-                {
-                    yerlesecekSlot = s;
-                    break;
-                }
+                if (s != null && s.childCount == 0) { yerlesecekSlot = s; break; }
             }
         }
 
@@ -199,21 +183,14 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
     {
         var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
         if (masa == null || masa.slotlar == null) return null;
-
         Transform enYakin = null;
         float enKucukMesafe = 140f;
-
         foreach (var s in masa.slotlar)
         {
             if (s == null || s.childCount > 0) continue;
             float d = Vector2.Distance(eventData.position, s.position);
-            if (d < enKucukMesafe)
-            {
-                enKucukMesafe = d;
-                enYakin = s;
-            }
+            if (d < enKucukMesafe) { enKucukMesafe = d; enYakin = s; }
         }
-
         return enYakin;
     }
 
@@ -232,8 +209,8 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
         cg.alpha = 0.75f;
 
         var img = suruklenenOnizleme.GetComponent<Image>();
-        img.sprite = desteArkaYuzSprite;
-        img.color = desteArkaYuzSprite != null ? Color.white : desteRenk;
+        img.sprite = DesteSpriteAl();
+        img.color = Color.white;
         img.raycastTarget = false;
 
         var rt = suruklenenOnizleme.GetComponent<RectTransform>();
@@ -250,6 +227,52 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
         }
     }
 
+    private Sprite DesteSpriteAl()
+    {
+        if (desteArkaYuzSprite != null) return desteArkaYuzSprite;
+        if (uretilenDesteSprite != null) return uretilenDesteSprite;
+
+        int w = 110, h = 140;
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+
+        Color koyuAltin = new Color(0.62f, 0.42f, 0.08f, 1f);
+        Color altin = new Color(0.85f, 0.65f, 0.20f, 1f);
+        Color acikAltin = new Color(0.98f, 0.85f, 0.45f, 1f);
+        Color krem = new Color(0.98f, 0.95f, 0.87f, 1f);
+
+        float cornerRadius = 15f;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float dx = Mathf.Max(0f, Mathf.Abs(x - (w - 1) * 0.5f) - (w * 0.5f - cornerRadius));
+                float dy = Mathf.Max(0f, Mathf.Abs(y - (h - 1) * 0.5f) - (h * 0.5f - cornerRadius));
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                if (dist > cornerRadius + 1f) { tex.SetPixel(x, y, Color.clear); continue; }
+
+                float alpha = Mathf.Clamp01(cornerRadius + 1f - dist);
+                float minEdge = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y));
+                float kenar = Mathf.Min(minEdge, cornerRadius - dist + 7f);
+
+                Color c;
+                if (kenar < 3f) c = koyuAltin;
+                else if (kenar < 8f) c = altin;
+                else if (kenar < 10f) c = acikAltin;
+                else if (kenar >= 14f && kenar < 16f) c = altin;
+                else
+                {
+                    float shade = Mathf.Lerp(0.96f, 1.02f, (float)y / h);
+                    c = new Color(Mathf.Clamp01(krem.r * shade), Mathf.Clamp01(krem.g * shade), Mathf.Clamp01(krem.b * shade), 1f);
+                }
+                c.a = alpha;
+                tex.SetPixel(x, y, c);
+            }
+        tex.Apply();
+        uretilenDesteSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+        return uretilenDesteSprite;
+    }
+
     private void DesteGorseliniGuncelle()
     {
         var img = desteAlan != null ? desteAlan.GetComponent<Image>() : GetComponent<Image>();
@@ -260,17 +283,27 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
             bool tasVar = adet > 0;
             img.enabled = tasVar;
             img.raycastTarget = tasVar;
-            if (desteArkaYuzSprite != null) img.sprite = desteArkaYuzSprite;
-            var c = img.color;
-            c.a = tasVar ? Mathf.Max(c.a, 0.35f) : 0f;
-            img.color = c;
+            img.sprite = DesteSpriteAl();
+            img.type = Image.Type.Simple;
+            img.preserveAspect = true;
+            img.color = tasVar ? Color.white : new Color(1f, 1f, 1f, 0f);
+
+            var shadow = img.GetComponent<Shadow>();
+            if (shadow == null) shadow = img.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
+            shadow.effectDistance = new Vector2(4f, -5f);
         }
 
         if (kalanTasText == null)
             kalanTasText = GetComponentInChildren<TMP_Text>(true);
 
         if (kalanTasText != null)
+        {
             kalanTasText.text = adet.ToString();
+            kalanTasText.fontStyle = FontStyles.Bold;
+            kalanTasText.color = new Color(0.38f, 0.24f, 0.05f, 1f);
+            kalanTasText.alignment = TextAlignmentOptions.Center;
+        }
     }
 
     void OnDisable()

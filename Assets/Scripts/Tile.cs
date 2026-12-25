@@ -108,9 +108,9 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         }
     }
 
-    Sprite TasZeminSpriteAl(Color32 zeminRengi)
+    Sprite TasZeminSpriteAl(Color32 zeminRengi, bool kucukMu = false)
     {
-        string key = $"zemin_{zeminRengi.r}_{zeminRengi.g}_{zeminRengi.b}";
+        string key = $"zemin_altin3_{(kucukMu ? "kucuk" : "buyuk")}_{zeminRengi.r}_{zeminRengi.g}_{zeminRengi.b}";
         if (uretilenZeminSpriteCache.TryGetValue(key, out Sprite cached) && cached != null)
             return cached;
 
@@ -119,6 +119,11 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Bilinear;
         tex.wrapMode = TextureWrapMode.Clamp;
+
+        Color koyuAltin = new Color(0.62f, 0.42f, 0.08f, 1f);
+        Color altin = new Color(0.85f, 0.65f, 0.20f, 1f);
+        Color acikAltin = new Color(0.98f, 0.85f, 0.45f, 1f);
+        float k = kucukMu ? 0.4f : 1f; // küçük taşta çerçeve incelir
 
         float cornerRadius = 15f;
         for (int y = 0; y < h; y++)
@@ -139,18 +144,26 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
                 float edgeDistX = Mathf.Min(x, w - 1 - x);
                 float edgeDistY = Mathf.Min(y, h - 1 - y);
                 float minEdge = Mathf.Min(edgeDistX, edgeDistY);
+                float kenar = Mathf.Min(minEdge, cornerRadius - dist + 7f);
 
-                float bevel = Mathf.Clamp01(minEdge / 7f);
-                float shade = Mathf.Lerp(0.86f, 1.02f, bevel);
-                if (y < 6) shade *= 0.92f;
-                if (y > h - 6) shade *= 1.02f;
-
-                Color c = new Color(
-                    Mathf.Clamp01((zeminRengi.r / 255f) * shade),
-                    Mathf.Clamp01((zeminRengi.g / 255f) * shade),
-                    Mathf.Clamp01((zeminRengi.b / 255f) * shade),
-                    alpha
-                );
+                Color c;
+                if (kenar < 3f * k) c = koyuAltin;
+                else if (kenar < 8f * k) c = altin;
+                else if (kenar < 10f * k) c = acikAltin;
+                else if (!kucukMu && kenar >= 14f && kenar < 16f) c = altin;
+                else
+                {
+                    float bevel = Mathf.Clamp01(minEdge / 7f);
+                    float shade = Mathf.Lerp(0.94f, 1.03f, bevel);
+                    if (y < 6) shade *= 0.95f;
+                    if (y > h - 6) shade *= 1.02f;
+                    c = new Color(
+                        Mathf.Clamp01((zeminRengi.r / 255f) * shade),
+                        Mathf.Clamp01((zeminRengi.g / 255f) * shade),
+                        Mathf.Clamp01((zeminRengi.b / 255f) * shade),
+                        1f);
+                }
+                c.a = alpha;
                 tex.SetPixel(x, y, c);
             }
         }
@@ -356,7 +369,9 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         if (img != null)
         {
             img.enabled = true;
-            img.sprite = TasZeminSpriteAl(zeminRengi);
+            var rtKontrol = GetComponent<RectTransform>();
+            bool kucukTas = rtKontrol != null && rtKontrol.rect.height > 1f && rtKontrol.rect.height < 85f;
+            img.sprite = TasZeminSpriteAl(zeminRengi, kucukTas);
             img.type = Image.Type.Sliced;
             img.color = Color.white;
 
@@ -637,7 +652,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         if (atildi)
         {
             if (YandanAlmaEngelliMi()) { EskiYerineDon(); return; }
-            Transform hedefSlot = EnYakinBosSlotuBul();
+            Transform hedefSlot = EnYakinSlotuBul() ?? EnYakinBosSlotuBul();
             if (hedefSlot != null)
             {
                 if (YandanAlmaYoneticisi.Instance != null) YandanAlmaYoneticisi.Instance.YandanTasAlindi(this, botMu: false);
