@@ -19,6 +19,26 @@ public class AnaMenuYoneticisi : MonoBehaviour
     public float animasyonHizi = 12f;
 
     private GameObject ayarPaneli;
+    private GameObject elPaneli;
+    private GameObject gunlukPaneli;
+    private GameObject siralamaPaneli;
+    private GameObject kurallarPaneli;
+    private Text elPanelBaslik;
+    private readonly List<GameObject> elButonlari = new List<GameObject>();
+    private string seciliModAdi;
+    private bool seciliRenkli;
+    private bool secili101;
+    private string seciliEl;
+
+        private RectTransform botIsik;
+    private Sprite botIsikSprite;
+    private RectTransform botCerceve;
+    private Sprite botCerceveSprite;
+    private RectTransform elIsik;
+    private RectTransform elCerceve;
+    private Sprite elCerceveSprite;
+    private Sprite elSeciliSprite;
+
     private readonly Color lacivert = new Color32(18, 38, 84, 255);
     private readonly Color lacivertKoyu = new Color32(11, 25, 58, 255);
     private readonly Color altin = new Color32(255, 193, 7, 255);
@@ -35,6 +55,72 @@ public class AnaMenuYoneticisi : MonoBehaviour
     private readonly List<GameObject> katlamaliButonlari = new List<GameObject>();
     private Button renkliAcikButon;
     private Button renksizAcikButon;
+
+    void Update()
+    {
+        if (botIsik != null && botIsik.gameObject.activeInHierarchy)
+        {
+            float hw = 84f, hh = 31f;
+            float cevre = 4f * (hw + hh);
+            float d = (Time.time * 200f) % cevre;
+            Vector2 p;
+            if (d < 2f * hw) p = new Vector2(-hw + d, hh);
+            else if (d < 2f * hw + 2f * hh) p = new Vector2(hw, hh - (d - 2f * hw));
+            else if (d < 4f * hw + 2f * hh) p = new Vector2(hw - (d - 2f * hw - 2f * hh), -hh);
+            else p = new Vector2(-hw, -hh + (d - 4f * hw - 2f * hh));
+            botIsik.anchoredPosition = p;
+            float olcek = 1f + Mathf.Sin(Time.time * 6f) * 0.15f;
+            botIsik.localScale = new Vector3(olcek, olcek, 1f);
+        }
+        if (elIsik != null && elIsik.gameObject.activeInHierarchy)
+        {
+            float hw = 185f, hh = 91f;
+            float cevre = 4f * (hw + hh);
+            float d = (Time.time * 340f) % cevre;
+            Vector2 p;
+            if (d < 2f * hw) p = new Vector2(-hw + d, hh);
+            else if (d < 2f * hw + 2f * hh) p = new Vector2(hw, hh - (d - 2f * hw));
+            else if (d < 4f * hw + 2f * hh) p = new Vector2(hw - (d - 2f * hw - 2f * hh), -hh);
+            else p = new Vector2(-hw, -hh + (d - 4f * hw - 2f * hh));
+            elIsik.anchoredPosition = p;
+            float olcek = 1f + Mathf.Sin(Time.time * 6f) * 0.15f;
+            elIsik.localScale = new Vector3(olcek, olcek, 1f);
+        }
+    }
+
+    Sprite IsikSpriteYap()
+    {
+        int n = 256;
+        var tex = new Texture2D(n, n);
+        for (int px = 0; px < n; px++)
+            for (int py = 0; py < n; py++)
+            {
+                float dx = (px / (float)n - 0.5f) * 2f;
+                float dy = (py / (float)n - 0.5f) * 2f;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float aci = Mathf.Atan2(dy, dx);
+                float isin = 0.55f + 0.45f * Mathf.Sin(aci * 12f);
+                float alfa = Mathf.Clamp01(1f - r) * isin;
+                tex.SetPixel(px, py, new Color(1f, 0.85f, 0.25f, alfa * alfa));
+            }
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+    }
+
+    Sprite CerceveSpriteYap()
+    {
+        int w = 256, h = 96;
+        var tex = new Texture2D(w, h);
+        for (int px = 0; px < w; px++)
+            for (int py = 0; py < h; py++)
+            {
+                int kenar = Mathf.Min(Mathf.Min(px, w - 1 - px), Mathf.Min(py, h - 1 - py));
+                float alfa = kenar < 8 ? 1f - kenar / 8f : 0f;
+                tex.SetPixel(px, py, new Color(1f, 0.85f, 0.25f, alfa));
+            }
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
+    }
 
     void Start()
     {
@@ -54,7 +140,7 @@ public class AnaMenuYoneticisi : MonoBehaviour
         var bgRt = bg.GetComponent<RectTransform>();
         bgRt.anchorMin = Vector2.zero; bgRt.anchorMax = Vector2.one;
         bgRt.offsetMin = Vector2.zero; bgRt.offsetMax = Vector2.zero;
-        bg.GetComponent<Image>().sprite = Resources.Load<Sprite>("MasaBg");
+        bg.GetComponent<Image>().sprite = Resources.Load<Sprite>("AnaMenuArkaPlan");
         bg.GetComponent<Image>().preserveAspect = false;
 
         var safeArea = new GameObject("SafeArea", typeof(RectTransform));
@@ -74,47 +160,270 @@ public class AnaMenuYoneticisi : MonoBehaviour
         safeRt.offsetMin = Vector2.zero;
         safeRt.offsetMax = Vector2.zero;
 
-        float yarimGenislik = Mathf.Clamp(0.28f * mobilMenuCarpani, 0.22f, 0.43f);
-        float solX = 0.5f - yarimGenislik;
-        float sagX = 0.5f + yarimGenislik;
+        SeffafButon(safeArea.transform, "AyarlarBtn", 0.935f, 0.82f, 0.998f, 0.995f,
+            () => { ayarPaneli.SetActive(true); ModSenkronUIGuncelle(); });
 
-        float oynaY0 = 0.34f, oynaY1 = 0.55f;
-        float ayarY0 = 0.195f, ayarY1 = 0.335f;
-        float kuralY0 = 0.055f, kuralY1 = 0.19f;
+        SeffafButon(safeArea.transform, "Mod101Katlamali", 0.043f, 0.445f, 0.343f, 0.635f,
+            () => ElPaneliAc("101 Katlamalı", OyunModuTipi.Katlamali101.ToString(), false, true));
+        SeffafButon(safeArea.transform, "Mod101Katlamasiz", 0.348f, 0.445f, 0.650f, 0.635f,
+            () => ElPaneliAc("101 Katlamasız", OyunModuTipi.Katlamasiz101.ToString(), false, true));
+        SeffafButon(safeArea.transform, "ModDuz", 0.657f, 0.445f, 0.965f, 0.635f,
+            () => ElPaneliAc("Düz Okey", OyunModuTipi.DuzOkey.ToString(), false, false));
+        SeffafButon(safeArea.transform, "ModRenkliDuz", 0.043f, 0.245f, 0.343f, 0.435f,
+            () => ElPaneliAc("Renkli Düz Okey", OyunModuTipi.DuzOkey.ToString(), true, false));
+        SeffafButon(safeArea.transform, "ModRenkliKatlamali", 0.348f, 0.245f, 0.650f, 0.435f,
+            () => ElPaneliAc("Renkli Katlamalı", OyunModuTipi.Katlamali101.ToString(), true, true));
+        SeffafButon(safeArea.transform, "ModRenkliKatlamasiz", 0.657f, 0.245f, 0.965f, 0.435f,
+            () => ElPaneliAc("Renkli Katlamasız", OyunModuTipi.Katlamasiz101.ToString(), true, true));
 
-        ResimliButonYap(safeArea.transform, "ButonOyna", new Vector2(solX, oynaY0), new Vector2(sagX, oynaY1), OyunuTemizBaslat);
-        ResimliButonYap(safeArea.transform, "ButonAyarlar", new Vector2(solX, ayarY0), new Vector2(sagX, ayarY1), () => { ayarPaneli.SetActive(true); ModSenkronUIGuncelle(); });
-        ResimliButonYap(safeArea.transform, "ButonKurallar", new Vector2(solX, kuralY0), new Vector2(sagX, kuralY1), () => Debug.Log("Kurallar"));
+        SeffafButon(safeArea.transform, "GunlukBtn", 0.328f, 0.070f, 0.437f, 0.225f,
+            () => gunlukPaneli.SetActive(true));
+        SeffafButon(safeArea.transform, "SiralamaBtn", 0.448f, 0.070f, 0.558f, 0.225f,
+            () => siralamaPaneli.SetActive(true));
+        SeffafButon(safeArea.transform, "KurallarBtn", 0.568f, 0.070f, 0.672f, 0.225f,
+            () => kurallarPaneli.SetActive(true));
 
-        ayarPaneli = new GameObject("AyarPaneli", typeof(RectTransform), typeof(Image));
-        ayarPaneli.transform.SetParent(safeArea.transform, false);
-        var rt = ayarPaneli.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.18f, 0.04f); rt.anchorMax = new Vector2(0.82f, 0.96f);
-        rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
-        ayarPaneli.GetComponent<Image>().color = lacivert;
-        var cerceve = ayarPaneli.AddComponent<Outline>();
-        cerceve.effectColor = altin; cerceve.effectDistance = new Vector2(3, 3);
-        var panelGolge = ayarPaneli.AddComponent<Shadow>();
-        panelGolge.effectColor = new Color(0f, 0f, 0f, 0.6f);
-        panelGolge.effectDistance = new Vector2(0f, -5f);
+        ayarPaneli = PanelYap(safeArea.transform, "AyarPaneli", out Transform ayarIcerik);
+        var ayarRt = ayarIcerik.GetComponent<RectTransform>();
+        ayarRt.anchorMin = new Vector2(0.29f, 0.05f); ayarRt.anchorMax = new Vector2(0.71f, 0.95f);
+        ayarRt.offsetMin = Vector2.zero; ayarRt.offsetMax = Vector2.zero;
+        var ayarImg = ayarIcerik.GetComponent<Image>();
+        ayarImg.sprite = Resources.Load<Sprite>("AltinCerceve");
+        ayarImg.color = Color.white;
+        var ayarOutline = ayarIcerik.GetComponent<Outline>();
+        if (ayarOutline != null) Destroy(ayarOutline);
 
-        YaziYap(ayarPaneli.transform, "AYARLAR", new Vector2(0.05f, 0.915f), new Vector2(0.86f, 0.98f), 46, altin, true, TextAnchor.MiddleCenter);
-        ButonYap(ayarPaneli.transform, "X", new Vector2(0.905f, 0.922f), new Vector2(0.96f, 0.973f), "X", kirmizi, Color.white, 24, () => ayarPaneli.SetActive(false));
+        YaziYap(ayarIcerik, "AYARLAR", new Vector2(0.15f, 0.865f), new Vector2(0.85f, 0.95f), 48, altin, true, TextAnchor.MiddleCenter);
+        ButonYap(ayarIcerik, "X", new Vector2(0.855f, 0.885f), new Vector2(0.93f, 0.94f), "X", kirmizi, Color.white, 24, () => ayarPaneli.SetActive(false));
 
-        ToggleSatirYap(ayarPaneli.transform, "SES", 0.840f, "SesAcik");
-        ToggleSatirYap(ayarPaneli.transform, "MÜZİK", 0.775f, "MuzikAcik");
-        ToggleSatirYap(ayarPaneli.transform, "TİTREŞİM", 0.710f, "TitresimAcik");
-        IkiSecimYap(ayarPaneli.transform, "RENKLİ / RENKSİZ", 0.645f, "RenkliTas", new string[] { "RENKLİ", "RENKSİZ" });
-        SecimSatirYap(ayarPaneli.transform, "DÜZ OKEY", 0.580f, "DuzEl", "10", new string[] { "5", "10", "15", "20" });
-        SecimSatirYap(ayarPaneli.transform, "101 OKEY", 0.515f, "Okey101El", "7", new string[] { "3", "7", "11" });
-        IkiSecimYap(ayarPaneli.transform, "KATLAMALI", 0.450f, "Katlamali", new string[] { "KATLAMALI", "KATLAMASIZ" });
-        SecimSatirYap(ayarPaneli.transform, "BOT ZORLUĞU", 0.385f, "BotZorlugu", "ORTA", new string[] { "KOLAY", "ORTA", "ZOR" });
-        BotProfilYap(ayarPaneli.transform, 0.195f);
+        ToggleSatirYap(ayarIcerik, "MÜZİK", 0.65f, "MuzikAcik");
+        ToggleSatirYap(ayarIcerik, "SES EFEKTLERİ", 0.535f, "SesAcik");
+        ToggleSatirYap(ayarIcerik, "TİTREŞİM", 0.42f, "TitresimAcik");
+        SecimSatirYap(ayarIcerik, "BOT ZORLUĞU", 0.21f, "BotZorlugu", "ORTA", new string[] { "KOLAY", "ORTA", "ZOR" });
 
-        ButonYap(ayarPaneli.transform, "Geri", new Vector2(0.42f, 0.03f), new Vector2(0.58f, 0.105f), "← GERİ", altin, Color.black, 25, () => ayarPaneli.SetActive(false));
+        ButonYap(ayarIcerik, "Geri", new Vector2(0.30f, 0.10f), new Vector2(0.70f, 0.19f), "KAPAT", kirmizi, Color.white, 34, () => ayarPaneli.SetActive(false));
 
         ModSenkronUIGuncelle();
         ayarPaneli.SetActive(false);
+
+        elPaneli = PanelYap(safeArea.transform, "ElPaneli", out Transform elIcerik);
+        var elImg = elIcerik.GetComponent<Image>();
+        elImg.sprite = Resources.Load<Sprite>("ElPaneli");
+        elImg.color = Color.white;
+        var elOutline = elIcerik.GetComponent<Outline>();
+        if (elOutline != null) Destroy(elOutline);
+        elPanelBaslik = YaziDondur(elIcerik, "", new Vector2(0.18f, 0.865f), new Vector2(0.82f, 0.97f), 44, lacivertKoyu);
+        YaziYap(elIcerik, "El Sayısı Seç", new Vector2(0.20f, 0.765f), new Vector2(0.80f, 0.85f), 40, altinParlak, true, TextAnchor.MiddleCenter);
+        SeffafButon(elIcerik, "ElX", 0.910f, 0.850f, 1.000f, 0.955f, () => elPaneli.SetActive(false), true);
+        var elXRect = elIcerik.Find("ElX").GetComponent<RectTransform>();
+        elXRect.offsetMin = new Vector2(-36.76f, -22.37f);
+        elXRect.offsetMax = new Vector2(-22.05f, -14.81f);
+        SeffafButon(elIcerik, "Vazgec", 0.13f, 0.095f, 0.485f, 0.23f, () => elPaneli.SetActive(false));
+        SeffafButon(elIcerik, "Oyna", 0.515f, 0.095f, 0.87f, 0.23f, ModuBaslat);
+        var elCerceveObj = new GameObject("ElCerceve", typeof(RectTransform), typeof(Image));
+        elCerceveObj.transform.SetParent(elIcerik, false);
+        elCerceve = elCerceveObj.GetComponent<RectTransform>();
+        elCerceve.anchorMin = elCerceve.anchorMax = new Vector2(0.5f, 0.5f);
+        elCerceve.sizeDelta = new Vector2(370f, 183f);
+        var elCerceveImg = elCerceveObj.GetComponent<Image>();
+        if (botCerceveSprite == null) botCerceveSprite = CerceveSpriteYap();
+        elCerceveImg.sprite = botCerceveSprite;
+        elCerceveImg.color = new Color(1f, 0.85f, 0.25f, 0.8f);
+        elCerceveImg.raycastTarget = false;
+        var elIsikObj = new GameObject("ElIsik", typeof(RectTransform), typeof(Image));
+        elIsikObj.transform.SetParent(elCerceveObj.transform, false);
+        elIsik = elIsikObj.GetComponent<RectTransform>();
+        elIsik.anchorMin = elIsik.anchorMax = new Vector2(0.5f, 0.5f);
+        elIsik.sizeDelta = new Vector2(52f, 52f);
+        var elIsikImg = elIsikObj.GetComponent<Image>();
+        if (botIsikSprite == null) botIsikSprite = IsikSpriteYap();
+        elIsikImg.sprite = botIsikSprite;
+        elIsikImg.color = new Color(1f, 0.9f, 0.4f, 0.95f);
+        elIsikImg.raycastTarget = false;
+        elPaneli.SetActive(false);
+
+        gunlukPaneli = BasitPanel(safeArea.transform, "GÜNLÜK ÖDÜL", "Ödül sistemi yakında bağlanacak.");
+        siralamaPaneli = BasitPanel(safeArea.transform, "SIRALAMA", "Henüz sıralama yok.");
+        kurallarPaneli = BasitPanel(safeArea.transform, "RENKLİ OYUN KURALLARI", "Kurallar buraya yazılacak.");
+    }
+
+    void ModButonu(Transform parent, string yazi, float x0, float y0, float x1, float y1, UnityEngine.Events.UnityAction tik)
+    {
+        ButonYap(parent, "Mod_" + yazi, new Vector2(x0, y0), new Vector2(x1, y1), yazi, lacivert, Color.white, 46, tik);
+    }
+
+    GameObject SeffafButon(Transform parent, string isim, float x0, float y0, float x1, float y1, UnityEngine.Events.UnityAction tik, bool yuvarlak = false)
+    {
+        var o = new GameObject(isim, typeof(RectTransform), typeof(Button), typeof(Image));
+        o.transform.SetParent(parent, false);
+        var rt = o.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(x0, y0);
+        rt.anchorMax = new Vector2(x1, y1);
+        rt.offsetMin = new Vector2(-8f, -5f);
+        rt.offsetMax = new Vector2(8f, 5f);
+        var img = o.GetComponent<Image>();
+        img.sprite = yuvarlak ? YuvarlakSprite() : Resources.Load<Sprite>("Parlama");
+        if (yuvarlak) img.preserveAspect = true;
+        img.color = new Color(1f, 0.85f, 0.3f, 0f);
+        o.GetComponent<Button>().onClick.AddListener(tik);
+
+        var trigger = o.AddComponent<EventTrigger>();
+
+        var bas = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+        bas.callback.AddListener((d) => {
+            img.color = new Color(1f, 0.85f, 0.3f, 0.45f);
+            OlcekAnimasyonuBaslat(rt, 0.99f, false);
+        });
+        trigger.triggers.Add(bas);
+
+        var birak = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+        birak.callback.AddListener((d) => {
+            img.color = new Color(1f, 0.85f, 0.3f, 0f);
+            OlcekAnimasyonuBaslat(rt, 1.03f, true);
+            if (isim.StartsWith("El_")) ElButonlariniBoya();
+        });
+        trigger.triggers.Add(birak);
+        return o;
+    }
+
+    static Sprite yuvarlakSprite;
+    Sprite YuvarlakSprite()
+    {
+        if (yuvarlakSprite != null) return yuvarlakSprite;
+        int s = 256;
+        var tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+        var pikseller = new Color[s * s];
+        for (int y = 0; y < s; y++)
+            for (int x = 0; x < s; x++)
+            {
+                float dx = x - s / 2f;
+                float dy = y - s / 2f;
+                float mesafe = Mathf.Sqrt(dx * dx + dy * dy);
+                float alfa = Mathf.Clamp01(s / 2f - mesafe + 0.5f);
+                pikseller[y * s + x] = new Color(1f, 1f, 1f, alfa);
+            }
+        tex.SetPixels(pikseller);
+        tex.Apply();
+        yuvarlakSprite = Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f));
+        return yuvarlakSprite;
+    }
+
+    void ElPaneliAc(string baslik, string modAdi, bool renkli, bool is101)
+    {
+        seciliModAdi = modAdi;
+        seciliRenkli = renkli;
+        secili101 = is101;
+        elPanelBaslik.text = baslik;
+
+        string[] eller = is101 ? new string[] { "3", "5", "7", "11" } : new string[] { "5", "10", "15", "20" };
+        seciliEl = PlayerPrefs.GetString(is101 ? "Okey101El" : "DuzEl", is101 ? "7" : "10");
+        bool gecerli = false;
+        foreach (var e in eller) if (e == seciliEl) gecerli = true;
+        if (!gecerli) seciliEl = eller[1];
+
+        foreach (var b in elButonlari) Destroy(b);
+        elButonlari.Clear();
+
+        Transform icerik = elPaneli.transform.GetChild(0);
+        for (int i = 0; i < eller.Length; i++)
+        {
+            string el = eller[i];
+            float x0 = i % 2 == 0 ? 0.13f : 0.515f;
+            float y0 = i < 2 ? 0.485f : 0.275f;
+            var b = SeffafButon(icerik, "El_" + el, x0, y0, x0 + 0.355f, y0 + 0.195f,
+                () => { seciliEl = el; ElButonlariniBoya(); });
+            YaziYap(b.transform, el + " EL", Vector2.zero, Vector2.one, 52, Color.white, true, TextAnchor.MiddleCenter);
+            elButonlari.Add(b);
+        }
+        ElButonlariniBoya();
+        elPaneli.SetActive(true);
+    }
+
+    void ElButonlariniBoya()
+    {
+        foreach (var b in elButonlari)
+        {
+            var txt = b.GetComponentInChildren<Text>();
+            bool secili = txt != null && txt.text == seciliEl + " EL";
+            b.GetComponent<Image>().color = secili ? new Color(1f, 0.78f, 0.08f, 1f) : new Color(1f, 0.85f, 0.3f, 0f);
+            if (txt != null) txt.color = secili ? Color.black : Color.white;
+            if (secili && elCerceve != null)
+            {
+                var brt = b.GetComponent<RectTransform>();
+                Vector2 merkez = (brt.anchorMin + brt.anchorMax) * 0.5f;
+                elCerceve.anchorMin = elCerceve.anchorMax = merkez;
+                elCerceve.anchoredPosition = Vector2.zero;
+                elCerceve.SetAsLastSibling();
+            }
+        }
+    }
+
+    void ModuBaslat()
+    {
+        PlayerPrefs.SetString(OyunModuYonetici.PrefKeyMod, seciliModAdi);
+        PlayerPrefs.SetInt(OyunModuYonetici.PrefKeyRenkli, seciliRenkli ? 1 : 0);
+        PlayerPrefs.SetInt("RenkliTas", seciliRenkli ? 1 : 0);
+        if (secili101)
+        {
+            int katlamali = seciliModAdi == OyunModuTipi.Katlamali101.ToString() ? 1 : 0;
+            PlayerPrefs.SetInt(OyunModuYonetici.PrefKeyKatlamali, katlamali);
+            PlayerPrefs.SetInt("Katlamali", katlamali);
+            PlayerPrefs.SetString("Okey101El", seciliEl);
+        }
+        else
+        {
+            PlayerPrefs.SetString("DuzEl", seciliEl);
+        }
+        if (int.TryParse(seciliEl, out int elSayisi))
+            PlayerPrefs.SetInt(OyunModuYonetici.PrefKeyElSayisi, elSayisi);
+        PlayerPrefs.Save();
+        OyunuTemizBaslat();
+    }
+
+    GameObject PanelYap(Transform parent, string isim, out Transform icerik)
+    {
+        var karartma = new GameObject(isim, typeof(RectTransform), typeof(Image));
+        karartma.transform.SetParent(parent, false);
+        var kRt = karartma.GetComponent<RectTransform>();
+        kRt.anchorMin = Vector2.zero; kRt.anchorMax = Vector2.one;
+        kRt.offsetMin = Vector2.zero; kRt.offsetMax = Vector2.zero;
+        karartma.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.65f);
+
+        var panel = new GameObject("Icerik", typeof(RectTransform), typeof(Image));
+        panel.transform.SetParent(karartma.transform, false);
+        var pRt = panel.GetComponent<RectTransform>();
+        pRt.anchorMin = new Vector2(0.24f, 0.10f); pRt.anchorMax = new Vector2(0.76f, 0.92f);
+        pRt.offsetMin = Vector2.zero; pRt.offsetMax = Vector2.zero;
+        panel.GetComponent<Image>().color = lacivert;
+        var cerceve = panel.AddComponent<Outline>();
+        cerceve.effectColor = altin; cerceve.effectDistance = new Vector2(3, 3);
+
+        icerik = panel.transform;
+        return karartma;
+    }
+
+    GameObject BasitPanel(Transform parent, string baslik, string govde)
+    {
+        var panel = PanelYap(parent, "Panel_" + baslik, out Transform icerik);
+        var rt = icerik.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.29f, 0.05f); rt.anchorMax = new Vector2(0.71f, 0.95f);
+        rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+        var img = icerik.GetComponent<Image>();
+        img.sprite = Resources.Load<Sprite>("AltinCerceve");
+        img.color = Color.white;
+        var outline = icerik.GetComponent<Outline>();
+        if (outline != null) Destroy(outline);
+        YaziYap(icerik, baslik, new Vector2(0.12f, 0.865f), new Vector2(0.88f, 0.95f), baslik.Length > 12 ? 32 : 44, lacivertKoyu, true, TextAnchor.MiddleCenter);
+        ButonYap(icerik, "X", new Vector2(0.855f, 0.885f), new Vector2(0.93f, 0.94f), "X", kirmizi, Color.white, 24, () => panel.SetActive(false));
+        YaziYap(icerik, govde, new Vector2(0.16f, 0.28f), new Vector2(0.84f, 0.80f), 36, Color.white, false, TextAnchor.MiddleCenter);
+        ButonYap(icerik, "Kapat", new Vector2(0.30f, 0.10f), new Vector2(0.70f, 0.19f), "KAPAT", kirmizi, Color.white, 34, () => panel.SetActive(false));
+        panel.SetActive(false);
+        return panel;
+    }
+    Text YaziDondur(Transform parent, string yazi, Vector2 min, Vector2 max, int boyut, Color renk)
+    {
+        YaziYap(parent, yazi, min, max, boyut, renk, true, TextAnchor.MiddleCenter);
+        return parent.GetChild(parent.childCount - 1).GetComponent<Text>();
     }
 
     private void OyunuTemizBaslat()
@@ -131,7 +440,6 @@ public class AnaMenuYoneticisi : MonoBehaviour
         PlayerPrefs.DeleteKey("Renkli101_OynananEl");
         PlayerPrefs.DeleteKey("Renkli101_IlkBaslayanIndex");
         PlayerPrefs.Save();
-
         SceneManager.LoadScene(oyunSahneAdi);
     }
 
@@ -140,11 +448,9 @@ public class AnaMenuYoneticisi : MonoBehaviour
         var golge = obj.AddComponent<Shadow>();
         golge.effectColor = new Color(0f, 0f, 0f, 0.55f);
         golge.effectDistance = new Vector2(0f, -3f);
-
         var cerceve = obj.AddComponent<Outline>();
         cerceve.effectColor = altinParlak;
         cerceve.effectDistance = new Vector2(cerceveKalinligi, cerceveKalinligi);
-
         if (icParlama)
         {
             var parlama = new GameObject("IcParlama", typeof(RectTransform), typeof(Image));
@@ -164,21 +470,16 @@ public class AnaMenuYoneticisi : MonoBehaviour
     {
         var rt = o.GetComponent<RectTransform>();
         if (rt == null) return;
-
         var trigger = o.GetComponent<EventTrigger>() ?? o.AddComponent<EventTrigger>();
-
         var giris = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
         giris.callback.AddListener((d) => OlcekAnimasyonuBaslat(rt, 1.06f, false));
         trigger.triggers.Add(giris);
-
         var cikis = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
         cikis.callback.AddListener((d) => OlcekAnimasyonuBaslat(rt, 1f, false));
         trigger.triggers.Add(cikis);
-
         var bas = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
         bas.callback.AddListener((d) => OlcekAnimasyonuBaslat(rt, basilincaOlcek, false));
         trigger.triggers.Add(bas);
-
         var birak = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
         birak.callback.AddListener((d) => OlcekAnimasyonuBaslat(rt, birakincaTepeOlcek, true));
         trigger.triggers.Add(birak);
@@ -187,10 +488,8 @@ public class AnaMenuYoneticisi : MonoBehaviour
     void OlcekAnimasyonuBaslat(RectTransform rt, float hedefOlcek, bool ziplaVeDon)
     {
         if (rt == null || !gameObject.activeInHierarchy) return;
-
         if (aktifOlcekAnimasyonlari.TryGetValue(rt, out var eski) && eski != null)
             StopCoroutine(eski);
-
         aktifOlcekAnimasyonlari[rt] = StartCoroutine(OlcekCoroutine(rt, hedefOlcek, ziplaVeDon));
     }
 
@@ -203,7 +502,6 @@ public class AnaMenuYoneticisi : MonoBehaviour
             yield return null;
         }
         if (rt != null) rt.localScale = hedef;
-
         if (ziplaVeDon)
         {
             Vector3 normal = Vector3.one;
@@ -214,16 +512,15 @@ public class AnaMenuYoneticisi : MonoBehaviour
             }
             if (rt != null) rt.localScale = normal;
         }
-
         if (rt != null) aktifOlcekAnimasyonlari.Remove(rt);
     }
 
-    GameObject SatirArkaPlan(Transform parent, float y, float yukseklik = 0.055f)
+    GameObject SatirArkaPlan(Transform parent, float y, float yukseklik = 0.0825f)
     {
         var o = new GameObject("SatirBg", typeof(RectTransform), typeof(Image));
         o.transform.SetParent(parent, false);
         var r = o.GetComponent<RectTransform>();
-        r.anchorMin = new Vector2(0.03f, y); r.anchorMax = new Vector2(0.97f, y + yukseklik);
+        r.anchorMin = new Vector2(0.10f, y); r.anchorMax = new Vector2(0.90f, y + yukseklik);
         r.offsetMin = Vector2.zero; r.offsetMax = Vector2.zero;
         o.GetComponent<Image>().color = lacivertKoyu;
         return o;
@@ -231,90 +528,70 @@ public class AnaMenuYoneticisi : MonoBehaviour
 
     void ToggleSatirYap(Transform parent, string baslik, float y, string kayitAdi)
     {
-        SatirArkaPlan(parent, y);
-        YaziYap(parent, baslik, new Vector2(0.07f, y), new Vector2(0.55f, y + 0.055f), 28, Color.white, true, TextAnchor.MiddleLeft);
         int durum = PlayerPrefs.GetInt(kayitAdi, 1);
         var hap = new GameObject("Toggle_" + kayitAdi, typeof(RectTransform), typeof(Image), typeof(Button));
         hap.transform.SetParent(parent, false);
         var hr = hap.GetComponent<RectTransform>();
-        hr.anchorMin = new Vector2(0.80f, y + 0.007f); hr.anchorMax = new Vector2(0.925f, y + 0.048f);
+        hr.anchorMin = new Vector2(0.16f, y); hr.anchorMax = new Vector2(0.84f, y + 0.095f);
         hr.offsetMin = Vector2.zero; hr.offsetMax = Vector2.zero;
-        hap.GetComponent<Image>().color = durum == 1 ? yesil : gri;
-        ButonSusle(hap, 1.3f, true);
+        hap.GetComponent<Image>().color = lacivertKoyu;
+        ButonSusle(hap, 2f, true);
+        YaziYap(hap.transform, baslik, new Vector2(0.06f, 0f), new Vector2(0.62f, 1f), 32, Color.white, true, TextAnchor.MiddleLeft);
 
-        var top = new GameObject("Top", typeof(RectTransform), typeof(Image));
-        top.transform.SetParent(hap.transform, false);
-        var tr = top.GetComponent<RectTransform>();
-        void TopuKoy(int d)
-        {
-            tr.anchorMin = d == 1 ? new Vector2(0.58f, 0.05f) : new Vector2(0.02f, 0.05f);
-            tr.anchorMax = d == 1 ? new Vector2(0.98f, 0.95f) : new Vector2(0.42f, 0.95f);
-            tr.offsetMin = Vector2.zero; tr.offsetMax = Vector2.zero;
-        }
-        TopuKoy(durum);
-        var topImg = top.GetComponent<Image>();
-        topImg.color = Color.white;
-        topImg.raycastTarget = false;
+        var durumObj = new GameObject("Durum", typeof(RectTransform), typeof(Image));
+        durumObj.transform.SetParent(hap.transform, false);
+        var dr = durumObj.GetComponent<RectTransform>();
+        dr.anchorMin = new Vector2(0.66f, 0.14f); dr.anchorMax = new Vector2(0.95f, 0.86f);
+        dr.offsetMin = Vector2.zero; dr.offsetMax = Vector2.zero;
+        durumObj.GetComponent<Image>().color = durum == 1 ? yesil : gri;
+        durumObj.GetComponent<Image>().raycastTarget = false;
+        YaziYap(durumObj.transform, durum == 1 ? "AÇIK" : "KAPALI", Vector2.zero, Vector2.one, 28, Color.white, true, TextAnchor.MiddleCenter);
+        var durumYazi = durumObj.GetComponentInChildren<Text>();
 
         hap.GetComponent<Button>().onClick.AddListener(() => {
             int yeni = PlayerPrefs.GetInt(kayitAdi, 1) == 1 ? 0 : 1;
             PlayerPrefs.SetInt(kayitAdi, yeni); PlayerPrefs.Save();
-            hap.GetComponent<Image>().color = yeni == 1 ? yesil : gri;
-            TopuKoy(yeni);
+            durumObj.GetComponent<Image>().color = yeni == 1 ? yesil : gri;
+            durumYazi.text = yeni == 1 ? "AÇIK" : "KAPALI";
         });
         BuyumeEkle(hap);
     }
 
     void SecimSatirYap(Transform parent, string baslik, float y, string kayitAdi, string varsayilan, string[] secenekler)
     {
-        SatirArkaPlan(parent, y);
-        YaziYap(parent, baslik, new Vector2(0.07f, y), new Vector2(0.38f, y + 0.055f), 26, Color.white, true, TextAnchor.MiddleLeft);
+        YaziYap(parent, baslik, new Vector2(0.16f, y + 0.085f), new Vector2(0.84f, y + 0.14f), 32, altinParlak, true, TextAnchor.MiddleCenter);
         string secili = PlayerPrefs.GetString(kayitAdi, varsayilan);
-        float alan = 0.54f / secenekler.Length;
+        var butonlar = new List<GameObject>();
+        float alan = 0.68f / secenekler.Length;
         for (int i = 0; i < secenekler.Length; i++)
         {
             string deger = secenekler[i];
             bool aktif = deger == secili;
-            float x0 = 0.415f + i * alan;
-            float genislik = alan * 0.75f;
-            float merkez = x0 + alan * 0.5f;
-            var b = ButonYap(parent, "Sec_" + kayitAdi + "_" + deger, new Vector2(merkez - genislik * 0.5f, y + 0.007f), new Vector2(merkez + genislik * 0.5f, y + 0.048f), deger, aktif ? altin : lacivertKoyu, aktif ? Color.black : Color.white, 22, null);
-
-            if (kayitAdi == "DuzEl") duzElButonlari.Add(b);
-            else if (kayitAdi == "Okey101El") okey101ElButonlari.Add(b);
-
+            float x0 = 0.16f + i * alan;
+            var b = ButonYap(parent, "Secim_" + i, new Vector2(x0 + 0.008f, y), new Vector2(x0 + alan - 0.008f, y + 0.075f),
+                deger, aktif ? altin : lacivertKoyu, aktif ? Color.black : Color.white, 28, null);
+            butonlar.Add(b);
             b.GetComponent<Button>().onClick.AddListener(() => {
-                PlayerPrefs.SetString(kayitAdi, deger);
-
-                if (int.TryParse(deger, out int elSayisi))
-                    PlayerPrefs.SetInt(OyunModuYonetici.PrefKeyElSayisi, elSayisi);
-
-                if (kayitAdi == "DuzEl")
+                PlayerPrefs.SetString(kayitAdi, deger); PlayerPrefs.Save();
+                foreach (var obj in butonlar)
                 {
-                    PlayerPrefs.SetString(OyunModuYonetici.PrefKeyMod, OyunModuTipi.DuzOkey.ToString());
+                    var txt = obj.GetComponentInChildren<Text>();
+                    bool sec = txt != null && txt.text == deger;
+                    obj.GetComponent<Image>().color = sec ? altin : lacivertKoyu;
+                    if (txt != null) txt.color = sec ? Color.black : Color.white;
                 }
-                else if (kayitAdi == "Okey101El")
-                {
-                    bool katlamali = PlayerPrefs.GetInt(OyunModuYonetici.PrefKeyKatlamali, 1) == 1;
-                    var mod = katlamali ? OyunModuTipi.Katlamali101 : OyunModuTipi.Katlamasiz101;
-                    PlayerPrefs.SetString(OyunModuYonetici.PrefKeyMod, mod.ToString());
-                }
-
-                PlayerPrefs.Save();
-                ModSenkronUIGuncelle();
             });
         }
     }
+
 
     void IkiSecimYap(Transform parent, string baslik, float y, string kayitAdi, string[] secenekler)
     {
         var satir = SatirArkaPlan(parent, y);
         YaziYap(parent, baslik, new Vector2(0.07f, y), new Vector2(0.38f, y + 0.055f), 25, Color.white, true, TextAnchor.MiddleLeft);
         int secili = PlayerPrefs.GetInt(kayitAdi, 1);
-
         if (kayitAdi == "Katlamali")
             katlamaliSatirGrubu = satir.GetComponent<CanvasGroup>() ?? satir.AddComponent<CanvasGroup>();
-
         for (int i = 0; i < 2; i++)
         {
             int idx = i;
@@ -324,7 +601,6 @@ public class AnaMenuYoneticisi : MonoBehaviour
             float merkez = (hucreBas + hucreSon) * 0.5f;
             float yarim = (hucreSon - hucreBas) * 0.375f;
             var b = ButonYap(parent, "Iki_" + kayitAdi + "_" + i, new Vector2(merkez - yarim, y + 0.007f), new Vector2(merkez + yarim, y + 0.048f), secenekler[i], aktif ? yesil : lacivertKoyu, Color.white, 20, null);
-
             if (kayitAdi == "Katlamali")
                 katlamaliButonlari.Add(b);
             else if (kayitAdi == "RenkliTas")
@@ -332,22 +608,17 @@ public class AnaMenuYoneticisi : MonoBehaviour
                 if (idx == 0) renkliAcikButon = b.GetComponent<Button>();
                 else renksizAcikButon = b.GetComponent<Button>();
             }
-
             b.GetComponent<Button>().onClick.AddListener(() => {
                 int yeniDeger = idx == 0 ? 1 : 0;
                 PlayerPrefs.SetInt(kayitAdi, yeniDeger);
-
                 if (kayitAdi == "RenkliTas")
-                {
                     PlayerPrefs.SetInt(OyunModuYonetici.PrefKeyRenkli, yeniDeger);
-                }
                 else if (kayitAdi == "Katlamali")
                 {
                     PlayerPrefs.SetInt(OyunModuYonetici.PrefKeyKatlamali, yeniDeger);
                     var mod = yeniDeger == 1 ? OyunModuTipi.Katlamali101 : OyunModuTipi.Katlamasiz101;
                     PlayerPrefs.SetString(OyunModuYonetici.PrefKeyMod, mod.ToString());
                 }
-
                 PlayerPrefs.Save();
                 ModSenkronUIGuncelle();
             });
@@ -359,19 +630,15 @@ public class AnaMenuYoneticisi : MonoBehaviour
         string kayitliMod = PlayerPrefs.GetString(OyunModuYonetici.PrefKeyMod, OyunModuTipi.Katlamali101.ToString());
         bool is101 = kayitliMod != OyunModuTipi.DuzOkey.ToString();
         bool isKatlamali = PlayerPrefs.GetInt(OyunModuYonetici.PrefKeyKatlamali, 1) == 1;
-
         string seciliDuz = PlayerPrefs.GetString("DuzEl", "10");
         string secili101 = PlayerPrefs.GetString("Okey101El", "7");
-
         GrupSecimBoya(duzElButonlari, !is101, seciliDuz);
         GrupSecimBoya(okey101ElButonlari, is101, secili101);
-
         if (katlamaliSatirGrubu != null)
         {
             katlamaliSatirGrubu.interactable = is101;
             katlamaliSatirGrubu.alpha = is101 ? 1f : 0.45f;
         }
-
         for (int i = 0; i < katlamaliButonlari.Count; i++)
         {
             var obj = katlamaliButonlari[i];
@@ -379,11 +646,9 @@ public class AnaMenuYoneticisi : MonoBehaviour
             var btn = obj.GetComponent<Button>();
             var img = obj.GetComponent<Image>();
             bool aktif = is101 && ((i == 0 && isKatlamali) || (i == 1 && !isKatlamali));
-
             if (btn != null) btn.interactable = is101;
             if (img != null) img.color = !is101 ? gri : (aktif ? yesil : lacivertKoyu);
         }
-
         int renkli = PlayerPrefs.GetInt(OyunModuYonetici.PrefKeyRenkli, PlayerPrefs.GetInt("RenkliTas", 1));
         if (renkliAcikButon != null)
             renkliAcikButon.GetComponent<Image>().color = renkli == 1 ? yesil : lacivertKoyu;
@@ -399,7 +664,6 @@ public class AnaMenuYoneticisi : MonoBehaviour
             var img = obj.GetComponent<Image>();
             var txt = obj.GetComponentInChildren<Text>();
             var btn = obj.GetComponent<Button>();
-
             bool secili = grupAktif && txt != null && txt.text == seciliDeger;
             if (btn != null) btn.interactable = grupAktif;
             if (img != null) img.color = secili ? altin : (grupAktif ? lacivertKoyu : gri);
@@ -420,7 +684,6 @@ public class AnaMenuYoneticisi : MonoBehaviour
             string isim = PlayerPrefs.GetString(kayit, varsayilanIsimler[idx]);
             bool aktif = PlayerPrefs.GetString("BotSeciliIndex", "1") == idx.ToString();
             float x0 = 0.08f + i * 0.30f;
-
             var b = new GameObject("Bot_" + idx, typeof(RectTransform), typeof(Button), typeof(Image));
             b.transform.SetParent(parent, false);
             var br = b.GetComponent<RectTransform>();
@@ -442,7 +705,6 @@ public class AnaMenuYoneticisi : MonoBehaviour
             ButonSusle(b, aktif ? 2.5f : 1.5f, false);
             butonlar.Add(b);
             BuyumeEkle(b);
-
             var inputObj = new GameObject("Isim_" + idx, typeof(RectTransform), typeof(InputField), typeof(Image));
             inputObj.transform.SetParent(parent, false);
             var ir = inputObj.GetComponent<RectTransform>();
@@ -460,7 +722,6 @@ public class AnaMenuYoneticisi : MonoBehaviour
                 PlayerPrefs.SetString(kayit, yeniIsim.ToUpper()); PlayerPrefs.Save();
                 txt.text = yeniIsim.ToUpper();
             });
-
             b.GetComponent<Button>().onClick.AddListener(() => {
                 PlayerPrefs.SetString("BotProfil", PlayerPrefs.GetString(kayit, varsayilanIsimler[idx]));
                 PlayerPrefs.SetString("BotSeciliIndex", idx.ToString()); PlayerPrefs.Save();

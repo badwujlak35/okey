@@ -3,32 +3,28 @@
   "WorkspaceRootPath": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\desteyeri.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\desteyeri.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\duzokeyyoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\duzokeyyoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\gostergeyeri.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\gostergeyeri.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\tile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\tile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\oyunmoduyonetici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\oyunmoduyonetici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\masayoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\masayoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\sprites\\introgecis.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\sprites\\introgecis.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\duzokeypanelbaglayici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\duzokeypanelbaglayici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\splashotomatikyoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\splashotomatikyoneticisi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\duzokeybaslatici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\duzokeybaslatici.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\atmaalani.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\atmaalani.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\badwu\\desktop\\okey asil\\okey\\assets\\scripts\\duzokeyoturumu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\duzokeyoturumu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -42,99 +38,85 @@
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "GostergeYeri.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\GostergeYeri.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\GostergeYeri.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\GostergeYeri.cs",
-              "RelativeToolTip": "Assets\\Scripts\\GostergeYeri.cs",
-              "ViewState": "AgIAAHoAAAAAAAAAAAAqwK0AAAABAAAAAAAAAA==",
+              "DocumentIndex": 2,
+              "Title": "MasaYoneticisi.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\MasaYoneticisi.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\MasaYoneticisi.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\MasaYoneticisi.cs",
+              "RelativeToolTip": "Assets\\Scripts\\MasaYoneticisi.cs",
+              "ViewState": "AgIAAJ8BAAAAAAAAAAAqwNIBAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-25T01:40:39.415Z",
+              "WhenOpened": "2026-12-25T11:54:11.019Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "DesteYeri.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DesteYeri.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\DesteYeri.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DesteYeri.cs",
-              "RelativeToolTip": "Assets\\Scripts\\DesteYeri.cs",
-              "ViewState": "AgIAAAUBAAAAAAAAAAAqwDgBAAABAAAAAAAAAA==",
+              "Title": "DuzOkeyYoneticisi.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DuzOkeyYoneticisi.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\DuzOkeyYoneticisi.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DuzOkeyYoneticisi.cs",
+              "RelativeToolTip": "Assets\\Scripts\\DuzOkeyYoneticisi.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAA6wCEAAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-25T01:35:16.007Z",
+              "WhenOpened": "2026-12-25T11:52:43.593Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 3,
-              "Title": "MasaYoneticisi.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\MasaYoneticisi.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\MasaYoneticisi.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\MasaYoneticisi.cs",
-              "RelativeToolTip": "Assets\\Scripts\\MasaYoneticisi.cs",
-              "ViewState": "AgIAAJEBAAAAAAAAAADwv8EBAAABAAAAAAAAAA==",
+              "Title": "DuzOkeyPanelBaglayici.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DuzOkeyPanelBaglayici.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\DuzOkeyPanelBaglayici.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DuzOkeyPanelBaglayici.cs",
+              "RelativeToolTip": "Assets\\Scripts\\DuzOkeyPanelBaglayici.cs",
+              "ViewState": "AgIAABoAAAAAAAAAAAAqwE0AAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-25T01:22:06.068Z",
+              "WhenOpened": "2026-12-25T11:40:28.569Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "OyunModuYonetici.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\OyunModuYonetici.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\OyunModuYonetici.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\OyunModuYonetici.cs",
+              "RelativeToolTip": "Assets\\Scripts\\OyunModuYonetici.cs",
+              "ViewState": "AgIAAMoBAAAAAAAAAAAqwOUBAAATAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-25T11:32:18.802Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 4,
-              "Title": "IntroGecis.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Sprites\\IntroGecis.cs",
-              "RelativeDocumentMoniker": "Assets\\Sprites\\IntroGecis.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Sprites\\IntroGecis.cs",
-              "RelativeToolTip": "Assets\\Sprites\\IntroGecis.cs",
-              "ViewState": "AgIAAAgAAAAAAAAAAAA6wDsAAAABAAAAAAAAAA==",
+              "Title": "DuzOkeyBaslatici.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DuzOkeyBaslatici.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\DuzOkeyBaslatici.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DuzOkeyBaslatici.cs",
+              "RelativeToolTip": "Assets\\Scripts\\DuzOkeyBaslatici.cs",
+              "ViewState": "AgIAAD0AAAAAAAAAAAAqwFIAAABOAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-25T01:11:35.134Z",
+              "WhenOpened": "2026-12-25T11:19:54.839Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 5,
-              "Title": "SplashOtomatikYoneticisi.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\SplashOtomatikYoneticisi.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\SplashOtomatikYoneticisi.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\SplashOtomatikYoneticisi.cs",
-              "RelativeToolTip": "Assets\\Scripts\\SplashOtomatikYoneticisi.cs",
-              "ViewState": "AgIAADkAAAAAAAAAAAAqwGwAAAABAAAAAAAAAA==",
+              "Title": "DuzOkeyOturumu.cs",
+              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DuzOkeyOturumu.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\DuzOkeyOturumu.cs",
+              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\DuzOkeyOturumu.cs",
+              "RelativeToolTip": "Assets\\Scripts\\DuzOkeyOturumu.cs",
+              "ViewState": "AgIAAE8AAAAAAAAAAAAqwIIAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-25T00:58:42.452Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "Tile.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\Tile.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\Tile.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\Tile.cs",
-              "RelativeToolTip": "Assets\\Scripts\\Tile.cs",
-              "ViewState": "AgIAAHsAAAAAAAAAAAAqwK4AAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-25T00:44:52.442Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "AtmaAlani.cs",
-              "DocumentMoniker": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\AtmaAlani.cs",
-              "RelativeDocumentMoniker": "Assets\\Scripts\\AtmaAlani.cs",
-              "ToolTip": "C:\\Users\\badwu\\Desktop\\Okey Asil\\okey\\Assets\\Scripts\\AtmaAlani.cs",
-              "RelativeToolTip": "Assets\\Scripts\\AtmaAlani.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACwAAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-25T00:42:37.455Z",
+              "WhenOpened": "2026-12-25T11:12:47.301Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             }
