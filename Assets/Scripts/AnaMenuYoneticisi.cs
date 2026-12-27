@@ -14,7 +14,7 @@ public class AnaMenuYoneticisi : MonoBehaviour
     public float mobilMenuCarpani = 1.34f;
 
     [Header("Buton Animasyonu")]
-    public float basilincaOlcek = 0.88f;
+    public float basilincaOlcek = 0.96f;
     public float birakincaTepeOlcek = 1.12f;
     public float animasyonHizi = 12f;
 
@@ -159,6 +159,7 @@ public class AnaMenuYoneticisi : MonoBehaviour
         }
         safeRt.offsetMin = Vector2.zero;
         safeRt.offsetMax = Vector2.zero;
+        bg.transform.SetParent(safeArea.transform, false);
 
         SeffafButon(safeArea.transform, "AyarlarBtn", 0.935f, 0.82f, 0.998f, 0.995f,
             () => { ayarPaneli.SetActive(true); ModSenkronUIGuncelle(); });
@@ -251,7 +252,25 @@ public class AnaMenuYoneticisi : MonoBehaviour
     {
         ButonYap(parent, "Mod_" + yazi, new Vector2(x0, y0), new Vector2(x1, y1), yazi, lacivert, Color.white, 46, tik);
     }
-
+    static Sprite dikdortgenSprite;
+    Sprite YuvarlakDikdortgenSprite()
+    {
+        if (dikdortgenSprite != null) return dikdortgenSprite;
+        int s = 256; float r = 56f;
+        var tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+        var pikseller = new Color[s * s];
+        for (int y = 0; y < s; y++)
+            for (int x = 0; x < s; x++)
+            {
+                float qx = Mathf.Abs(x - s / 2f) - (s / 2f - r);
+                float qy = Mathf.Abs(y - s / 2f) - (s / 2f - r);
+                float d = Mathf.Sqrt(Mathf.Max(qx, 0) * Mathf.Max(qx, 0) + Mathf.Max(qy, 0) * Mathf.Max(qy, 0)) - r;
+                pikseller[y * s + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - d));
+            }
+        tex.SetPixels(pikseller); tex.Apply();
+        dikdortgenSprite = Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(r, r, r, r));
+        return dikdortgenSprite;
+    }
     GameObject SeffafButon(Transform parent, string isim, float x0, float y0, float x1, float y1, UnityEngine.Events.UnityAction tik, bool yuvarlak = false)
     {
         var o = new GameObject(isim, typeof(RectTransform), typeof(Button), typeof(Image));
@@ -259,11 +278,12 @@ public class AnaMenuYoneticisi : MonoBehaviour
         var rt = o.GetComponent<RectTransform>();
         rt.anchorMin = new Vector2(x0, y0);
         rt.anchorMax = new Vector2(x1, y1);
-        rt.offsetMin = new Vector2(-8f, -5f);
-        rt.offsetMax = new Vector2(8f, 5f);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
         var img = o.GetComponent<Image>();
-        img.sprite = yuvarlak ? YuvarlakSprite() : Resources.Load<Sprite>("Parlama");
+        img.sprite = yuvarlak ? YuvarlakSprite() : YuvarlakDikdortgenSprite();
         if (yuvarlak) img.preserveAspect = true;
+        else img.type = Image.Type.Sliced;
         img.color = new Color(1f, 0.85f, 0.3f, 0f);
         o.GetComponent<Button>().onClick.AddListener(tik);
 
@@ -345,16 +365,9 @@ public class AnaMenuYoneticisi : MonoBehaviour
         {
             var txt = b.GetComponentInChildren<Text>();
             bool secili = txt != null && txt.text == seciliEl + " EL";
-            b.GetComponent<Image>().color = secili ? new Color(1f, 0.78f, 0.08f, 1f) : new Color(1f, 0.85f, 0.3f, 0f);
+            b.GetComponent<Image>().color = secili ? new Color(1f, 0.78f, 0.08f, 0.25f) : new Color(1f, 0.85f, 0.3f, 0f);
             if (txt != null) txt.color = secili ? Color.black : Color.white;
-            if (secili && elCerceve != null)
-            {
-                var brt = b.GetComponent<RectTransform>();
-                Vector2 merkez = (brt.anchorMin + brt.anchorMax) * 0.5f;
-                elCerceve.anchorMin = elCerceve.anchorMax = merkez;
-                elCerceve.anchoredPosition = Vector2.zero;
-                elCerceve.SetAsLastSibling();
-            }
+            if (elCerceve != null) elCerceve.gameObject.SetActive(false);
         }
     }
 
