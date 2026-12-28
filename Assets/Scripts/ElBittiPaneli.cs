@@ -228,6 +228,17 @@ public class ElBittiPaneli : MonoBehaviour
         PlayerPrefs.DeleteKey($"{PanelSonIslenenElKey}_{eskiMacId}");
         PlayerPrefs.DeleteKey($"{PanelSonIslenenElKey}_{yeniMacId}");
         PlayerPrefs.DeleteKey(IlkBaslayanPrefsKey);
+
+        var modYon = OyunModuYonetici.Instance;
+        if (modYon != null)
+        {
+            string katlamaKod = modYon.Okey101Mi() ? (modYon.KatlamaliMi() ? "K" : "KS") : "D";
+            string modEk = $"{modYon.aktifMod}_{(modYon.renkliAktif ? "R" : "S")}_{katlamaKod}_{modYon.seciliElSayisi}";
+            PlayerPrefs.DeleteKey($"Renkli101_MacToplam_{modEk}_El");
+            for (int i = 0; i < 4; i++)
+                PlayerPrefs.DeleteKey($"Renkli101_MacToplam_{modEk}_{i}");
+        }
+
         PlayerPrefs.Save();
 
         ElSayisiniGuncelle();

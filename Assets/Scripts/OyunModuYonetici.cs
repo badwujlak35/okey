@@ -232,6 +232,11 @@ public class OyunModuYonetici : MonoBehaviour
         return aktifMod == OyunModuTipi.Katlamali101;
     }
 
+    public bool RenkliKatlamasiz101Mi()
+    {
+        return renkliAktif && aktifMod == OyunModuTipi.Katlamasiz101;
+    }
+
     public int[] AktifElSecenekleriniAl()
     {
         return Okey101Mi() ? Okey101ElSecenekleri : DuzOkeyElSecenekleri;
@@ -388,7 +393,8 @@ public class OyunModuYonetici : MonoBehaviour
             PlayerPrefs.DeleteKey(ElBittiPaneli.IlkBaslayanPrefsKey);
             PlayerPrefs.SetInt("PanelMacId", 1);
 
-            string modEk = $"{aktifMod}_{(renkliAktif ? "R" : "S")}_{seciliElSayisi}";
+            string katlamaKod = Okey101Mi() ? (KatlamaliMi() ? "K" : "KS") : "D";
+            string modEk = $"{aktifMod}_{(renkliAktif ? "R" : "S")}_{katlamaKod}_{seciliElSayisi}";
             PlayerPrefs.DeleteKey($"Renkli101_MacToplam_{modEk}_El");
             PlayerPrefs.DeleteKey("Renkli101_MacToplam_El");
 
@@ -441,6 +447,12 @@ public class OyunModuYonetici : MonoBehaviour
         PlayerPrefs.SetInt(ElBittiPaneli.PanelOynananElKey, oynananEl);
         PlayerPrefs.Save();
         return oynananEl >= seciliElSayisi;
+    }
+
+    public Renkli101ElSonuSonucu RenkliKatlamasiz101ElSonuHesapla(Renkli101ElSonuGirdisi girdi)
+    {
+        if (girdi == null) return null;
+        return RenkliKatlamasiz101Kurallari.ElSonuHesapla(girdi);
     }
 
     public string OzetMetniAl()

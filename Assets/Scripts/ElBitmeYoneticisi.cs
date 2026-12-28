@@ -68,6 +68,46 @@ public class ElBitmeYoneticisi : MonoBehaviour
     {
         return DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi();
     }
+    bool RenkliKatlamasiz101AktifMi()
+    {
+        return OyunModuYonetici.Instance != null && OyunModuYonetici.Instance.RenkliKatlamasiz101Mi();
+    }
+
+    bool[] EldekiOkeyDurumlariniHesapla()
+    {
+        bool[] okeyVar = new bool[4];
+        var alanlar = GameRules.Instance != null ? GameRules.Instance.istaKalar : null;
+
+        for (int i = 0; i < 4; i++)
+        {
+            if (i == 0 && MasaYoneticisi.Instance != null)
+            {
+                foreach (var t in MasaYoneticisi.Instance.EldekiTaslariAl())
+                {
+                    if (t != null && t.enabled && t.gameObject.activeInHierarchy && !t.atildi && TasOkeyMi(t))
+                    {
+                        okeyVar[0] = true;
+                        break;
+                    }
+                }
+                continue;
+            }
+
+            Transform alan = (alanlar != null && i < alanlar.Length) ? alanlar[i] : null;
+            if (alan == null) continue;
+
+            foreach (var t in alan.GetComponentsInChildren<Tile>(true))
+            {
+                if (t != null && t.gameObject.activeInHierarchy && !t.atildi && TasOkeyMi(t))
+                {
+                    okeyVar[i] = true;
+                    break;
+                }
+            }
+        }
+
+        return okeyVar;
+    }
 
     public void YeniElBaslat()
     {
@@ -618,13 +658,47 @@ public class ElBitmeYoneticisi : MonoBehaviour
         if (SkorPaneli101.Instance != null)
         {
             int[] elKalanPuanlari = EldekiKalanTasPuanlariniHesapla();
-            var sonuc = Okey101PuanKurallari.Hesapla(
-                tur, oyuncuIndex, okeyleBittiMi, ciftleBittiMi, elKalanPuanlari);
 
-            netElPuanlari = sonuc.netPuanlar;
-            panelMetni = sonuc.ozet;
+            if (RenkliKatlamasiz101AktifMi())
+            {
+                int[] oyuncuRenkleri = new int[4] { -1, -1, -1, -1 };
+                bool[] oyuncuActiMi = new bool[4];
+                if (GameRules.Instance != null)
+                    oyuncuActiMi[0] = GameRules.Instance.oyuncuActiMi;
 
-            SkorPaneli101.Instance.ElSkoruEkle(netElPuanlari, elSayaciniArtir: false);
+                var girdi = new Renkli101ElSonuGirdisi
+                {
+                    oyuncuSayisi = 4,
+                    bitirenOyuncu = oyuncuIndex,
+                    oyuncuRenkleri = oyuncuRenkleri,
+                    kalanTasToplamlari = elKalanPuanlari,
+                    eldeOkeyVar = EldekiOkeyDurumlariniHesapla(),
+                    oyuncuActiMi = oyuncuActiMi,
+                    okeyAtarakBitti = okeyleBittiMi,
+                    cifteBitti = ciftleBittiMi,
+                    eldenBitti = tur == BitmeTuru.EldenBitme,
+                    atilanOkeyCeza = new int[4],
+                    yandanAcilisCeza = new int[4]
+                };
+
+                var renkliSonuc = OyunModuYonetici.Instance.RenkliKatlamasiz101ElSonuHesapla(girdi);
+                if (renkliSonuc != null)
+                {
+                    netElPuanlari = renkliSonuc.puanDegisimleri;
+                    panelMetni = $"{sebep} | {renkliSonuc.ozet}";
+                }
+            }
+            else
+            {
+                var sonuc = Okey101PuanKurallari.Hesapla(
+                    tur, oyuncuIndex, okeyleBittiMi, ciftleBittiMi, elKalanPuanlari);
+
+                netElPuanlari = sonuc.netPuanlar;
+                panelMetni = sonuc.ozet;
+            }
+
+            if (netElPuanlari != null)
+                SkorPaneli101.Instance.ElSkoruEkle(netElPuanlari, elSayaciniArtir: false);
         }
 
         if (ElBittiPaneli.Instance != null && netElPuanlari != null)

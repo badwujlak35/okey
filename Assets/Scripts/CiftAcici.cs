@@ -227,9 +227,11 @@ public class CiftAcici : MonoBehaviour
         if (ciftBulucu == null) return;
 
         List<List<Tile>> bulunanCiftler = ciftBulucu.CiftleriBul(eldekiTaslar);
-        int gerekenCift = (KatlamaliAcmaKurali.Instance != null && KatlamaliAcmaKurali.Instance.aktif)
-            ? KatlamaliAcmaKurali.Instance.GerekliCiftBaraji()
-            : minimumCiftSayisi;
+        int gerekenCift = (OyunModuYonetici.Instance != null && OyunModuYonetici.Instance.RenkliKatlamasiz101Mi())
+            ? RenkliKatlamasiz101Kurallari.CiftBaraji
+            : (KatlamaliAcmaKurali.Instance != null && KatlamaliAcmaKurali.Instance.aktif)
+                ? KatlamaliAcmaKurali.Instance.GerekliCiftBaraji()
+                : minimumCiftSayisi;
 
         if (!ciftAcildiMi && bulunanCiftler.Count < gerekenCift)
         {

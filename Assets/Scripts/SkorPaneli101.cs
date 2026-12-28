@@ -128,7 +128,8 @@ public class SkorPaneli101 : MonoBehaviour
         }
 
         PlayerPrefs.SetInt(PrefsPrefix + ek + "_El", OynananElSayisi);
-        // PlayerPrefs.SetInt(ElBittiPaneli.PanelOynananElKey, Mathf.Max(1, OynananElSayisi));
+        int kayitliPanelEl = PlayerPrefs.GetInt(ElBittiPaneli.PanelOynananElKey, 1);
+        PlayerPrefs.SetInt(ElBittiPaneli.PanelOynananElKey, Mathf.Max(kayitliPanelEl, OynananElSayisi));
         PlayerPrefs.Save();
     }
 
@@ -328,9 +329,10 @@ public class SkorPaneli101 : MonoBehaviour
             SonElPuanlari[i] = elPuanlari[i];
             OyuncuToplamPuanlari[i] += elPuanlari[i];
         }
-
         if (elSayaciniArtir)
             OynananElSayisi++;
+        else
+            OynananElSayisi = Mathf.Max(OynananElSayisi, PlayerPrefs.GetInt(ElBittiPaneli.PanelOynananElKey, OynananElSayisi));
 
         KaliciPuanlariKaydet();
         OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);

@@ -80,6 +80,9 @@ public class SeriAcici : MonoBehaviour
 
     public int GerekliSeriBarajiniAl()
     {
+        if (OyunModuYonetici.Instance != null && OyunModuYonetici.Instance.RenkliKatlamasiz101Mi())
+            return RenkliKatlamasiz101Kurallari.SeriBaraji;
+
         return (KatlamaliAcmaKurali.Instance != null && KatlamaliAcmaKurali.Instance.aktif)
             ? KatlamaliAcmaKurali.Instance.GerekliSeriBaraji()
             : minimumAcilisPuani;
