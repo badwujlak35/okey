@@ -50,6 +50,7 @@ namespace Renkli101Okey.Kurallar
         public string BitenOyuncuId;
         public BitisTuru BitisTuru;
         public int BitenOyuncuPuani;
+        [System.NonSerialized]
         public Dictionary<string, int> OyuncuCezalari = new Dictionary<string, int>();
     }
 }

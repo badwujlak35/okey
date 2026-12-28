@@ -38,17 +38,17 @@ public class PanelModEtiketSaglayici : MonoBehaviour
 
     public bool RenkliAktifMi()
     {
-        int renkli = PlayerPrefs.GetInt("RenkliTas", PlayerPrefs.GetInt(OyunModuYonetici.PrefKeyRenkli, 0));
-        if (renkli == 1) return true;
-
         var modYon = OyunModuYonetici.Instance;
         if (modYon != null)
-        {
-            var alan = modYon.GetType().GetField("renkliTas", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-            if (alan != null && alan.FieldType == typeof(bool))
-                return (bool)alan.GetValue(modYon);
-        }
-        return false;
+            return modYon.renkliAktif;
+
+        if (PlayerPrefs.HasKey("RenkliMod"))
+            return PlayerPrefs.GetInt("RenkliMod", 0) == 1;
+
+        if (PlayerPrefs.HasKey(OyunModuYonetici.PrefKeyRenkli))
+            return PlayerPrefs.GetInt(OyunModuYonetici.PrefKeyRenkli, 0) == 1;
+
+        return PlayerPrefs.GetInt("RenkliTas", 0) == 1;
     }
 
     public bool KatlamaliAktifMi()

@@ -29,8 +29,8 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
 
     void Awake()
     {
-        masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
-        canvas = FindObjectOfType<Canvas>();
+        masa = MasaYoneticisi.Instance ?? FindAnyObjectByType<MasaYoneticisi>();
+        canvas = FindAnyObjectByType<Canvas>();
         rect = GetComponent<RectTransform>();
         cg = GetComponent<CanvasGroup>();
         if (cg == null) cg = gameObject.AddComponent<CanvasGroup>();
@@ -58,7 +58,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         if (atildi || !enabled) return;
         if (eventData != null && eventData.clickCount >= 2 && !sahteOkeyMi)
         {
-            var kontrol = ElOkeyKontrol.Instance ?? FindObjectOfType<ElOkeyKontrol>();
+            var kontrol = ElOkeyKontrol.Instance ?? FindAnyObjectByType<ElOkeyKontrol>();
             if (kontrol != null && kontrol.OkeyKapaliDurumunuDegistir(this))
                 return;
         }
@@ -412,7 +412,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
     public void TasiAyarla(int s, int r) { if (s == 0 || gameObject.name.ToLower().Contains("sahte")) { sahteOkeyMi = true; okeyMi = false; } sayi = s; renk = r; string metin = sahteOkeyMi ? SahteOkeyMetniOlustur() : s.ToString(); TasGorunumunuUygula(r, metin, sahteOkeyMi); if (!sahteOkeyMi && MasaYoneticisi.Instance != null) MasaYoneticisi.Instance.TasiOkeyKontrolEt(this); }
     public void OkeyOlarakIsaretle(bool durum) { if (sahteOkeyMi) { okeyMi = false; return; } okeyMi = durum; if (durum) { gameObject.name = $"Okey_{renk}_{sayi}"; tersDonmusMu = true; } RengiGuncelle(); }
     public void SahteOkeyDegeriAta(int okeySayi, int okeyRenk) { sahteOkeyMi = true; okeyMi = false; gameObject.name = "SahteOkey"; sayi = okeySayi; renk = okeyRenk; TasGorunumunuUygula(okeyRenk, SahteOkeyMetniOlustur(), true); }
-    bool YandanAlmaEngelliMi() { if (!atildi) return false; if (transform.parent != null && transform.parent.name.ToLower().Contains("benimatilan")) return true; if (GameRules.Instance == null) GameRules.Instance = FindObjectOfType<GameRules>(); if (GameRules.Instance != null) { if (!GameRules.Instance.SiraBenimdeMi()) return true; if (GameRules.Instance.oyuncuTasCekti || GameRules.Instance.sonCekmeTuru != CekmeTuru.Yok) { return true; } if (!GameRules.Instance.YandanAlabilirMi()) return true; } return false; }
+    bool YandanAlmaEngelliMi() { if (!atildi) return false; if (transform.parent != null && transform.parent.name.ToLower().Contains("benimatilan")) return true; if (GameRules.Instance == null) GameRules.Instance = FindAnyObjectByType<GameRules>(); if (GameRules.Instance != null) { if (!GameRules.Instance.SiraBenimdeMi()) return true; if (GameRules.Instance.oyuncuTasCekti || GameRules.Instance.sonCekmeTuru != CekmeTuru.Yok) { return true; } if (!GameRules.Instance.YandanAlabilirMi()) return true; } return false; }
 
     List<Tile> SuruklenecekPerGrubunuBul()
     {
@@ -574,7 +574,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
     {
         if (MasadaAcikPerTasiMi()) { surukleniyor = false; return; }
         surukleniyor = false; beraberSuruklenenGrup.Clear(); grupEskiDurumlari.Clear();
-        if (masa == null) masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>(); if (canvas == null) canvas = FindObjectOfType<Canvas>(); if (rect == null) rect = GetComponent<RectTransform>();
+        if (masa == null) masa = MasaYoneticisi.Instance ?? FindAnyObjectByType<MasaYoneticisi>(); if (canvas == null) canvas = FindAnyObjectByType<Canvas>(); if (rect == null) rect = GetComponent<RectTransform>();
         if (YandanAlmaEngelliMi()) return;
         if (atildi && transform.parent != null && (transform.parent.GetComponent<AtmaAlani>() != null || transform.parent.name.ToLower().Contains("atilan"))) ilkKaynakAtmaAlani = transform.parent;
         if (IslemeYoneticisi.Instance != null && !atildi) IslemeYoneticisi.Instance.TasiSec(this);
@@ -618,7 +618,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
         surukleniyor = false;
         if (PerAlanBuyutucu.Instance != null) PerAlanBuyutucu.Instance.SuruklemeBitti();
 
-        if (rect == null) rect = GetComponent<RectTransform>(); if (masa == null) masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
+        if (rect == null) rect = GetComponent<RectTransform>(); if (masa == null) masa = MasaYoneticisi.Instance ?? FindAnyObjectByType<MasaYoneticisi>();
         if (beraberSuruklenenGrup.Count > 0)
         {
             if (PerAcmaAlanindaMi(eventData))
@@ -696,7 +696,7 @@ public class Tile : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDra
     {
         if (eventData.pointerEnter != null) { AtmaAlani alan = eventData.pointerEnter.GetComponentInParent<AtmaAlani>(); if (alan != null) return alan; }
         Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : eventData.pressEventCamera;
-        AtmaAlani[] tumAlanlar = FindObjectsOfType<AtmaAlani>(); foreach (var alan in tumAlanlar) { if (alan == null) continue; RectTransform alanRect = alan.GetComponent<RectTransform>(); if (alanRect != null && RectTransformUtility.RectangleContainsScreenPoint(alanRect, eventData.position, cam)) return alan; }
+        AtmaAlani[] tumAlanlar = FindObjectsByType<AtmaAlani>(); foreach (var alan in tumAlanlar) { if (alan == null) continue; RectTransform alanRect = alan.GetComponent<RectTransform>(); if (alanRect != null && RectTransformUtility.RectangleContainsScreenPoint(alanRect, eventData.position, cam)) return alan; }
         return null;
     }
     void SlotaYerlestir(Transform hedefSlot, Vector2 boyut, Vector3 olcek) { transform.SetParent(hedefSlot, false); slotParent = hedefSlot; rect.anchoredPosition = Vector2.zero; rect.localScale = olcek; rect.sizeDelta = boyut; }

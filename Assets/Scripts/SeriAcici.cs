@@ -32,6 +32,7 @@ public class SeriAcici : MonoBehaviour
     [Header("101 Okey Puan Kuralı")]
     public int minimumAcilisPuani = 101;
 
+    [System.NonSerialized]
     public List<List<Tile>> acilanPerler = new List<List<Tile>>();
 
     MasaYoneticisi masa;
@@ -46,7 +47,7 @@ public class SeriAcici : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        masa = FindObjectOfType<MasaYoneticisi>();
+        masa = FindAnyObjectByType<MasaYoneticisi>();
         SabitOlculeriUygula();
         AcilanAlaniHazirla();
     }
@@ -71,7 +72,7 @@ public class SeriAcici : MonoBehaviour
 
     public bool ElAcilmisMi()
     {
-        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
         bool gameRulesAcik = GameRules.Instance != null && GameRules.Instance.oyuncuActiMi;
         bool masaAcik = masa != null && masa.elAcildiMi;
         return gameRulesAcik || masaAcik;
@@ -86,7 +87,7 @@ public class SeriAcici : MonoBehaviour
 
     public bool SeriAcilabilirMi(List<List<Tile>> adayPerler = null, bool logYaz = true)
     {
-        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
         if (masa == null) return false;
 
         int aktifSira = GameRules.Instance != null ? GameRules.Instance.GetSira() : -1;
@@ -167,7 +168,7 @@ public class SeriAcici : MonoBehaviour
 
     public bool SonTekGrupMu()
     {
-        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
         if (masa == null) return false;
 
         List<Tile> kalan = masa.EldekiTaslariAl()
@@ -224,7 +225,7 @@ public class SeriAcici : MonoBehaviour
 
         if (acilanAlan == null)
         {
-            var canvas = FindObjectOfType<Canvas>();
+            var canvas = FindAnyObjectByType<Canvas>();
             if (canvas == null) return;
 
             var go = new GameObject("AcilanSeriAlani", typeof(RectTransform));
@@ -323,7 +324,7 @@ public class SeriAcici : MonoBehaviour
     public bool PerTasIsleVeOkeyAl(Tile gelenTas, List<Tile> hedefPer)
     {
         if (gelenTas == null || hedefPer == null || hedefPer.Count == 0) return false;
-        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
         if (masa == null) return false;
 
         if (!PerdeOkeyVarMi(hedefPer, out Tile okeyTas))
@@ -610,7 +611,7 @@ public class SeriAcici : MonoBehaviour
 
     public void SeriAc()
     {
-        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
 
         if (SonTekGrupMu())
         {
@@ -625,7 +626,7 @@ public class SeriAcici : MonoBehaviour
         if (masa == null || acilanAlan == null) return;
 
         List<Tile> eldekiTaslar = masa.EldekiTaslariAl().Where(t => t != null && !t.atildi && !AyrilmisTasMi(t)).ToList();
-        var perBulucu = FindObjectOfType<PerBulucu>();
+        var perBulucu = FindAnyObjectByType<PerBulucu>();
         if (perBulucu == null) return;
 
         List<List<Tile>> yeniSeriPerler = AltPerleriUygula(perBulucu.PerleriBul(eldekiTaslar));

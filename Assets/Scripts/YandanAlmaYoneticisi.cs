@@ -93,7 +93,7 @@ public class YandanAlmaYoneticisi : MonoBehaviour
         alanBotMu = botMu;
         yandanTasKullanildiMi = DuzOkeyAktifMi();
 
-        MasaYoneticisi masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        MasaYoneticisi masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
         oncekiElAcildiMi = masa != null && masa.elAcildiMi;
         oncekiOyuncuActiMi = GameRules.Instance != null && GameRules.Instance.oyuncuActiMi;
         oncekiCiftAcildiMi = CiftAcici.Instance != null && CiftAcici.Instance.ciftAcildiMi;
@@ -153,7 +153,7 @@ public class YandanAlmaYoneticisi : MonoBehaviour
     {
         if (atilanTas == null || atilanTas == yandanAlinanTas) return;
 
-        MasaYoneticisi masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        MasaYoneticisi masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
         Transform hedefSlot = null;
 
         if (masa != null && masa.slotlar != null)
@@ -312,7 +312,7 @@ public class YandanAlmaYoneticisi : MonoBehaviour
             if (GameRules.Instance != null)
                 GameRules.Instance.YandanCekmeyiIptalEt();
 
-            MasaYoneticisi m = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+            MasaYoneticisi m = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
             if (m != null)
                 m.oyuncuTasCektiMi = false;
         }
@@ -323,7 +323,7 @@ public class YandanAlmaYoneticisi : MonoBehaviour
             return;
         }
 
-        MasaYoneticisi masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        MasaYoneticisi masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
         BuTurAcilanGruplariGeriAl(masa);
 
         Tile tas = yandanAlinanTas;

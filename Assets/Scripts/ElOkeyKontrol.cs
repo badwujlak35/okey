@@ -31,7 +31,7 @@ public class ElOkeyKontrol : MonoBehaviour
     {
         if (tile == null || TasSahteOkeyMi(tile)) return false;
 
-        var gosterge = FindObjectOfType<GostergeYeri>();
+        var gosterge = FindAnyObjectByType<GostergeYeri>();
         if (gosterge == null || !gosterge.BuTasOkeyMi(tile)) return false;
 
         var kapali = tile.GetComponent<OkeyKapali>();
@@ -57,7 +57,7 @@ public class ElOkeyKontrol : MonoBehaviour
 
     public void OkeyleriTersCevir()
     {
-        var gosterge = FindObjectOfType<GostergeYeri>();
+        var gosterge = FindAnyObjectByType<GostergeYeri>();
         if (gosterge == null) return;
 
         foreach (Transform slot in transform)

@@ -7,8 +7,8 @@ public class CiftDizButonu : MonoBehaviour
     CiftBulucu ciftBulucu;
     void Start()
     {
-        masa = FindObjectOfType<MasaYoneticisi>();
-        ciftBulucu = FindObjectOfType<CiftBulucu>();
+        masa = FindAnyObjectByType<MasaYoneticisi>();
+        ciftBulucu = FindAnyObjectByType<CiftBulucu>();
         GetComponent<Button>().onClick.AddListener(OnClick);
     }
     void OnClick()

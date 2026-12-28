@@ -106,7 +106,7 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
+        var masa = MasaYoneticisi.Instance ?? FindAnyObjectByType<MasaYoneticisi>();
         if (!CekmeIzniniKontrolEt(masa)) return;
         suruklemeAktif = true;
         buSuruklemedeCekildi = false;
@@ -136,7 +136,7 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
 
     private bool DestedenTasCekVeYerlestir(Transform hedefSlot)
     {
-        var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
+        var masa = MasaYoneticisi.Instance ?? FindAnyObjectByType<MasaYoneticisi>();
         if (!CekmeIzniniKontrolEt(masa)) return false;
 
         Transform yerlesecekSlot = hedefSlot;
@@ -181,7 +181,7 @@ public class DesteYeri : MonoBehaviour, IPointerClickHandler, IBeginDragHandler,
 
     private Transform HedefSlotuBul(PointerEventData eventData)
     {
-        var masa = MasaYoneticisi.Instance ?? FindObjectOfType<MasaYoneticisi>();
+        var masa = MasaYoneticisi.Instance ?? FindAnyObjectByType<MasaYoneticisi>();
         if (masa == null || masa.slotlar == null) return null;
         Transform enYakin = null;
         float enKucukMesafe = 140f;

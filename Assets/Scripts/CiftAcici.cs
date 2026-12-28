@@ -21,6 +21,7 @@ public class CiftAcici : MonoBehaviour
     public int minimumCiftSayisi = 5;
     public bool acilanTaslariSerbestSurukle = true;
 
+    [System.NonSerialized]
     public List<List<Tile>> acilanCiftler = new List<List<Tile>>();
     public bool ciftAcildiMi = false;
 
@@ -32,7 +33,7 @@ public class CiftAcici : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        masa = FindObjectOfType<MasaYoneticisi>();
+        masa = FindAnyObjectByType<MasaYoneticisi>();
         SabitOlculeriUygula();
         AcilanCiftAlaniniHazirla();
     }
@@ -69,7 +70,7 @@ public class CiftAcici : MonoBehaviour
         if (acilanCiftAlani != null) return;
         var mevcut = GameObject.Find("AcilanCiftAlani");
         if (mevcut != null) { acilanCiftAlani = mevcut.transform; return; }
-        var canvas = FindObjectOfType<Canvas>();
+        var canvas = FindAnyObjectByType<Canvas>();
         if (canvas == null) return;
         var go = new GameObject("AcilanCiftAlani", typeof(RectTransform));
         go.transform.SetParent(canvas.transform, false);
@@ -154,7 +155,7 @@ public class CiftAcici : MonoBehaviour
         if (acilanCiftler.Count == 0) return false;
         if (gelenTas == null || hedefCift == null || hedefCift.Count < 2 || oyuncuIndex != 0) return false;
         if (GameRules.Instance != null && !GameRules.Instance.SiraBenimdeMi()) return false;
-        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
         if (masa == null) return false;
 
         if (!CiftteOkeyVarMi(hedefCift, out Tile okeyTas, out int temsilSayi, out int temsilRenk)) return false;
@@ -197,7 +198,7 @@ public class CiftAcici : MonoBehaviour
 
     public void CiftAc()
     {
-        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        if (masa == null) masa = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
 
         if (SeriAcici.Instance != null && SeriAcici.Instance.SonTekGrupMu())
         {
@@ -222,7 +223,7 @@ public class CiftAcici : MonoBehaviour
         if (masa == null || acilanCiftAlani == null) return;
 
         List<Tile> eldekiTaslar = masa.EldekiTaslariAl().Where(t => t != null && !t.atildi).ToList();
-        var ciftBulucu = FindObjectOfType<CiftBulucu>();
+        var ciftBulucu = FindAnyObjectByType<CiftBulucu>();
         if (ciftBulucu == null) return;
 
         List<List<Tile>> bulunanCiftler = ciftBulucu.CiftleriBul(eldekiTaslar);

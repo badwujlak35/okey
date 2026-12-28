@@ -55,7 +55,7 @@ public class IstakaOrtusuAyarlayici : MonoBehaviour
 
     public void IstakaDegistir(int index)
     {
-        MasaYoneticisi masa = FindObjectOfType<MasaYoneticisi>();
+        MasaYoneticisi masa = FindAnyObjectByType<MasaYoneticisi>();
         if (masa == null) return;
 
         List<Transform> alanlar = new List<Transform>();

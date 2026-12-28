@@ -142,6 +142,14 @@ public class ElBittiPaneli : MonoBehaviour
 
     int HedefElSayisiniGetir()
     {
+        var modYon = OyunModuYonetici.Instance;
+        if (modYon != null && modYon.seciliElSayisi > 0)
+            return modYon.seciliElSayisi;
+
+        int prefsEl = PlayerPrefs.GetInt("SeciliElSayisi", 0);
+        if (prefsEl > 0)
+            return prefsEl;
+
         if (DuzOkeyAktifMi())
         {
             string duzStr = PlayerPrefs.GetString("DuzEl", "10");
@@ -149,12 +157,8 @@ public class ElBittiPaneli : MonoBehaviour
                 return duzEl;
         }
 
-        var modYon = OyunModuYonetici.Instance;
-        if (modYon != null && modYon.seciliElSayisi > 0)
-            return modYon.seciliElSayisi;
-        return Mathf.Max(1, PlayerPrefs.GetInt("SeciliElSayisi", 3));
+        return 3;
     }
-
     int PanelOynananElAl()
     {
         int hedef = HedefElSayisiniGetir();
@@ -307,7 +311,7 @@ public class ElBittiPaneli : MonoBehaviour
     void BaglantilariKur()
     {
         if (panelKok == null) return;
-        foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+        foreach (var mb in FindObjectsByType<MonoBehaviour>())
         {
             if (mb == null || mb == this) continue;
             foreach (var alan in mb.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
@@ -634,16 +638,17 @@ public class ElBittiPaneli : MonoBehaviour
             int[] puanlar = dYon != null ? dYon.oyuncuPuanlari : new int[] { 10, 10, 10, 10 };
 
             if (senYazi != null) senYazi.text = puanlar[0].ToString();
+            if (alinanYazi != null) alinanYazi.text = dYon != null ? dYon.sonDusenPuan.ToString() : "0";
             if (toplamYazi != null) toplamYazi.text = puanlar[0].ToString();
             if (acilisYazi != null) acilisYazi.text = "YOK";
 
-            if (sagBotElYazi != null) sagBotElYazi.text = dYon != null && dYon.sonKazananIndex == 1 ? dYon.sonDusenPuan.ToString() : "0";
+            if (sagBotElYazi != null) sagBotElYazi.text = dYon != null && dYon.sonKazananIndex == 1 ? (-dYon.sonDusenPuan).ToString() : "0";
             if (sagBotToplamYazi != null) sagBotToplamYazi.text = "KALAN: " + puanlar[1];
 
-            if (karsiBotElYazi != null) karsiBotElYazi.text = dYon != null && dYon.sonKazananIndex == 2 ? dYon.sonDusenPuan.ToString() : "0";
+            if (karsiBotElYazi != null) karsiBotElYazi.text = dYon != null && dYon.sonKazananIndex == 2 ? (-dYon.sonDusenPuan).ToString() : "0";
             if (karsiBotToplamYazi != null) karsiBotToplamYazi.text = "KALAN: " + puanlar[2];
 
-            if (solBotElYazi != null) solBotElYazi.text = dYon != null && dYon.sonKazananIndex == 3 ? dYon.sonDusenPuan.ToString() : "0";
+            if (solBotElYazi != null) solBotElYazi.text = dYon != null && dYon.sonKazananIndex == 3 ? (-dYon.sonDusenPuan).ToString() : "0";
             if (solBotToplamYazi != null) solBotToplamYazi.text = "KALAN: " + puanlar[3];
         }
         else
@@ -680,6 +685,7 @@ public class ElBittiPaneli : MonoBehaviour
         if (macTamamlandi)
         {
             macBittiAktif = false;
+            DuzOkeyYoneticisi.Instance?.MaciSifirla();
             if (SkorPaneli101.Instance != null)
                 SkorPaneli101.Instance.YeniMacBaslat();
             else

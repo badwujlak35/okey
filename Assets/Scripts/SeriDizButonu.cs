@@ -18,9 +18,9 @@ public class SeriDizButonu : MonoBehaviour
 
     void Start()
     {
-        masa = FindObjectOfType<MasaYoneticisi>();
-        perBulucu = FindObjectOfType<PerBulucu>();
-        ciftBulucu = FindObjectOfType<CiftBulucu>();
+        masa = FindAnyObjectByType<MasaYoneticisi>();
+        perBulucu = FindAnyObjectByType<PerBulucu>();
+        ciftBulucu = FindAnyObjectByType<CiftBulucu>();
         button = GetComponent<Button>();
         if (button != null)
         {
@@ -36,9 +36,9 @@ public class SeriDizButonu : MonoBehaviour
 
         try
         {
-            if (masa == null) masa = FindObjectOfType<MasaYoneticisi>();
-            if (perBulucu == null) perBulucu = FindObjectOfType<PerBulucu>();
-            if (ciftBulucu == null) ciftBulucu = FindObjectOfType<CiftBulucu>();
+            if (masa == null) masa = FindAnyObjectByType<MasaYoneticisi>();
+            if (perBulucu == null) perBulucu = FindAnyObjectByType<PerBulucu>();
+            if (ciftBulucu == null) ciftBulucu = FindAnyObjectByType<CiftBulucu>();
             if (masa == null || perBulucu == null) return;
 
             List<Tile> eldekiTaslar = masa.EldekiTaslariAl()

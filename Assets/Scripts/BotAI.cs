@@ -47,7 +47,7 @@ public class BotAI : MonoBehaviour
             return true;
         }
 
-        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindAnyObjectByType<DesteYeri>();
         if (deste == null || deste.kalanTasSayisi > 0) return false;
 
         if (ElBitmeYoneticisi.Instance != null)
@@ -126,7 +126,7 @@ public class BotAI : MonoBehaviour
 
     void OtomatikAlanBul()
     {
-        var tum = FindObjectsOfType<Transform>();
+        var tum = FindObjectsByType<Transform>();
         Transform benimAtilan = null, karsiAtilan = null, solAtilan = null, sagAtilan = null;
         Transform benimAlan = null, karsiAlan = null, solAlan = null, sagAlan = null;
 
@@ -166,7 +166,7 @@ public class BotAI : MonoBehaviour
     {
         string ad = botAlan != null ? botAlan.name.ToLower() : transform.name.ToLower();
         ad = ad.Replace("ı", "i").Replace("ş", "s").Replace("ğ", "g").Replace("ç", "c").Replace("ü", "u").Replace("ö", "o");
-        var tum = FindObjectsOfType<Transform>();
+        var tum = FindObjectsByType<Transform>();
         Transform hedefAtilan = null;
 
         string aranan = "";
@@ -240,7 +240,7 @@ public class BotAI : MonoBehaviour
 
         if (!botCiftActiMi && SeriAcici.Instance != null)
         {
-            var perBulucu = FindObjectOfType<PerBulucu>();
+            var perBulucu = FindAnyObjectByType<PerBulucu>();
             if (perBulucu != null)
             {
                 List<List<Tile>> bulunanPerler = perBulucu.PerleriBul(testEli);
@@ -265,7 +265,7 @@ public class BotAI : MonoBehaviour
 
         if (!botSeriActiMi && CiftAcici.Instance != null)
         {
-            var ciftBulucu = FindObjectOfType<CiftBulucu>();
+            var ciftBulucu = FindAnyObjectByType<CiftBulucu>();
             if (ciftBulucu != null)
             {
                 List<List<Tile>> bulunanCiftler = ciftBulucu.CiftleriBul(testEli);
@@ -339,8 +339,8 @@ public class BotAI : MonoBehaviour
 
         if (!ilkTurZorunluAtis)
         {
-            var masa = FindObjectOfType<MasaYoneticisi>();
-            var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+            var masa = FindAnyObjectByType<MasaYoneticisi>();
+            var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindAnyObjectByType<DesteYeri>();
 
             List<Tile> botEli = botAlan != null
                 ? botAlan.GetComponentsInChildren<Tile>(true).Where(t => t != null && !t.atildi).ToList()
@@ -391,7 +391,7 @@ public class BotAI : MonoBehaviour
     {
         if (DuzOkeyAktifMi()) return false;
         if (botCiftActiMi || SeriAcici.Instance == null) return false;
-        var perBulucu = FindObjectOfType<PerBulucu>();
+        var perBulucu = FindAnyObjectByType<PerBulucu>();
         if (perBulucu == null) return false;
 
         List<List<Tile>> bulunanPerler = perBulucu.PerleriBul(botEli);
@@ -447,7 +447,7 @@ public class BotAI : MonoBehaviour
     {
         if (DuzOkeyAktifMi()) return false;
         if (botSeriActiMi || CiftAcici.Instance == null) return false;
-        var ciftBulucu = FindObjectOfType<CiftBulucu>();
+        var ciftBulucu = FindAnyObjectByType<CiftBulucu>();
         if (ciftBulucu == null) return false;
 
         List<List<Tile>> bulunanCiftler = ciftBulucu.CiftleriBul(botEli);
@@ -754,6 +754,6 @@ public class BotAI : MonoBehaviour
         if (ElBittiMi() || DesteBittiVeBitmeliMi()) return;
 
         if (GameRules.Instance != null) GameRules.Instance.SiraGecti();
-        else FindObjectOfType<GameRules>().SiraGecti();
+        else FindAnyObjectByType<GameRules>().SiraGecti();
     }
 }

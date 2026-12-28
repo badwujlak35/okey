@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public class PerBulucu : MonoBehaviour
 {
-    MasaYoneticisi MasaBul() { return MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>(); }
+    MasaYoneticisi MasaBul() { return MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>(); }
     bool TasSahteOkeyMi(Tile t) { if (t == null) return false; if (t.sahteOkeyMi) return true; return t.name.ToLower().Contains("sahte") || t.sayi == 0; }
 
     bool TasOkeyMi(Tile t)
@@ -50,7 +50,7 @@ public class PerBulucu : MonoBehaviour
 
         if (hedefButon == null)
         {
-            Button[] tumButonlar = FindObjectsOfType<Button>(true);
+            Button[] tumButonlar = FindObjectsByType<Button>(FindObjectsInactive.Include);
             foreach (var btn in tumButonlar)
             {
                 if (btn == null) continue;

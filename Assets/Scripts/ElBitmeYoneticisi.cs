@@ -188,7 +188,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
         if (oyuncuIndex < 0 || oyuncuIndex >= 4 || GameRules.Instance == null)
             return false;
 
-        var bot = FindObjectsOfType<BotAI>(true);
+        var bot = FindObjectsByType<BotAI>(FindObjectsInactive.Include);
         if (oyuncuIndex > 0)
         {
             foreach (var b in bot)
@@ -389,13 +389,13 @@ public class ElBitmeYoneticisi : MonoBehaviour
     {
         int toplam = 0;
 
-        foreach (var alan in FindObjectsOfType<AtmaAlani>(true))
+        foreach (var alan in FindObjectsByType<AtmaAlani>(FindObjectsInactive.Include))
         {
             if (alan != null)
                 toplam += alan.transform.childCount;
         }
 
-        foreach (var tile in FindObjectsOfType<Tile>(true))
+        foreach (var tile in FindObjectsByType<Tile>(FindObjectsInactive.Include))
         {
             if (tile != null && tile.atildi && tile.GetComponentInParent<AtmaAlani>() == null)
                 toplam++;
@@ -408,7 +408,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
     {
         if (desteBitisTetiklendi || elBittiMi) return;
 
-        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindAnyObjectByType<DesteYeri>();
         if (deste == null || deste.kalanTasSayisi > 0) return;
 
         if (!sonTasCekildiBekleniyor)
@@ -422,7 +422,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
         if (Time.unscaledTime - sonTasCekildigiZaman < 0.15f) return;
         if (AtilanTasSayisiniSay() <= sonTasCekildigiAndakiAtilanSayisi) return;
 
-        foreach (var bot in FindObjectsOfType<BotAI>(true))
+        foreach (var bot in FindObjectsByType<BotAI>(FindObjectsInactive.Include))
         {
             if (bot != null)
             {
@@ -440,7 +440,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
     {
         if (desteBitisTetiklendi || elBittiMi) return;
 
-        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+        var deste = DesteYeri.Instance != null ? DesteYeri.Instance : FindAnyObjectByType<DesteYeri>();
         if (deste == null) return;
 
         if (deste.kalanTasSayisi <= 0 && !sonTasCekildiBekleniyor)

@@ -62,7 +62,7 @@ public class GorunumYoneticisi : MonoBehaviour
     void IstakaUygula(int i)
     {
         istakaIndex = i;
-        var ayarlayici = FindObjectOfType<IstakaOrtusuAyarlayici>();
+        var ayarlayici = FindAnyObjectByType<IstakaOrtusuAyarlayici>();
         if (ayarlayici != null) ayarlayici.IstakaDegistir(i);
     }
 

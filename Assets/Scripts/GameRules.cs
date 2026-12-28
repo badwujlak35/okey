@@ -116,7 +116,7 @@ public class GameRules : MonoBehaviour
 
     void AlanlariOtomatikTamamla()
     {
-        var masa = FindObjectOfType<MasaYoneticisi>();
+        var masa = FindAnyObjectByType<MasaYoneticisi>();
         Transform benim = masa != null && masa.benimAlan != null ? masa.benimAlan : GameObject.Find("BenimAlan")?.transform;
         Transform karsi = masa != null && masa.karsiAlan != null ? masa.karsiAlan : GameObject.Find("KarsiAlan")?.transform;
         Transform sol = masa != null && masa.solAlan != null ? masa.solAlan : GameObject.Find("SolAlan")?.transform;
@@ -262,7 +262,7 @@ public class GameRules : MonoBehaviour
             : ad.Contains("sol") ? "sol"
             : "benim";
 
-        foreach (var t in FindObjectsOfType<Transform>())
+        foreach (var t in FindObjectsByType<Transform>())
         {
             string n = t.name.ToLower();
             if (n.Contains(aranan) && n.Contains("atilan") && t.childCount > 0)
@@ -297,7 +297,7 @@ public class GameRules : MonoBehaviour
         ilkTurAtmaZorunlu = false;
         TurBaslangiciniSifirla();
 
-        var botlar = FindObjectsOfType<BotAI>(true);
+        var botlar = FindObjectsByType<BotAI>(FindObjectsInactive.Include);
         foreach (var b in botlar)
         {
             if (b == null) continue;
@@ -306,7 +306,7 @@ public class GameRules : MonoBehaviour
             b.hamleYapiliyor = false;
         }
 
-        var eskiYonetici = FindObjectOfType<ElBitmeYoneticisi>(true);
+        var eskiYonetici = FindAnyObjectByType<ElBitmeYoneticisi>(FindObjectsInactive.Include);
         if (eskiYonetici != null && eskiYonetici.bitisPaneli != null)
             eskiYonetici.bitisPaneli.SetActive(false);
 
@@ -364,7 +364,7 @@ public class GameRules : MonoBehaviour
 
         ilkTurAtmaZorunlu = false;
 
-        var botlar = FindObjectsOfType<BotAI>(true);
+        var botlar = FindObjectsByType<BotAI>(FindObjectsInactive.Include);
         foreach (var b in botlar)
         {
             if (b != null && b.hamleYapiliyor) return;

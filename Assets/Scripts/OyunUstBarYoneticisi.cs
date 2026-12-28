@@ -90,7 +90,7 @@ public class OyunUstBarYoneticisi : MonoBehaviour
 
     void EventSystemiGarantiEt()
     {
-        if (FindFirstObjectByType<EventSystem>() != null) return;
+        if (FindAnyObjectByType<EventSystem>() != null) return;
         new GameObject(
             "EventSystem",
             typeof(EventSystem),
@@ -455,7 +455,7 @@ public class OyunUstBarYoneticisi : MonoBehaviour
 
     void OyunModuYoneticisineBagla()
     {
-        var yonetici = OyunModuYonetici.Instance ?? FindFirstObjectByType<OyunModuYonetici>(FindObjectsInactive.Include);
+        var yonetici = OyunModuYonetici.Instance ?? FindAnyObjectByType<OyunModuYonetici>(FindObjectsInactive.Include);
         if (yonetici == null) return;
 
         yonetici.AyarlarPaneliniBagla(

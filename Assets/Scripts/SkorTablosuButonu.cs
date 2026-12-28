@@ -282,7 +282,7 @@ public class SkorTablosuButonu : MonoBehaviour
 
     Canvas AnaCanvasBul()
     {
-        foreach (var cv in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        foreach (var cv in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude))
         {
             if (cv == null || cv.name == "SkorTablosuOverlay") continue;
             if (cv.renderMode != RenderMode.WorldSpace)
@@ -344,7 +344,7 @@ public class SkorTablosuButonu : MonoBehaviour
 
     RectTransform MenuButonuBul()
     {
-        foreach (var btn in FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        foreach (var btn in FindObjectsByType<Button>(FindObjectsInactive.Exclude))
         {
             if (btn == null || btn.name == "BtnSkorTablosu" || btn.name == "BtnKapat") continue;
             var rt = btn.GetComponent<RectTransform>();

@@ -29,7 +29,7 @@ public class KatlamaliAyarPanelBaglantisi : MonoBehaviour
 
     public void SenkronizeEt()
     {
-        var kural = KatlamaliAcmaKurali.Instance ?? FindObjectOfType<KatlamaliAcmaKurali>(true);
+        var kural = KatlamaliAcmaKurali.Instance ?? FindAnyObjectByType<KatlamaliAcmaKurali>(FindObjectsInactive.Include);
         if (kural == null) return;
 
         kural.AyarModunuYukle();
@@ -46,7 +46,7 @@ public class KatlamaliAyarPanelBaglantisi : MonoBehaviour
     {
         if (senkronizeEdiliyor) return;
 
-        var kural = KatlamaliAcmaKurali.Instance ?? FindObjectOfType<KatlamaliAcmaKurali>(true);
+        var kural = KatlamaliAcmaKurali.Instance ?? FindAnyObjectByType<KatlamaliAcmaKurali>(FindObjectsInactive.Include);
         if (kural != null)
             kural.KatlamaliModuAyarla(katlamaliAktif, kaydet: true);
         else

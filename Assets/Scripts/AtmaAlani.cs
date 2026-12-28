@@ -47,7 +47,7 @@ public class AtmaAlani : MonoBehaviour, IDropHandler
     public bool TasiBirak(Tile tile)
     {
         if (tile == null) return false;
-        if (GameRules.Instance == null) GameRules.Instance = FindObjectOfType<GameRules>();
+        if (GameRules.Instance == null) GameRules.Instance = FindAnyObjectByType<GameRules>();
 
         if (!benimAlanim)
             return false;

@@ -16,7 +16,7 @@ public class IstakaProfilYoneticisi : MonoBehaviour
 
     void Start()
     {
-        var canvas = FindObjectOfType<Canvas>();
+        var canvas = FindAnyObjectByType<Canvas>();
         if (canvas == null) return;
 
         foreach (Transform cocuk in canvas.transform)

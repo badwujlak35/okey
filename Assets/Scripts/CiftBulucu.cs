@@ -6,7 +6,7 @@ public class CiftBulucu : MonoBehaviour
 {
     MasaYoneticisi MasaBul()
     {
-        return MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindObjectOfType<MasaYoneticisi>();
+        return MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance : FindAnyObjectByType<MasaYoneticisi>();
     }
 
     bool TasSahteOkeyMi(Tile t)

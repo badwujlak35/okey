@@ -124,7 +124,7 @@ public class AnaMenuYoneticisi : MonoBehaviour
 
     void Start()
     {
-        if (FindFirstObjectByType<EventSystem>() == null)
+        if (FindAnyObjectByType<EventSystem>() == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
 
         var canvasObj = new GameObject("AnaMenuCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));

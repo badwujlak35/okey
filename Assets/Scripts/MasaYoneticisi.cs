@@ -35,7 +35,7 @@ public class MasaYoneticisi : MonoBehaviour
         if (DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi())
             return true;
 
-        var mod = OyunModuYonetici.Instance ?? FindFirstObjectByType<OyunModuYonetici>(FindObjectsInactive.Include);
+        var mod = OyunModuYonetici.Instance ?? FindAnyObjectByType<OyunModuYonetici>(FindObjectsInactive.Include);
         return mod != null && mod.aktifMod == OyunModuTipi.DuzOkey;
     }
 
@@ -44,7 +44,7 @@ public class MasaYoneticisi : MonoBehaviour
         bool duzOkey = DuzOkeyModuAktifMi();
         string[] okey101ButonAdlari = { "Btn_SeriAc", "Btn_CiftAc", "Btn_SeriIsle", "Btn_CiftIsle" };
 
-        foreach (var btn in FindObjectsOfType<Button>(true))
+        foreach (var btn in FindObjectsByType<Button>(FindObjectsInactive.Include))
         {
             if (btn == null) continue;
             for (int i = 0; i < okey101ButonAdlari.Length; i++)
@@ -224,8 +224,20 @@ public class MasaYoneticisi : MonoBehaviour
         tumTaslar.Add(new Tuple<int, int>(0, 0)); tumTaslar.Add(new Tuple<int, int>(0, 0));
         for (int i = 0; i < tumTaslar.Count; i++) { int r = UnityEngine.Random.Range(i, tumTaslar.Count); (tumTaslar[i], tumTaslar[r]) = (tumTaslar[r], tumTaslar[i]); }
 
-        int gostergeIdx = 84; var gostergeTas = tumTaslar[gostergeIdx];
-        if (gostergeTas.Item1 == 0) { for (int k = gostergeIdx + 1; k < tumTaslar.Count; k++) { if (tumTaslar[k].Item1 != 0) { gostergeTas = tumTaslar[k]; break; } } }
+        int gostergeIdx = 84;
+        if (tumTaslar[gostergeIdx].Item1 == 0)
+        {
+            for (int k = gostergeIdx + 1; k < tumTaslar.Count; k++)
+            {
+                if (tumTaslar[k].Item1 != 0)
+                {
+                    gostergeIdx = k;
+                    break;
+                }
+            }
+        }
+        var gostergeTas = tumTaslar[gostergeIdx];
+        tumTaslar.RemoveAt(gostergeIdx);
         OkeyiBelirle(gostergeTas.Item1, gostergeTas.Item2);
         if (GostergeYeri.Instance != null) GostergeYeri.Instance.GostergeBelirle(gostergeTas.Item1, gostergeTas.Item2);
 
@@ -275,7 +287,7 @@ public class MasaYoneticisi : MonoBehaviour
         DagitBota(solAlan, solAdet, kalanHavuz, ref idx);
 
         var kalanList = new List<Tuple<int, int>>(); for (int k = idx; k < kalanHavuz.Count; k++) kalanList.Add(kalanHavuz[k]);
-        var desteScript = DesteYeri.Instance != null ? DesteYeri.Instance : FindObjectOfType<DesteYeri>();
+        var desteScript = DesteYeri.Instance != null ? DesteYeri.Instance : FindAnyObjectByType<DesteYeri>();
         if (desteScript == null && desteYeri != null) { desteScript = desteYeri.gameObject.AddComponent<DesteYeri>(); desteScript.desteAlan = desteYeri; }
         if (desteScript != null) desteScript.DesteyiKur(kalanList);
 
