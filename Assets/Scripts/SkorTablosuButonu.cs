@@ -861,10 +861,12 @@ public class SkorTablosuButonu : MonoBehaviour
                 for (int i = 0; i < skorYon.SonElPuanlari.Length; i++)
 
                     skorYon.SonElPuanlari[i] = 0;
+            if (GostergeRenginiBelirle.Instance != null)
+                GostergeRenginiBelirle.Instance.YeniMaciSifirla();
 
+            if (Instance != null)
+                Instance.VerileriYenile();
         }
-        if (Instance != null)
-            Instance.VerileriYenile();
 
     }
 

@@ -220,9 +220,18 @@ public class MasaYoneticisi : MonoBehaviour
         AlanCocuklariniTemizle(sagAlan);
 
         var tumTaslar = new List<Tuple<int, int>>();
-        for (int set = 0; set < 2; set++) for (int renk = 0; renk < 4; renk++) for (int sayi = 1; sayi <= 13; sayi++) tumTaslar.Add(new Tuple<int, int>(sayi, renk));
-        tumTaslar.Add(new Tuple<int, int>(0, 0)); tumTaslar.Add(new Tuple<int, int>(0, 0));
-        for (int i = 0; i < tumTaslar.Count; i++) { int r = UnityEngine.Random.Range(i, tumTaslar.Count); (tumTaslar[i], tumTaslar[r]) = (tumTaslar[r], tumTaslar[i]); }
+        for (int set = 0; set < 2; set++)
+            for (int renk = 0; renk < 4; renk++)
+                for (int sayi = 1; sayi <= 13; sayi++)
+                    tumTaslar.Add(new Tuple<int, int>(sayi, renk));
+        tumTaslar.Add(new Tuple<int, int>(0, 0));
+        tumTaslar.Add(new Tuple<int, int>(0, 0));
+
+        for (int i = 0; i < tumTaslar.Count; i++)
+        {
+            int r = UnityEngine.Random.Range(i, tumTaslar.Count);
+            (tumTaslar[i], tumTaslar[r]) = (tumTaslar[r], tumTaslar[i]);
+        }
 
         int gostergeIdx = 84;
         if (tumTaslar[gostergeIdx].Item1 == 0)
@@ -236,12 +245,31 @@ public class MasaYoneticisi : MonoBehaviour
                 }
             }
         }
+
         var gostergeTas = tumTaslar[gostergeIdx];
         tumTaslar.RemoveAt(gostergeIdx);
         OkeyiBelirle(gostergeTas.Item1, gostergeTas.Item2);
-        if (GostergeYeri.Instance != null) GostergeYeri.Instance.GostergeBelirle(gostergeTas.Item1, gostergeTas.Item2);
+        if (GostergeYeri.Instance != null)
+            GostergeYeri.Instance.GostergeBelirle(gostergeTas.Item1, gostergeTas.Item2);
 
         int ilkBaslayan = GameRules.Instance != null ? Mathf.Clamp(GameRules.Instance.ilkBaslayanOyuncuIndex, 0, 3) : 0;
+
+        bool renkli101Aktif = !DuzOkeyModuAktifMi() &&
+            (OyunModuYonetici.Instance == null || OyunModuYonetici.Instance.renkliAktif);
+
+        if (GostergeRenginiBelirle.Instance != null)
+        {
+            GostergeRenginiBelirle.Instance.GorunurluguAyarla(renkli101Aktif);
+
+            if (renkli101Aktif)
+            {
+                int hamRenk = Mathf.Clamp(gostergeTas.Item2, 0, 3);
+                int renkli101RenkIdx = Mathf.Clamp(GostergeRenginiEsle(hamRenk), 0, 3);
+                Debug.Log($"[GostergeEsle] tasRenk={gostergeTas.Item2} ham={hamRenk} -> renkli101RenkIdx={renkli101RenkIdx} ilkBaslayan={ilkBaslayan}");
+                GostergeRenginiBelirle.Instance.GostergeRengiGeldi(renkli101RenkIdx, ilkBaslayan);
+            }
+        }
+
         int oyuncuAdet, sagAdet, karsiAdet, solAdet;
 
         if (DuzOkeyModuAktifMi() && DuzOkeyYoneticisi.Instance != null)
@@ -269,16 +297,35 @@ public class MasaYoneticisi : MonoBehaviour
 
         var kalanHavuz = new List<Tuple<int, int>>(tumTaslar);
         List<Tuple<int, int>> oyuncuEli;
-        if (testIcinIyiElVer && !DuzOkeyModuAktifMi()) oyuncuEli = TestIcinHazirElOlustur(kalanHavuz, oyuncuAdet);
-        else { oyuncuEli = new List<Tuple<int, int>>(); for (int i = 0; i < oyuncuAdet && kalanHavuz.Count > 0; i++) { oyuncuEli.Add(kalanHavuz[0]); kalanHavuz.RemoveAt(0); } }
+        if (testIcinIyiElVer && !DuzOkeyModuAktifMi())
+            oyuncuEli = TestIcinHazirElOlustur(kalanHavuz, oyuncuAdet);
+        else
+        {
+            oyuncuEli = new List<Tuple<int, int>>();
+            for (int i = 0; i < oyuncuAdet && kalanHavuz.Count > 0; i++)
+            {
+                oyuncuEli.Add(kalanHavuz[0]);
+                kalanHavuz.RemoveAt(0);
+            }
+        }
 
         Vector2 tasBoyutu = new Vector2(104f, 134f);
         for (int i = 0; i < oyuncuEli.Count && i < slotlar.Count; i++)
         {
             if (slotlar[i] == null) continue;
             var tas = Instantiate(tilePrefab, slotlar[i], false); OnYuzuAc(tas);
-            var rt = tas.GetComponent<RectTransform>(); rt.anchoredPosition = Vector2.zero; rt.localScale = Vector3.one; rt.sizeDelta = tasBoyutu;
-            var tile = tas.GetComponent<Tile>(); if (tile != null) { tile.istakaTasBoyutu = tasBoyutu; tile.TasiAyarla(oyuncuEli[i].Item1, oyuncuEli[i].Item2); TasiOkeyKontrolEt(tile); tile.slotParent = slotlar[i]; }
+            var rt = tas.GetComponent<RectTransform>();
+            rt.anchoredPosition = Vector2.zero;
+            rt.localScale = Vector3.one;
+            rt.sizeDelta = tasBoyutu;
+            var tile = tas.GetComponent<Tile>();
+            if (tile != null)
+            {
+                tile.istakaTasBoyutu = tasBoyutu;
+                tile.TasiAyarla(oyuncuEli[i].Item1, oyuncuEli[i].Item2);
+                TasiOkeyKontrolEt(tile);
+                tile.slotParent = slotlar[i];
+            }
         }
 
         int idx = 0;
@@ -286,9 +333,15 @@ public class MasaYoneticisi : MonoBehaviour
         DagitBota(karsiAlan, karsiAdet, kalanHavuz, ref idx);
         DagitBota(solAlan, solAdet, kalanHavuz, ref idx);
 
-        var kalanList = new List<Tuple<int, int>>(); for (int k = idx; k < kalanHavuz.Count; k++) kalanList.Add(kalanHavuz[k]);
+        var kalanList = new List<Tuple<int, int>>();
+        for (int k = idx; k < kalanHavuz.Count; k++) kalanList.Add(kalanHavuz[k]);
+
         var desteScript = DesteYeri.Instance != null ? DesteYeri.Instance : FindAnyObjectByType<DesteYeri>();
-        if (desteScript == null && desteYeri != null) { desteScript = desteYeri.gameObject.AddComponent<DesteYeri>(); desteScript.desteAlan = desteYeri; }
+        if (desteScript == null && desteYeri != null)
+        {
+            desteScript = desteYeri.gameObject.AddComponent<DesteYeri>();
+            desteScript.desteAlan = desteYeri;
+        }
         if (desteScript != null) desteScript.DesteyiKur(kalanList);
 
         int okeySayaci = 0;
@@ -475,5 +528,18 @@ public class MasaYoneticisi : MonoBehaviour
             }
         }
         if (alan.parent != null) foreach (Transform kardes in alan.parent) if (kardes.name.ToLower().Contains("atlan")) kardes.SetAsLastSibling();
+    }
+    int GostergeRenginiEsle(int gostergeRenkKodu)
+    {
+        // GostergeYeri: 0=Mavi, 1=Siyah, 2=Kirmizi, 3=Sari
+        // GostergeRenginiBelirle paleti: 0=Kirmizi, 1=Mavi, 2=Siyah, 3=Sari
+        return gostergeRenkKodu switch
+        {
+            0 => 1, // Mavi
+            1 => 2, // Siyah
+            2 => 0, // Kirmizi
+            3 => 3, // Sari
+            _ => -1
+        };
     }
 }

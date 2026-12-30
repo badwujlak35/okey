@@ -457,6 +457,16 @@ public class ElBittiPaneli : MonoBehaviour
         PlayerPrefs.DeleteKey($"{PanelSonIslenenElKey}_{yeniMacId}");
 
         PlayerPrefs.DeleteKey(IlkBaslayanPrefsKey);
+        // Renkli 101 oyuncu renklerini de sıfırla (üst bar ile aynı davranış)
+        if (GostergeRenginiBelirle.Instance != null)
+        {
+            GostergeRenginiBelirle.Instance.YeniMaciSifirla();
+        }
+        else
+        {
+            for (int i = 0; i < 4; i++)
+                PlayerPrefs.DeleteKey("Renkli101_OyuncuRenk_" + i);
+        }
 
 
 

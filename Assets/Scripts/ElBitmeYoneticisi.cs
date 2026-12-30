@@ -72,6 +72,25 @@ public class ElBitmeYoneticisi : MonoBehaviour
     {
         return OyunModuYonetici.Instance != null && OyunModuYonetici.Instance.RenkliKatlamasiz101Mi();
     }
+    int[] Renkli101OyuncuRenkleriniAl()
+    {
+        if (GostergeRenginiBelirle.Instance != null &&
+            GostergeRenginiBelirle.Instance.oyuncuRenkleri != null &&
+            GostergeRenginiBelirle.Instance.oyuncuRenkleri.Length == 4)
+        {
+            return GostergeRenginiBelirle.Instance.oyuncuRenkleri;
+        }
+
+        return new int[] { -1, -1, -1, -1 };
+    }
+    int[] Renkli101ElSonuRenkleriniAl()
+    {
+        if (!RenkliKatlamasiz101AktifMi())
+            return null;
+
+        return Renkli101OyuncuRenkleriniAl();
+    }
+
 
     bool[] EldekiOkeyDurumlariniHesapla()
     {

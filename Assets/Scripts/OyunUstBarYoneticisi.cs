@@ -213,9 +213,9 @@ public class OyunUstBarYoneticisi : MonoBehaviour
         ayarSatir.GetComponentInChildren<Text>().text = "⚙ AYARLAR";
         SatirBoyutlandir(ayarSatir, 25);
 
-        var yenileSatir = BarButonuYap(acilirMenuPaneli.transform, "↻", new Color32(28, 92, 165, 255), Color.white, 26, () => { AcilirMenuKapat(); BolumuYenidenBaslat(); });
-        yenileSatir.GetComponentInChildren<Text>().text = "↻ YENİDEN";
-        SatirBoyutlandir(yenileSatir, 26);
+        var yenileSatir = BarButonuYap(acilirMenuPaneli.transform, "↻", new Color32(28, 92, 165, 255), Color.white, 24, () => { AcilirMenuKapat(); BolumuYenidenBaslat(); });
+        yenileSatir.GetComponentInChildren<Text>().text = "↻ TEKRAR BAŞLAT";
+        SatirBoyutlandir(yenileSatir, 24);
 
         var cikisSatir = BarButonuYap(acilirMenuPaneli.transform, "MENÜ", kirmizi, Color.white, 25, () => { AcilirMenuKapat(); AnaMenuyeDon(); });
         cikisSatir.GetComponentInChildren<Text>().text = "⌂ ANA MENÜ";
@@ -403,7 +403,7 @@ public class OyunUstBarYoneticisi : MonoBehaviour
         YaziYap(kart.transform, "DURAKLATILDI", new Vector2(0.08f, 0.77f), new Vector2(0.92f, 0.92f), 28, altin, true, TextAnchor.MiddleCenter);
         ButonYap(kart.transform, "Devam", new Vector2(0.24f, 0.56f), new Vector2(0.76f, 0.71f), "DEVAM ET", yesil, Color.white, 23, () => Duraklat(false));
         ButonYap(kart.transform, "Ayarlar", new Vector2(0.24f, 0.37f), new Vector2(0.76f, 0.51f), "AYARLAR", lacivertKoyu, altinParlak, 21, AyarPaneliniAc);
-        ButonYap(kart.transform, "Yeniden", new Vector2(0.22f, 0.19f), new Vector2(0.475f, 0.32f), "YENİDEN", new Color32(28, 92, 165, 255), Color.white, 19, BolumuYenidenBaslat);
+        ButonYap(kart.transform, "TekrarBaslat", new Vector2(0.20f, 0.19f), new Vector2(0.49f, 0.32f), "TEKRAR BAŞLAT", new Color32(28, 92, 165, 255), Color.white, 17, BolumuYenidenBaslat);
         ButonYap(kart.transform, "AnaMenu", new Vector2(0.525f, 0.19f), new Vector2(0.78f, 0.32f), "ANA MENÜ", kirmizi, Color.white, 19, AnaMenuyeDon);
 
         pausePaneli.SetActive(false);
@@ -849,11 +849,35 @@ public class OyunUstBarYoneticisi : MonoBehaviour
         if (pauseDurumYazisi != null) pauseDurumYazisi.text = "II DURAKLAT";
     }
 
+    private void MacKayitlariniTamSifirla()
+    {
+        if (GostergeRenginiBelirle.Instance != null)
+            GostergeRenginiBelirle.Instance.YeniMaciSifirla();
+
+        for (int i = 0; i < 4; i++)
+        {
+            PlayerPrefs.DeleteKey("Renkli101_OyuncuRenk_" + i);
+            PlayerPrefs.DeleteKey("PanelSkor_" + i);
+            PlayerPrefs.DeleteKey("Renkli101_MacToplam_" + i);
+            PlayerPrefs.DeleteKey("MacToplamSkor_" + i);
+        }
+        PlayerPrefs.DeleteKey("PanelOynananEl");
+        PlayerPrefs.DeleteKey("PanelSonIslenenEl");
+        PlayerPrefs.DeleteKey("Renkli101_MacToplam_El");
+        PlayerPrefs.DeleteKey("Renkli101_OynananEl");
+        PlayerPrefs.DeleteKey("Renkli101_IlkBaslayanIndex");
+        PlayerPrefs.Save();
+
+        if (ElBitmeYoneticisi.Instance != null)
+            ElBitmeYoneticisi.Instance.elBittiMi = false;
+    }
+
     public void BolumuYenidenBaslat()
     {
         AcilirMenuKapat();
         Time.timeScale = 1f;
         duraklatildiMi = false;
+        MacKayitlariniTamSifirla();
         Scene aktif = SceneManager.GetActiveScene();
         SceneManager.LoadScene(aktif.buildIndex);
     }
