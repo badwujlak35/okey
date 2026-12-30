@@ -268,10 +268,19 @@ public class OyunModuYonetici : MonoBehaviour
 
     public void RenkliSec(bool renkli)
     {
+        bool degisti = renkliAktif != renkli;
         renkliAktif = renkli;
         PlayerPrefs.SetInt(PrefKeyRenkli, renkliAktif ? 1 : 0);
-        PlayerPrefs.Save();
+
+        if (degisti)
+            YeniMaciSifirla();
+
+        Kaydet();
         UIGuncelle();
+        KuraliSenkronla(sifirla: degisti);
+
+        if (degisti && aktifMod == OyunModuTipi.DuzOkey)
+            DuzOkeyOturumunuSenkronla(yeniMac: true);
     }
 
     public void DuzOkeyElSec(int elSayisi)
@@ -407,6 +416,7 @@ public class OyunModuYonetici : MonoBehaviour
             }
 
             PlayerPrefs.Save();
+            SkorTablosuButonu.KaliciSkorlariSifirla();
 
             if (SkorPaneli101.Instance != null)
                 SkorPaneli101.Instance.ToplamPuanlariSifirla(macIdSifirla: false);
