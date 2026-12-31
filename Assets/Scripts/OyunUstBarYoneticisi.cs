@@ -851,6 +851,8 @@ public class OyunUstBarYoneticisi : MonoBehaviour
 
     private void MacKayitlariniTamSifirla()
     {
+        OturumSkorVeRenkYonetici.YeniMacSifirla();
+
         if (GostergeRenginiBelirle.Instance != null)
             GostergeRenginiBelirle.Instance.YeniMaciSifirla();
 
@@ -868,6 +870,9 @@ public class OyunUstBarYoneticisi : MonoBehaviour
         PlayerPrefs.DeleteKey("Renkli101_IlkBaslayanIndex");
         PlayerPrefs.Save();
 
+        if (SkorPaneli101.Instance != null)
+            SkorPaneli101.Instance.ToplamPuanlariSifirla(macIdSifirla: true);
+
         if (ElBitmeYoneticisi.Instance != null)
             ElBitmeYoneticisi.Instance.elBittiMi = false;
     }
@@ -879,9 +884,9 @@ public class OyunUstBarYoneticisi : MonoBehaviour
         duraklatildiMi = false;
         MacKayitlariniTamSifirla();
         Scene aktif = SceneManager.GetActiveScene();
+        Debug.Log($"[YenidenBaslat] onceSkor0={OturumSkorVeRenkYonetici.ToplamPuanlar[0]} el={OturumSkorVeRenkYonetici.OynananEl}");
         SceneManager.LoadScene(aktif.buildIndex);
     }
-
     public void AnaMenuyeDon()
     {
         AcilirMenuKapat();

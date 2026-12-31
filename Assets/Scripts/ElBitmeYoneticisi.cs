@@ -127,7 +127,34 @@ public class ElBitmeYoneticisi : MonoBehaviour
 
         return okeyVar;
     }
+    bool[] OyuncuAcmaDurumlariniHesapla()
+    {
+        bool[] acti = new bool[4];
+        if (GameRules.Instance != null)
+        {
+            acti[0] = GameRules.Instance.oyuncuActiMi;
 
+            if (GameRules.Instance.masadakiPerler != null)
+            {
+                foreach (var grup in GameRules.Instance.masadakiPerler)
+                {
+                    if (grup != null && grup.acanOyuncuIndex >= 0 && grup.acanOyuncuIndex < 4)
+                        acti[grup.acanOyuncuIndex] = true;
+                }
+            }
+        }
+
+        foreach (var bot in FindObjectsByType<BotAI>(FindObjectsInactive.Include))
+        {
+            if (bot == null || bot.botAlan == null) continue;
+            string ad = bot.botAlan.name.ToLower();
+            int idx = ad.Contains("sag") ? 1 : ad.Contains("karsi") ? 2 : ad.Contains("sol") ? 3 : -1;
+            if (idx > 0 && bot.botCiftActiMi)
+                acti[idx] = true;
+        }
+
+        return acti;
+    }
     public void YeniElBaslat()
     {
         elBittiMi = false;
@@ -680,19 +707,27 @@ public class ElBitmeYoneticisi : MonoBehaviour
 
             if (RenkliKatlamasiz101AktifMi())
             {
+                int[] kaynakRenkler = Renkli101ElSonuRenkleriniAl();
                 int[] oyuncuRenkleri = new int[4] { -1, -1, -1, -1 };
-                bool[] oyuncuActiMi = new bool[4];
-                if (GameRules.Instance != null)
-                    oyuncuActiMi[0] = GameRules.Instance.oyuncuActiMi;
+                if (kaynakRenkler != null)
+                {
+                    for (int i = 0; i < 4 && i < kaynakRenkler.Length; i++)
+                        oyuncuRenkleri[i] = kaynakRenkler[i];
+                }
+
+                int elGostergeRengi = (oyuncuIndex >= 0 && oyuncuIndex < oyuncuRenkleri.Length)
+                    ? oyuncuRenkleri[oyuncuIndex]
+                    : -1;
 
                 var girdi = new Renkli101ElSonuGirdisi
                 {
                     oyuncuSayisi = 4,
                     bitirenOyuncu = oyuncuIndex,
+                    elGostergeRengi = elGostergeRengi,
                     oyuncuRenkleri = oyuncuRenkleri,
                     kalanTasToplamlari = elKalanPuanlari,
                     eldeOkeyVar = EldekiOkeyDurumlariniHesapla(),
-                    oyuncuActiMi = oyuncuActiMi,
+                    oyuncuActiMi = OyuncuAcmaDurumlariniHesapla(),
                     okeyAtarakBitti = okeyleBittiMi,
                     cifteBitti = ciftleBittiMi,
                     eldenBitti = tur == BitmeTuru.EldenBitme,

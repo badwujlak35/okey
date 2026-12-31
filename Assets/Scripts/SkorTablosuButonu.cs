@@ -825,99 +825,52 @@ public class SkorTablosuButonu : MonoBehaviour
 
 
     public static void KaliciSkorlariSifirla()
-
     {
-
         for (int i = 0; i < 4; i++)
-
         {
-
             PlayerPrefs.DeleteKey(MacSkorPrefsPrefix + i);
-
             PlayerPrefs.DeleteKey("Renkli101_MacToplam_" + i);
-
         }
-
         PlayerPrefs.DeleteKey("Renkli101_MacToplam_El");
-
         PlayerPrefs.Save();
 
-
+        OturumSkorVeRenkYonetici.YeniMacSifirla();
 
         var skorYon = SkorPaneli101.Instance;
-
         if (skorYon != null)
-
         {
-
             if (skorYon.OyuncuToplamPuanlari != null)
-
                 for (int i = 0; i < skorYon.OyuncuToplamPuanlari.Length; i++)
-
                     skorYon.OyuncuToplamPuanlari[i] = 0;
-
             if (skorYon.SonElPuanlari != null)
-
                 for (int i = 0; i < skorYon.SonElPuanlari.Length; i++)
-
                     skorYon.SonElPuanlari[i] = 0;
-            if (GostergeRenginiBelirle.Instance != null)
-                GostergeRenginiBelirle.Instance.YeniMaciSifirla();
-
-            if (Instance != null)
-                Instance.VerileriYenile();
         }
+        OturumSkorVeRenkYonetici.YeniMacSifirla();
+        if (GostergeRenginiBelirle.Instance != null)
+            GostergeRenginiBelirle.Instance.YeniMaciSifirla();
 
+        if (Instance != null)
+            Instance.VerileriYenile();
     }
 
 
 
     static int[] KaliciSkorlariOku()
-
     {
-
         int[] sonuc = new int[4];
-
-        var modYon = OyunModuYonetici.Instance;
-
         var skorYon = SkorPaneli101.Instance;
 
-
-
-        int oynanan = 0;
-
-        if (skorYon != null) oynanan = Mathf.Max(oynanan, skorYon.OynananElSayisi);
-
-        if (modYon != null) oynanan = Mathf.Max(oynanan, modYon.oynananEl);
-
-
-
-        if (oynanan <= 0)
-
-            return sonuc;
-
-
-
         if (skorYon != null && skorYon.OyuncuToplamPuanlari != null && skorYon.OyuncuToplamPuanlari.Length >= 4)
-
         {
-
             for (int i = 0; i < 4; i++)
-
                 sonuc[i] = skorYon.OyuncuToplamPuanlari[i];
-
             return sonuc;
-
         }
 
-
-
         for (int i = 0; i < 4; i++)
-
-            sonuc[i] = PlayerPrefs.GetInt(MacSkorPrefsPrefix + i, 0);
-
+            sonuc[i] = OturumSkorVeRenkYonetici.ToplamPuanlar[i];
         return sonuc;
-
     }
 
 

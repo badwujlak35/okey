@@ -181,27 +181,17 @@ public class ElBittiPaneli : MonoBehaviour
 
 
     void Start()
-
     {
-
         HedefDegisimindeSifirlaKontrol();
-
         PanelPrefsIlkKurulumKontrol();
-
+        SkorPaneli101.Instance?.PanelSkorlariylaSenkronla();
         PanelSkorOku();
-
         BaglantilariKur();
-
         ElSayisiniGuncelle();
-
         ModEtiketleriniGuncelle();
 
-
-
         int modEl = OyunModuYonetici.Instance != null ? OyunModuYonetici.Instance.oynananEl : -1;
-
-        Debug.Log($"[PanelDebug] MacId={PlayerPrefs.GetInt(PanelMacIdKey, -1)} Hedef={HedefElSayisiniGetir()} PanelEl={PlayerPrefs.GetInt(PanelOynananElKey, -1)} ModEl={modEl} Skor0={PlayerPrefs.GetInt(PanelSkorPrefix + "0", -1)}");
-
+        Debug.Log($"[PanelDebug] MacId=1 Hedef={HedefElSayisiniGetir()} PanelEl={OturumSkorVeRenkYonetici.OynananEl} ModEl={modEl} Skor0={OturumSkorVeRenkYonetici.ToplamPuanlar[0]}");
     }
 
 
@@ -321,68 +311,27 @@ public class ElBittiPaneli : MonoBehaviour
     }
 
     int PanelOynananElAl()
-
     {
-
         int hedef = HedefElSayisiniGetir();
-
-        return Mathf.Clamp(PlayerPrefs.GetInt(PanelOynananElKey, 1), 1, hedef);
-
+        int el = OturumSkorVeRenkYonetici.OynananEl > 0 ? OturumSkorVeRenkYonetici.OynananEl : 1;
+        return Mathf.Clamp(el, 1, hedef);
     }
-
-
 
     void PanelSkorOku()
-
     {
-
-        if (SkorPaneli101.Instance != null && SkorPaneli101.Instance.OyuncuToplamPuanlari != null && SkorPaneli101.Instance.OyuncuToplamPuanlari.Length >= 4)
-
-        {
-
-            var t = SkorPaneli101.Instance.OyuncuToplamPuanlari;
-
-            toplamSkor = t[0];
-
-            botToplamSkor[1] = t[1];
-
-            botToplamSkor[2] = t[2];
-
-            botToplamSkor[3] = t[3];
-
-            return;
-
-        }
-
-
-
-        toplamSkor = PlayerPrefs.GetInt(PanelSkorPrefix + "0", 0);
-
-        botToplamSkor[1] = PlayerPrefs.GetInt(PanelSkorPrefix + "1", 0);
-
-        botToplamSkor[2] = PlayerPrefs.GetInt(PanelSkorPrefix + "2", 0);
-
-        botToplamSkor[3] = PlayerPrefs.GetInt(PanelSkorPrefix + "3", 0);
-
+        var t = OturumSkorVeRenkYonetici.ToplamPuanlar;
+        toplamSkor = t[0];
+        botToplamSkor[1] = t[1];
+        botToplamSkor[2] = t[2];
+        botToplamSkor[3] = t[3];
     }
-
 
 
     void PanelSkorKaydet()
-
     {
+        // Skorlar yalnızca oturum boyunca OturumSkorVeRenkYonetici içinde tutulur.
 
-        PlayerPrefs.SetInt(PanelSkorPrefix + "0", toplamSkor);
-
-        PlayerPrefs.SetInt(PanelSkorPrefix + "1", botToplamSkor[1]);
-
-        PlayerPrefs.SetInt(PanelSkorPrefix + "2", botToplamSkor[2]);
-
-        PlayerPrefs.SetInt(PanelSkorPrefix + "3", botToplamSkor[3]);
-
-        PlayerPrefs.Save();
-
-    }
+}
 
 
 
@@ -411,15 +360,12 @@ public class ElBittiPaneli : MonoBehaviour
 
 
     private void PanelMaciSifirla(bool macIdArtir)
-
     {
+        OturumSkorVeRenkYonetici.YeniMacSifirla();
 
         buElEklendi = false;
-
         toplamSkor = 0;
-
         sonSenElPuani = 0;
-
 
 
         int eskiMacId = PlayerPrefs.GetInt(PanelMacIdKey, 1);
@@ -1525,73 +1471,35 @@ public class ElBittiPaneli : MonoBehaviour
 
 
         private IEnumerator YeniElKurulumuCoroutine()
-
         {
-
             yield return null;
-
             yield return new WaitForEndOfFrame();
-
-
 
             Time.timeScale = 1f;
 
-
-
             if (SeriAcici.Instance != null) SeriAcici.Instance.acilanPerler.Clear();
-
             if (CiftAcici.Instance != null) CiftAcici.Instance.acilanCiftler.Clear();
-
             if (GameRules.Instance != null && GameRules.Instance.masadakiPerler != null)
-
                 GameRules.Instance.masadakiPerler.Clear();
 
-
-
             foreach (var alan in FindObjectsByType<AtmaAlani>(FindObjectsInactive.Include))
-
             {
-
                 if (alan == null) continue;
-
                 for (int c = alan.transform.childCount - 1; c >= 0; c--)
-
                     Destroy(alan.transform.GetChild(c).gameObject);
-
             }
-
-
-
-            var masa = MasaYoneticisi.Instance ?? FindAnyObjectByType<MasaYoneticisi>();
-
-            if (masa != null)
-
-                masa.TaslariDagit106();
-
-
 
             if (ElBittiPaneli.Instance != null)
-
             {
-
                 ElBittiPaneli.Instance.gecisYapiliyor = false;
-
                 ElBittiPaneli.Instance.PanelSkorOku();
-
                 ElBittiPaneli.Instance.ElSayisiniGuncelle();
-
                 ElBittiPaneli.Instance.ModEtiketleriniGuncelle();
-
             }
 
-
-
             yeniMacIstendi = false;
-
             Destroy(gameObject);
-
             instance = null;
-
         }
 
     }

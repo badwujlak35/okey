@@ -6,6 +6,7 @@ public class Renkli101ElSonuGirdisi
 {
     public int oyuncuSayisi = 4;
     public int bitirenOyuncu = -1;
+    public int elGostergeRengi = -1;    // -1: atanmamis, 0..3: o elin aktif gosterge rengi
     public int[] oyuncuRenkleri;       // -1: atanmamis, 0..3: renk indeksi
     public int[] kalanTasToplamlari;
     public bool[] eldeOkeyVar;
@@ -31,6 +32,7 @@ public static class RenkliKatlamasiz101Kurallari
     public const int CiftBaraji = 5;
     public const int NormalBitisBonus = -101;
     public const int RenkliBitisBonus = -202;
+    public const int AcamayanCeza = 202;
     public const int OkeyCezasi = 101;
     public const int RenkliOkeyCezasi = 202;
 
@@ -44,35 +46,12 @@ public static class RenkliKatlamasiz101Kurallari
                 return; // Ayni renk tekrar cikti, yeni renk atanmaz.
         }
 
-        int atanmisSayisi = 0;
-        for (int i = 0; i < oyuncuRenkleri.Length; i++)
-            if (oyuncuRenkleri[i] >= 0) atanmisSayisi++;
-
-        if (atanmisSayisi == oyuncuRenkleri.Length - 1)
-        {
-            int bosIdx = Array.FindIndex(oyuncuRenkleri, r => r < 0);
-            if (bosIdx >= 0)
-                oyuncuRenkleri[bosIdx] = BulunmayanRengiSec(oyuncuRenkleri, gostergeRenk);
-            return;
-        }
-
         int hedefIdx = (baslayan22TasOyuncuIdx >= 0 && baslayan22TasOyuncuIdx < oyuncuRenkleri.Length && oyuncuRenkleri[baslayan22TasOyuncuIdx] < 0)
             ? baslayan22TasOyuncuIdx
             : Array.FindIndex(oyuncuRenkleri, r => r < 0);
 
         if (hedefIdx >= 0)
             oyuncuRenkleri[hedefIdx] = gostergeRenk;
-    }
-
-    private static int BulunmayanRengiSec(int[] oyuncuRenkleri, int sonRenk)
-    {
-        var kullanilan = new HashSet<int> { sonRenk };
-        foreach (int r in oyuncuRenkleri)
-            if (r >= 0) kullanilan.Add(r);
-
-        for (int c = 0; c < 4; c++)
-            if (!kullanilan.Contains(c)) return c;
-        return sonRenk;
     }
 
     public static int YandanAcilisCezasiHesapla(int tasDegeri, bool ciftAcilisi)
@@ -85,42 +64,45 @@ public static class RenkliKatlamasiz101Kurallari
         int n = g.oyuncuSayisi;
         var sonuc = new Renkli101ElSonuSonucu { puanDegisimleri = new int[n] };
 
-        int bitirenRenk = (g.bitirenOyuncu >= 0 && g.bitirenOyuncu < n) ? g.oyuncuRenkleri[g.bitirenOyuncu] : -1;
+        int aktifRenk = g.elGostergeRengi;
+        if (aktifRenk < 0 && g.bitirenOyuncu >= 0 && g.bitirenOyuncu < n && g.oyuncuRenkleri != null)
+            aktifRenk = g.oyuncuRenkleri[g.bitirenOyuncu];
+        int bitirenRenk = (g.bitirenOyuncu >= 0 && g.bitirenOyuncu < n && g.oyuncuRenkleri != null)
+    ? g.oyuncuRenkleri[g.bitirenOyuncu]
+    : -1;
 
-        int temelCarpani = 1;
-        if (g.okeyAtarakBitti && g.cifteBitti) temelCarpani = 8;
-        else if (g.okeyAtarakBitti || g.cifteBitti) temelCarpani = 4;
+        bool bitirenKendiRenginde = aktifRenk >= 0 && bitirenRenk == aktifRenk;
+        int ozelBitisCarpani = 1;
+        if (g.okeyAtarakBitti && g.cifteBitti) ozelBitisCarpani = 8;
+        else if (g.okeyAtarakBitti || g.cifteBitti) ozelBitisCarpani = 4;
+
+        int eldenCarpani = g.eldenBitti ? 2 : 1;
 
         for (int i = 0; i < n; i++)
         {
-            bool kendiRengi = bitirenRenk >= 0 && g.oyuncuRenkleri[i] == bitirenRenk;
-            int oyuncuCarpani = temelCarpani;
+            int oyuncuRenk = (g.oyuncuRenkleri != null && i < g.oyuncuRenkleri.Length) ? g.oyuncuRenkleri[i] : -1;
+            bool kendiRengi = aktifRenk >= 0 && oyuncuRenk == aktifRenk;
 
             if (i == g.bitirenOyuncu)
             {
-                if (kendiRengi)
-                {
-                    int renkliCarpani = g.eldenBitti ? (temelCarpani == 1 ? 4 : temelCarpani * 2) : 2;
-                    sonuc.puanDegisimleri[i] = NormalBitisBonus * renkliCarpani;
-                }
-                else
-                {
-                    int normalCarpani = g.eldenBitti ? temelCarpani * 2 : temelCarpani;
-                    sonuc.puanDegisimleri[i] = NormalBitisBonus * normalCarpani;
-                }
+                int bonus = kendiRengi ? RenkliBitisBonus : NormalBitisBonus;
+                sonuc.puanDegisimleri[i] = bonus * ozelBitisCarpani * eldenCarpani;
             }
             else
             {
-                int kalan = (g.kalanTasToplamlari != null && i < g.kalanTasToplamlari.Length) ? g.kalanTasToplamlari[i] : 0;
-                bool okeyVar = g.eldeOkeyVar != null && i < g.eldeOkeyVar.Length && g.eldeOkeyVar[i];
+                bool actiMi = g.oyuncuActiMi != null && i < g.oyuncuActiMi.Length && g.oyuncuActiMi[i];
+                int tabanPuan = actiMi
+                    ? ((g.kalanTasToplamlari != null && i < g.kalanTasToplamlari.Length) ? g.kalanTasToplamlari[i] : 0)
+                    : AcamayanCeza;
+
+                int renkCarpani = kendiRengi ? 2 : 1;
+                int cezaCarpani = ozelBitisCarpani * eldenCarpani * renkCarpani;
+
+                // Elde okey cezasi yalnizca acmis oyunculara uygulanir.
+                bool okeyVar = actiMi && g.eldeOkeyVar != null && i < g.eldeOkeyVar.Length && g.eldeOkeyVar[i];
                 int okeyPayi = okeyVar ? (kendiRengi ? RenkliOkeyCezasi : OkeyCezasi) : 0;
 
-                if (kendiRengi)
-                    oyuncuCarpani = g.eldenBitti ? (temelCarpani == 1 ? 4 : temelCarpani * 2) : Math.Max(2, temelCarpani * 2);
-                else if (g.eldenBitti)
-                    oyuncuCarpani = temelCarpani * 2;
-
-                sonuc.puanDegisimleri[i] = (kalan * oyuncuCarpani) + okeyPayi;
+                sonuc.puanDegisimleri[i] = (tabanPuan * cezaCarpani) + okeyPayi;
             }
 
             if (g.atilanOkeyCeza != null && i < g.atilanOkeyCeza.Length)
@@ -130,7 +112,7 @@ public static class RenkliKatlamasiz101Kurallari
                 sonuc.puanDegisimleri[i] += g.yandanAcilisCeza[i];
         }
 
-        sonuc.ozet = $"Biten:{g.bitirenOyuncu} | Temel:{temelCarpani}x | Elden:{g.eldenBitti}";
+        sonuc.ozet = $"Biten:{g.bitirenOyuncu} | Renk:{aktifRenk} | Ozel:{ozelBitisCarpani}x | Elden:{eldenCarpani}x";
         return sonuc;
     }
 }

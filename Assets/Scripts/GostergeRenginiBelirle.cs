@@ -29,7 +29,6 @@ public class GostergeRenginiBelirle : MonoBehaviour
     // -1: atanmamis, 0..3: renk indeksi
     public int[] oyuncuRenkleri = new int[4] { -1, -1, -1, -1 };
 
-    private const string PrefPrefix = "Renkli101_OyuncuRenk_";
     private int sonIslenenGostergeRenk = -1;
     private int sonIslenenBaslayan = -1;
     private int sonIslenenAtamaSayisi = -1;
@@ -45,6 +44,45 @@ public class GostergeRenginiBelirle : MonoBehaviour
         ButonKonumlariniUygula();
         KayittanYukle();
         ButonlariGuncelle();
+    }
+
+    void OnEnable()
+    {
+        OturumSkorVeRenkYonetici.OnDegisti += OturumDegistiSenkronu;
+    }
+
+    void OnDisable()
+    {
+        OturumSkorVeRenkYonetici.OnDegisti -= OturumDegistiSenkronu;
+    }
+
+    private void OturumDegistiSenkronu()
+    {
+        if (OturumBosMu())
+        {
+            for (int i = 0; i < 4; i++)
+                oyuncuRenkleri[i] = -1;
+
+            OnbellekSifirla();
+            ButonlariGuncelle();
+        }
+    }
+
+    private bool OturumBosMu()
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (OturumSkorVeRenkYonetici.OyuncuRenkleri[i] >= 0)
+                return false;
+        }
+        return true;
+    }
+
+    private void OnbellekSifirla()
+    {
+        sonIslenenGostergeRenk = -1;
+        sonIslenenBaslayan = -1;
+        sonIslenenAtamaSayisi = -1;
     }
 
     [ContextMenu("Buton Konumlarini Uygula")]
@@ -79,20 +117,24 @@ public class GostergeRenginiBelirle : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             oyuncuRenkleri[i] = -1;
-            PlayerPrefs.DeleteKey(PrefPrefix + i);
+            OturumSkorVeRenkYonetici.OyuncuRenkleri[i] = -1;
         }
-        PlayerPrefs.Save();
 
-        sonIslenenGostergeRenk = -1;
-        sonIslenenBaslayan = -1;
-        sonIslenenAtamaSayisi = -1;
-
+        OnbellekSifirla();
         ButonlariGuncelle();
     }
 
     public void GostergeRengiGeldi(int gostergeRenk, int baslayan22TasOyuncuIdx = -1)
     {
         if (gostergeRenk < 0 || gostergeRenk >= renkPaleti.Length) return;
+
+        // Disaridan renk dizisi sifirlandiysa eski onbellegi gecersiz kil
+        if (OturumBosMu() && AtanmisOyuncuSayisi() > 0)
+        {
+            for (int i = 0; i < 4; i++)
+                oyuncuRenkleri[i] = -1;
+            OnbellekSifirla();
+        }
 
         int mevcutAtamaSayisi = AtanmisOyuncuSayisi();
 
@@ -152,14 +194,13 @@ public class GostergeRenginiBelirle : MonoBehaviour
     private void KaydaYaz()
     {
         for (int i = 0; i < 4; i++)
-            PlayerPrefs.SetInt(PrefPrefix + i, oyuncuRenkleri[i]);
-        PlayerPrefs.Save();
+            OturumSkorVeRenkYonetici.OyuncuRenkleri[i] = oyuncuRenkleri[i];
     }
 
     private void KayittanYukle()
     {
         for (int i = 0; i < 4; i++)
-            oyuncuRenkleri[i] = PlayerPrefs.GetInt(PrefPrefix + i, -1);
+            oyuncuRenkleri[i] = OturumSkorVeRenkYonetici.OyuncuRenkleri[i];
     }
 
     public void ButonlariGuncelle()

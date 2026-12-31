@@ -26,7 +26,6 @@ public class OyunModuYonetici : MonoBehaviour
     public const string PrefKeyElSayisi = "SeciliElSayisi";
     public const string PrefKeyRenkli = "RenkliMod";
     public const string PrefKeyKatlamali = "Katlamali";
-    private const string PrefKeyOynananEl = "Renkli101_OynananEl";
 
     [Header("Mod ve El Ayarlari")]
     public OyunModuTipi aktifMod = OyunModuTipi.Katlamali101;
@@ -263,7 +262,7 @@ public class OyunModuYonetici : MonoBehaviour
         if (PlayerPrefs.HasKey(PrefKeyElSayisi))
             seciliElSayisi = PlayerPrefs.GetInt(PrefKeyElSayisi, seciliElSayisi);
 
-        oynananEl = Mathf.Max(0, PlayerPrefs.GetInt(PrefKeyOynananEl, oynananEl));
+        oynananEl = Mathf.Max(0, OturumSkorVeRenkYonetici.OynananEl);
     }
 
     public void RenkliSec(bool renkli)
@@ -370,7 +369,6 @@ public class OyunModuYonetici : MonoBehaviour
         PlayerPrefs.SetInt(PrefKeyElSayisi, seciliElSayisi);
         PlayerPrefs.SetInt(PrefKeyRenkli, renkliAktif ? 1 : 0);
         PlayerPrefs.SetInt(PrefKeyKatlamali, KatlamaliMi() ? 1 : 0);
-        PlayerPrefs.SetInt(PrefKeyOynananEl, Mathf.Max(0, oynananEl));
         PlayerPrefs.Save();
     }
 
@@ -393,29 +391,11 @@ public class OyunModuYonetici : MonoBehaviour
         try
         {
             oynananEl = 0;
-            PlayerPrefs.SetInt(PrefKeyOynananEl, 0);
-            PlayerPrefs.SetInt(ElBittiPaneli.PanelOynananElKey, 1);
+            OturumSkorVeRenkYonetici.YeniMacSifirla();
 
-            int eskiMacId = PlayerPrefs.GetInt("PanelMacId", 1);
-            PlayerPrefs.DeleteKey($"PanelSonIslenenEl_{eskiMacId}");
-            PlayerPrefs.DeleteKey("PanelSonIslenenEl");
-            PlayerPrefs.DeleteKey(ElBittiPaneli.IlkBaslayanPrefsKey);
-            PlayerPrefs.SetInt("PanelMacId", 1);
+            if (GostergeRenginiBelirle.Instance != null)
+                GostergeRenginiBelirle.Instance.YeniMaciSifirla();
 
-            string katlamaKod = Okey101Mi() ? (KatlamaliMi() ? "K" : "KS") : "D";
-            string modEk = $"{aktifMod}_{(renkliAktif ? "R" : "S")}_{katlamaKod}_{seciliElSayisi}";
-            PlayerPrefs.DeleteKey($"Renkli101_MacToplam_{modEk}_El");
-            PlayerPrefs.DeleteKey("Renkli101_MacToplam_El");
-
-            for (int i = 0; i < 4; i++)
-            {
-                PlayerPrefs.SetInt(ElBittiPaneli.PanelSkorPrefix + i, 0);
-                PlayerPrefs.DeleteKey($"Renkli101_MacToplam_{modEk}_{i}");
-                PlayerPrefs.DeleteKey($"Renkli101_MacToplam_{i}");
-                PlayerPrefs.DeleteKey($"MacToplamSkor_{i}");
-            }
-
-            PlayerPrefs.Save();
             SkorTablosuButonu.KaliciSkorlariSifirla();
 
             if (SkorPaneli101.Instance != null)
@@ -453,9 +433,7 @@ public class OyunModuYonetici : MonoBehaviour
         }
 
         oynananEl = Mathf.Clamp(oynananEl, 1, Mathf.Max(1, seciliElSayisi));
-        PlayerPrefs.SetInt(PrefKeyOynananEl, oynananEl);
-        PlayerPrefs.SetInt(ElBittiPaneli.PanelOynananElKey, oynananEl);
-        PlayerPrefs.Save();
+        OturumSkorVeRenkYonetici.OynananEl = oynananEl;
         return oynananEl >= seciliElSayisi;
     }
 

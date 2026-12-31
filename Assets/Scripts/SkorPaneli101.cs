@@ -75,62 +75,37 @@ public class SkorPaneli101 : MonoBehaviour
 
     public void PanelSkorlariylaSenkronla()
     {
-        int panelEl = Mathf.Max(0, PlayerPrefs.GetInt(ElBittiPaneli.PanelOynananElKey, 0));
-        bool paneldeSkorVar = false;
-
         for (int i = 0; i < 4; i++)
         {
-            int pSkor = PlayerPrefs.GetInt(ElBittiPaneli.PanelSkorPrefix + i, 0);
-            if (pSkor != 0) paneldeSkorVar = true;
-            OyuncuToplamPuanlari[i] = pSkor;
+            OyuncuToplamPuanlari[i] = OturumSkorVeRenkYonetici.ToplamPuanlar[i];
+            SonElPuanlari[i] = OturumSkorVeRenkYonetici.SonElPuanlari[i];
         }
-
-        if (paneldeSkorVar || panelEl > 0)
-            OynananElSayisi = panelEl;
+        OynananElSayisi = OturumSkorVeRenkYonetici.OynananEl;
     }
 
     public void KaliciPuanlariYukle()
     {
-        string ek = AktifModAnahtarEki();
-        if (!PlayerPrefs.HasKey(PrefsPrefix + ek + "_0"))
-        {
-            PanelSkorlariylaSenkronla();
-            OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
-            return;
-        }
-
-        bool sahneDizisiBos =
-            OyuncuToplamPuanlari[0] == 0 &&
-            OyuncuToplamPuanlari[1] == 0 &&
-            OyuncuToplamPuanlari[2] == 0 &&
-            OyuncuToplamPuanlari[3] == 0;
-
-        if (!sahneDizisiBos)
-            return;
-
-        for (int i = 0; i < 4; i++)
-            OyuncuToplamPuanlari[i] = PlayerPrefs.GetInt(PrefsPrefix + ek + "_" + i, 0);
-
-        OynananElSayisi = PlayerPrefs.GetInt(PrefsPrefix + ek + "_El", 0);
+        PanelSkorlariylaSenkronla();
         OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
     }
 
     public void KaliciPuanlariKaydet()
     {
-        if (OyuncuToplamPuanlari == null || OyuncuToplamPuanlari.Length < 4)
-            return;
-
-        string ek = AktifModAnahtarEki();
+        if (OyuncuToplamPuanlari == null || OyuncuToplamPuanlari.Length < 4) return;
         for (int i = 0; i < 4; i++)
-        {
-            PlayerPrefs.SetInt(PrefsPrefix + ek + "_" + i, OyuncuToplamPuanlari[i]);
-            PlayerPrefs.SetInt(ElBittiPaneli.PanelSkorPrefix + i, OyuncuToplamPuanlari[i]);
-        }
+            OturumSkorVeRenkYonetici.ToplamPuanlar[i] = OyuncuToplamPuanlari[i];
+        OturumSkorVeRenkYonetici.OynananEl = OynananElSayisi;
+    }
 
-        PlayerPrefs.SetInt(PrefsPrefix + ek + "_El", OynananElSayisi);
-        int kayitliPanelEl = PlayerPrefs.GetInt(ElBittiPaneli.PanelOynananElKey, 1);
-        PlayerPrefs.SetInt(ElBittiPaneli.PanelOynananElKey, Mathf.Max(kayitliPanelEl, OynananElSayisi));
-        PlayerPrefs.Save();
+    public void ToplamPuanlariSifirla(bool macIdSifirla)
+    {
+        OyuncuToplamPuanlari = new int[4];
+        SonElPuanlari = new int[4];
+        IslekTasSayaclari = new int[4];
+        OynananElSayisi = 0;
+
+        OturumSkorVeRenkYonetici.YeniMacSifirla(macIdSifirla);
+        OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
     }
 
     public void YeniElIslekSayaclariniSifirla()
@@ -165,7 +140,7 @@ public class SkorPaneli101 : MonoBehaviour
             SonElPuanlari = new int[4];
 
         int kazanan = Mathf.Clamp(bitenOyuncuIndex, 0, 3);
-        int katCarpan = KatlamaliModAktifMi() ? 1 : 1; // İstersen katlamalı sabit ceza kuralını buraya bağla
+        int katCarpan = KatlamaliModAktifMi() ? 1 : 1;
         int kazananCeza = (okeyleBittiMi ? -404 : -202) * katCarpan;
         int rakipCeza = (okeyleBittiMi ? 800 : 404) * katCarpan;
 
@@ -306,7 +281,7 @@ public class SkorPaneli101 : MonoBehaviour
             OyuncuToplamPuanlari[i] += netElPuanlari[i];
         }
 
-        // OynananElSayisi++;
+        OynananElSayisi++;
         KaliciPuanlariKaydet();
         OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
 
@@ -332,7 +307,7 @@ public class SkorPaneli101 : MonoBehaviour
         if (elSayaciniArtir)
             OynananElSayisi++;
         else
-            OynananElSayisi = Mathf.Max(OynananElSayisi, PlayerPrefs.GetInt(ElBittiPaneli.PanelOynananElKey, OynananElSayisi));
+            OynananElSayisi = Mathf.Max(OynananElSayisi, OturumSkorVeRenkYonetici.OynananEl);
 
         KaliciPuanlariKaydet();
         OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
@@ -357,38 +332,6 @@ public class SkorPaneli101 : MonoBehaviour
     }
 
     public void ToplamPuanlariSifirla() => ToplamPuanlariSifirla(true);
-
-    public void ToplamPuanlariSifirla(bool macIdSifirla)
-    {
-        OyuncuToplamPuanlari = new int[4];
-        SonElPuanlari = new int[4];
-        IslekTasSayaclari = new int[4];
-        OynananElSayisi = 0;
-
-        string ek = AktifModAnahtarEki();
-        int macId = PlayerPrefs.GetInt("PanelMacId", 1);
-
-        for (int i = 0; i < 4; i++)
-        {
-            PlayerPrefs.DeleteKey(PrefsPrefix + i);
-            PlayerPrefs.DeleteKey(PrefsPrefix + ek + "_" + i);
-            PlayerPrefs.DeleteKey(ElBittiPaneli.PanelSkorPrefix + i);
-            PlayerPrefs.DeleteKey("MacToplamSkor_" + i);
-        }
-
-        PlayerPrefs.DeleteKey(PrefsPrefix + "El");
-        PlayerPrefs.DeleteKey(PrefsPrefix + ek + "_El");
-        PlayerPrefs.DeleteKey(ElBittiPaneli.PanelOynananElKey);
-        PlayerPrefs.DeleteKey("PanelSonIslenenEl");
-        PlayerPrefs.DeleteKey($"PanelSonIslenenEl_{macId}");
-        PlayerPrefs.DeleteKey("Renkli101_OynananEl");
-
-        if (macIdSifirla)
-            PlayerPrefs.SetInt("PanelMacId", 1);
-
-        PlayerPrefs.Save();
-        OnSkorGuncellendi?.Invoke(OyuncuToplamPuanlari);
-    }
 
     public void YeniMacBaslat()
     {
