@@ -32,8 +32,13 @@ public class ElBitmeYoneticisi : MonoBehaviour
     public TextMeshProUGUI bitisBilgiYazisi;
 
     private readonly HashSet<int> buTurAcmaYapanlar = new HashSet<int>();
+    private readonly int[] elAtilanOkeyCezalari = new int[4];
+    private readonly int[] elYandanAcilisCezalari = new int[4];
+
     private int takipEdilenSira = -1;
     private bool oyuncuAcmaKaydedildiMi = false;
+    private bool kimseAcamadiMi = true;
+    private int acilisYapanTurSayisi = 0;
 
     private bool sonTasCekildiBekleniyor = false;
     private int sonTasCekildigiAndakiAtilanSayisi = -1;
@@ -68,21 +73,30 @@ public class ElBitmeYoneticisi : MonoBehaviour
     {
         return DuzOkeyYoneticisi.Instance != null && DuzOkeyYoneticisi.Instance.DuzOkeyAktifMi();
     }
+
     bool RenkliKatlamasiz101AktifMi()
     {
         return OyunModuYonetici.Instance != null && OyunModuYonetici.Instance.RenkliKatlamasiz101Mi();
     }
+
     int[] Renkli101OyuncuRenkleriniAl()
     {
+        if (OturumSkorVeRenkYonetici.OyuncuRenkleri != null &&
+            OturumSkorVeRenkYonetici.OyuncuRenkleri.Length == 4)
+        {
+            return (int[])OturumSkorVeRenkYonetici.OyuncuRenkleri.Clone();
+        }
+
         if (GostergeRenginiBelirle.Instance != null &&
             GostergeRenginiBelirle.Instance.oyuncuRenkleri != null &&
             GostergeRenginiBelirle.Instance.oyuncuRenkleri.Length == 4)
         {
-            return GostergeRenginiBelirle.Instance.oyuncuRenkleri;
+            return (int[])GostergeRenginiBelirle.Instance.oyuncuRenkleri.Clone();
         }
 
         return new int[] { -1, -1, -1, -1 };
     }
+
     int[] Renkli101ElSonuRenkleriniAl()
     {
         if (!RenkliKatlamasiz101AktifMi())
@@ -91,6 +105,32 @@ public class ElBitmeYoneticisi : MonoBehaviour
         return Renkli101OyuncuRenkleriniAl();
     }
 
+    public void AcmaKaydet(int oyuncuIndex)
+    {
+        if (oyuncuIndex < 0 || oyuncuIndex >= 4) return;
+
+        if (!buTurAcmaYapanlar.Contains(oyuncuIndex))
+            acilisYapanTurSayisi++;
+
+        buTurAcmaYapanlar.Add(oyuncuIndex);
+        kimseAcamadiMi = false;
+
+        if (oyuncuIndex == 0)
+            oyuncuAcmaKaydedildiMi = true;
+    }
+
+    public void OkeyAlmaCezasiEkle(int sonOkeyAtanOyuncu)
+    {
+        if (sonOkeyAtanOyuncu < 0 || sonOkeyAtanOyuncu >= 4) return;
+        elAtilanOkeyCezalari[sonOkeyAtanOyuncu] += RenkliKatlamasiz101Kurallari.OkeyCezasi;
+    }
+
+    public void YandanAcilisCezasiEkle(int atanOyuncu, int tasDegeri, bool ciftAcilisi)
+    {
+        if (atanOyuncu < 0 || atanOyuncu >= 4) return;
+        elYandanAcilisCezalari[atanOyuncu] +=
+            RenkliKatlamasiz101Kurallari.YandanAcilisCezasiHesapla(tasDegeri, ciftAcilisi);
+    }
 
     bool[] EldekiOkeyDurumlariniHesapla()
     {
@@ -127,6 +167,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
 
         return okeyVar;
     }
+
     bool[] OyuncuAcmaDurumlariniHesapla()
     {
         bool[] acti = new bool[4];
@@ -155,6 +196,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
 
         return acti;
     }
+
     public void YeniElBaslat()
     {
         elBittiMi = false;
@@ -165,13 +207,22 @@ public class ElBitmeYoneticisi : MonoBehaviour
         sonBitmeCiftleMi = false;
         duzOkeyCiftBitisi = false;
         duzOkeyGostergeBitisi = false;
+
         buTurAcmaYapanlar.Clear();
+        for (int i = 0; i < 4; i++)
+        {
+            elAtilanOkeyCezalari[i] = 0;
+            elYandanAcilisCezalari[i] = 0;
+        }
+
         takipEdilenSira = -1;
         oyuncuAcmaKaydedildiMi = false;
+        kimseAcamadiMi = true;
+        acilisYapanTurSayisi = 0;
 
         sonTasCekildiBekleniyor = false;
         sonTasCekildigiAndakiAtilanSayisi = -1;
-        sonTasCekigiZamanReset();
+        SonTasCekildigiZamanSifirla();
         desteBitisTetiklendi = false;
 
         if (!DuzOkeyAktifMi() && SkorPaneli101.Instance != null)
@@ -181,7 +232,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
             bitisPaneli.SetActive(false);
     }
 
-    void sonTasCekigiZamanReset()
+    void SonTasCekildigiZamanSifirla()
     {
         sonTasCekildigiZaman = -1f;
     }
@@ -198,9 +249,12 @@ public class ElBitmeYoneticisi : MonoBehaviour
         bool ciftIslek = IslemeYoneticisi.Instance.UygunGruplariBul(atilanTas, PerTuru.Cift).Count > 0;
 
         if (seriIslek || ciftIslek)
+        {
             SkorPaneli101.Instance.IslekTasCezasiEkle(oyuncuIndex, 1);
+            if (oyuncuIndex >= 0 && oyuncuIndex < 4)
+                elAtilanOkeyCezalari[oyuncuIndex] += RenkliKatlamasiz101Kurallari.OkeyCezasi;
+        }
     }
-
     void TurAcmaTakibiniGuncelle()
     {
         if (DuzOkeyAktifMi() || GameRules.Instance == null) return;
@@ -214,20 +268,24 @@ public class ElBitmeYoneticisi : MonoBehaviour
         }
 
         if (GameRules.Instance.oyuncuActiMi && !oyuncuAcmaKaydedildiMi)
-        {
-            oyuncuAcmaKaydedildiMi = true;
-            buTurAcmaYapanlar.Add(0);
-        }
+            AcmaKaydet(0);
 
         if (GameRules.Instance.masadakiPerler != null)
         {
             for (int i = GameRules.Instance.masadakiPerler.Count - 1; i >= 0; i--)
             {
                 var grup = GameRules.Instance.masadakiPerler[i];
-                if (grup != null && grup.acanOyuncuIndex == aktifSira)
-                    buTurAcmaYapanlar.Add(aktifSira);
+                if (grup != null && grup.acanOyuncuIndex >= 0 && grup.acanOyuncuIndex < 4)
+                    AcmaKaydet(grup.acanOyuncuIndex);
             }
         }
+    }
+    bool EldenBitmeKosuluGecerliMi(int oyuncuIndex)
+    {
+        bool kimseOnceAcmedi = kimseAcamadiMi && acilisYapanTurSayisi <= 1;
+        bool tekHamledeBitti = buTurAcmaYapanlar.Contains(oyuncuIndex);
+        bool islekYapilmadi = oyuncuIndex < 0 || oyuncuIndex >= 4 || elAtilanOkeyCezalari[oyuncuIndex] == 0;
+        return RenkliKatlamasiz101Kurallari.EldenBitmeGecerliMi(kimseOnceAcmedi, tekHamledeBitti, islekYapilmadi);
     }
 
     public void OyuncuTasAttiKontrol(int oyuncuIndex, Transform alan)
@@ -259,9 +317,8 @@ public class ElBitmeYoneticisi : MonoBehaviour
 
         if (kalanTas == 0)
         {
-            BitmeTuru tur = buTurAcmaYapanlar.Contains(oyuncuIndex)
-                ? BitmeTuru.EldenBitme
-                : BitmeTuru.NormalBitme;
+            bool turDonmedenBittiMi = kimseAcamadiMi && buTurAcmaYapanlar.Contains(oyuncuIndex) && acilisYapanTurSayisi <= 1;
+            BitmeTuru tur = turDonmedenBittiMi ? BitmeTuru.EldenBitme : BitmeTuru.NormalBitme;
 
             bool okeyleMi = tur == BitmeTuru.EldenBitme && EldenOkeyleBitirildiMi(oyuncuIndex, alan, null);
             bool ciftleMi = tur != BitmeTuru.EldenBitme && OyuncuCiftleBitirdiMi(oyuncuIndex);
@@ -533,7 +590,7 @@ public class ElBitmeYoneticisi : MonoBehaviour
         {
             sonTasCekildiBekleniyor = true;
             sonTasCekildigiAndakiAtilanSayisi = AtilanTasSayisiniSay();
-            sonTasCekigiZamanReset();
+            SonTasCekildigiZamanSifirla();
             sonTasCekildigiZaman = Time.unscaledTime;
             return;
         }
@@ -715,11 +772,10 @@ public class ElBitmeYoneticisi : MonoBehaviour
                         oyuncuRenkleri[i] = kaynakRenkler[i];
                 }
 
-                int elGostergeRengi = (oyuncuIndex >= 0 && oyuncuIndex < oyuncuRenkleri.Length)
-                    ? oyuncuRenkleri[oyuncuIndex]
-                    : -1;
+                int aktifGostergeRengi = MasaYoneticisi.Instance != null ? MasaYoneticisi.Instance.okeyRenk : -1;
+                int elGostergeRengi = aktifGostergeRengi;
 
-                var girdi = new Renkli101ElSonuGirdisi
+                var hesapGirdi = new HesapMakinesiGirdi
                 {
                     oyuncuSayisi = 4,
                     bitirenOyuncu = oyuncuIndex,
@@ -731,15 +787,17 @@ public class ElBitmeYoneticisi : MonoBehaviour
                     okeyAtarakBitti = okeyleBittiMi,
                     cifteBitti = ciftleBittiMi,
                     eldenBitti = tur == BitmeTuru.EldenBitme,
-                    atilanOkeyCeza = new int[4],
-                    yandanAcilisCeza = new int[4]
+                    atilanOkeyCeza = (int[])elAtilanOkeyCezalari.Clone(),
+                    yandanAcilisCeza = (int[])elYandanAcilisCezalari.Clone()
                 };
 
-                var renkliSonuc = OyunModuYonetici.Instance.RenkliKatlamasiz101ElSonuHesapla(girdi);
-                if (renkliSonuc != null)
+                Debug.Log($"[HESAP MAKINESI GIRDI] Biten:{oyuncuIndex} | ElGosterge:{hesapGirdi.elGostergeRengi} | OyuncuRenkleri:{string.Join(",", hesapGirdi.oyuncuRenkleri)} | Acti:{string.Join(",", hesapGirdi.oyuncuActiMi)}");
+                Debug.Log($"[GirdiKontrol] biten={hesapGirdi.bitirenOyuncu}, gosterge={hesapGirdi.elGostergeRengi}, renkler={string.Join(",", hesapGirdi.oyuncuRenkleri)}, kalan={string.Join(",", hesapGirdi.kalanTasToplamlari)}");
+                var hesapSonuc = HesapMakinesi.ElHesapla(hesapGirdi);
+                if (hesapSonuc != null)
                 {
-                    netElPuanlari = renkliSonuc.puanDegisimleri;
-                    panelMetni = $"{sebep} | {renkliSonuc.ozet}";
+                    netElPuanlari = hesapSonuc.puanDegisimleri;
+                    panelMetni = $"{sebep} | {hesapSonuc.ozet}";
                 }
             }
             else

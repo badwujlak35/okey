@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 [Serializable]
 public class Renkli101ElSonuGirdisi
@@ -14,7 +13,7 @@ public class Renkli101ElSonuGirdisi
 
     public bool okeyAtarakBitti;
     public bool cifteBitti;
-    public bool eldenBitti;            // kimse acmadan bitis
+    public bool eldenBitti;            // kimse acmadan, tur donmeden bitis
     public int[] atilanOkeyCeza;       // yere okey atip baskasina aldiranlara 101
     public int[] yandanAcilisCeza;     // ilk acilisi soldan tasla yaptiranlara 10x / 20x
 }
@@ -32,9 +31,16 @@ public static class RenkliKatlamasiz101Kurallari
     public const int CiftBaraji = 5;
     public const int NormalBitisBonus = -101;
     public const int RenkliBitisBonus = -202;
+    public const int EldenBitisBonus = -404;
+    public const int EldenRenkliBitisBonus = -808;
     public const int AcamayanCeza = 202;
     public const int OkeyCezasi = 101;
     public const int RenkliOkeyCezasi = 202;
+
+    public static bool EldenBitmeGecerliMi(bool kimseOnceAcmedi, bool tekHamledeBitti, bool islekYapilmadi)
+    {
+        return kimseOnceAcmedi && tekHamledeBitti && islekYapilmadi;
+    }
 
     public static void GostergeIleRenkAta(int gostergeRenk, int[] oyuncuRenkleri, int baslayan22TasOyuncuIdx = -1)
     {
@@ -67,42 +73,48 @@ public static class RenkliKatlamasiz101Kurallari
         int aktifRenk = g.elGostergeRengi;
         if (aktifRenk < 0 && g.bitirenOyuncu >= 0 && g.bitirenOyuncu < n && g.oyuncuRenkleri != null)
             aktifRenk = g.oyuncuRenkleri[g.bitirenOyuncu];
+
         int bitirenRenk = (g.bitirenOyuncu >= 0 && g.bitirenOyuncu < n && g.oyuncuRenkleri != null)
-    ? g.oyuncuRenkleri[g.bitirenOyuncu]
-    : -1;
+            ? g.oyuncuRenkleri[g.bitirenOyuncu]
+            : -1;
 
-        bool bitirenKendiRenginde = aktifRenk >= 0 && bitirenRenk == aktifRenk;
-        int ozelBitisCarpani = 1;
-        if (g.okeyAtarakBitti && g.cifteBitti) ozelBitisCarpani = 8;
-        else if (g.okeyAtarakBitti || g.cifteBitti) ozelBitisCarpani = 4;
+        bool renkAtanmisMi = aktifRenk >= 0;
+        bool desteBitti = g.bitirenOyuncu < 0 || g.bitirenOyuncu >= n;
 
-        int eldenCarpani = g.eldenBitti ? 2 : 1;
+        int bitisCarpani = 1;
+        if (!desteBitti)
+        {
+            if (g.okeyAtarakBitti) bitisCarpani *= 2;
+            if (g.cifteBitti) bitisCarpani *= 2;
+            if (g.eldenBitti) bitisCarpani *= 2;
+        }
 
         for (int i = 0; i < n; i++)
         {
             int oyuncuRenk = (g.oyuncuRenkleri != null && i < g.oyuncuRenkleri.Length) ? g.oyuncuRenkleri[i] : -1;
-            bool kendiRengi = aktifRenk >= 0 && oyuncuRenk == aktifRenk;
+            bool renginSahibi = renkAtanmisMi && oyuncuRenk == aktifRenk;
+            int renkCarpani = renginSahibi ? 2 : 1;
 
-            if (i == g.bitirenOyuncu)
+            if (!desteBitti && i == g.bitirenOyuncu)
             {
-                int bonus = kendiRengi ? RenkliBitisBonus : NormalBitisBonus;
-                sonuc.puanDegisimleri[i] = bonus * ozelBitisCarpani * eldenCarpani;
+                int temelBonus = (renkAtanmisMi && bitirenRenk == aktifRenk)
+                    ? RenkliBitisBonus   // -202
+                    : NormalBitisBonus;  // -101
+
+                sonuc.puanDegisimleri[i] = temelBonus * bitisCarpani;
             }
             else
             {
                 bool actiMi = g.oyuncuActiMi != null && i < g.oyuncuActiMi.Length && g.oyuncuActiMi[i];
-                int tabanPuan = actiMi
+                int temelCeza = actiMi
                     ? ((g.kalanTasToplamlari != null && i < g.kalanTasToplamlari.Length) ? g.kalanTasToplamlari[i] : 0)
-                    : AcamayanCeza;
+                    : AcamayanCeza; // 202
 
-                int renkCarpani = kendiRengi ? 2 : 1;
-                int cezaCarpani = ozelBitisCarpani * eldenCarpani * renkCarpani;
-
-                // Elde okey cezasi yalnizca acmis oyunculara uygulanir.
+                int toplamCarpani = renkCarpani * (desteBitti ? 1 : bitisCarpani);
                 bool okeyVar = actiMi && g.eldeOkeyVar != null && i < g.eldeOkeyVar.Length && g.eldeOkeyVar[i];
-                int okeyPayi = okeyVar ? (kendiRengi ? RenkliOkeyCezasi : OkeyCezasi) : 0;
+                int okeyPayi = okeyVar ? (renginSahibi ? RenkliOkeyCezasi : OkeyCezasi) : 0;
 
-                sonuc.puanDegisimleri[i] = (tabanPuan * cezaCarpani) + okeyPayi;
+                sonuc.puanDegisimleri[i] = (temelCeza * toplamCarpani) + okeyPayi;
             }
 
             if (g.atilanOkeyCeza != null && i < g.atilanOkeyCeza.Length)
@@ -112,7 +124,9 @@ public static class RenkliKatlamasiz101Kurallari
                 sonuc.puanDegisimleri[i] += g.yandanAcilisCeza[i];
         }
 
-        sonuc.ozet = $"Biten:{g.bitirenOyuncu} | Renk:{aktifRenk} | Ozel:{ozelBitisCarpani}x | Elden:{eldenCarpani}x";
+        sonuc.ozet = desteBitti
+            ? $"DesteBitti | Renk:{aktifRenk}"
+            : $"Biten:{g.bitirenOyuncu} | Renk:{aktifRenk} | Elden:{g.eldenBitti} | Carpan:{bitisCarpani}x";
         return sonuc;
     }
 }
