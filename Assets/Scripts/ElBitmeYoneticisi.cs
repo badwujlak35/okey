@@ -241,18 +241,27 @@ public class ElBitmeYoneticisi : MonoBehaviour
     {
         if (DuzOkeyAktifMi()) return;
         if (atilanTas == null || IslemeYoneticisi.Instance == null || SkorPaneli101.Instance == null)
+        {
+            Debug.LogWarning($"[IslekKontrol SKIP] oyuncu={oyuncuIndex} tasNull={atilanTas == null} islemeNull={IslemeYoneticisi.Instance == null} skorNull={SkorPaneli101.Instance == null}");
             return;
+        }
 
-        IslemeYoneticisi.Instance.MasadakiPerleriSenkronizeEt();
+        if (IslemeYoneticisi.Instance != null)
+            IslemeYoneticisi.Instance.SendMessage("MasadakiPerleriSenkronizeEt", UnityEngine.SendMessageOptions.DontRequireReceiver);
 
-        bool seriIslek = IslemeYoneticisi.Instance.UygunGruplariBul(atilanTas, PerTuru.Seri).Count > 0;
-        bool ciftIslek = IslemeYoneticisi.Instance.UygunGruplariBul(atilanTas, PerTuru.Cift).Count > 0;
+        int seriSayi = IslemeYoneticisi.Instance.UygunGruplariBul(atilanTas, PerTuru.Seri).Count;
+        int ciftSayi = IslemeYoneticisi.Instance.UygunGruplariBul(atilanTas, PerTuru.Cift).Count;
+        bool seriIslek = seriSayi > 0;
+        bool ciftIslek = ciftSayi > 0;
+
+        Debug.Log($"[IslekKontrol] oyuncu={oyuncuIndex} tas={atilanTas.name} seri={seriSayi} cift={ciftSayi}");
 
         if (seriIslek || ciftIslek)
         {
             SkorPaneli101.Instance.IslekTasCezasiEkle(oyuncuIndex, 1);
             if (oyuncuIndex >= 0 && oyuncuIndex < 4)
                 elAtilanOkeyCezalari[oyuncuIndex] += RenkliKatlamasiz101Kurallari.OkeyCezasi;
+            Debug.Log($"[ISLEK CEZA] Oyuncu {oyuncuIndex} +{RenkliKatlamasiz101Kurallari.OkeyCezasi} ceza aldi!");
         }
     }
     void TurAcmaTakibiniGuncelle()
@@ -803,9 +812,14 @@ public class ElBitmeYoneticisi : MonoBehaviour
             else
             {
                 var sonuc = Okey101PuanKurallari.Hesapla(
-                    tur, oyuncuIndex, okeyleBittiMi, ciftleBittiMi, elKalanPuanlari);
+                 tur, oyuncuIndex, okeyleBittiMi, ciftleBittiMi, elKalanPuanlari);
 
                 netElPuanlari = sonuc.netPuanlar;
+                if (netElPuanlari != null)
+                {
+                    for (int i = 0; i < netElPuanlari.Length && i < elAtilanOkeyCezalari.Length; i++)
+                        netElPuanlari[i] += elAtilanOkeyCezalari[i];
+                }
                 panelMetni = sonuc.ozet;
             }
 

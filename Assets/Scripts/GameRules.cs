@@ -246,6 +246,19 @@ public class GameRules : MonoBehaviour
                 ? istaKalar[atanOyuncu]
                 : null;
             Tile sonAtilan = SonAtilanTasiBul(alan);
+            if (sonAtilan == null)
+            {
+                foreach (var atma in FindObjectsByType<AtmaAlani>(FindObjectsInactive.Include))
+                {
+                    if (atma != null && atma.transform.childCount > 0)
+                    {
+                        var candidate = atma.transform.GetChild(atma.transform.childCount - 1).GetComponent<Tile>();
+                        if (candidate != null) sonAtilan = candidate;
+                    }
+                }
+            }
+
+            Debug.Log($"[IslekDebug] atan={atanOyuncu} alan={(alan != null ? alan.name : "null")} tas={(sonAtilan != null ? sonAtilan.name : "null")} isleme={(IslemeYoneticisi.Instance != null)} skor={(SkorPaneli101.Instance != null)}");
             ElBitmeYoneticisi.Instance.AtilanTasiKontrolEt(atanOyuncu, sonAtilan);
         }
     }
@@ -314,8 +327,19 @@ public class GameRules : MonoBehaviour
             macTamamlandiMi = OyunModuYonetici.Instance.ElBittiVeMacTamamlandiMi();
 
         string panelMetni = sebep;
-        bool skorTablosuHazir = !string.IsNullOrEmpty(sebep) &&
-            (sebep.Contains("SKOR") || sebep.Contains("Bitiş:"));
+        bool renkliKatlamasizHazir =
+            OyunModuYonetici.Instance != null &&
+            OyunModuYonetici.Instance.RenkliKatlamasiz101Mi() &&
+            eskiYonetici != null &&
+            eskiYonetici.elBittiMi &&
+            eskiYonetici.bitmeTuru != BitmeTuru.DesteBitti &&
+            SkorPaneli101.Instance != null &&
+            SkorPaneli101.Instance.SonElPuanlari != null &&
+            SkorPaneli101.Instance.SonElPuanlari.Length == 4;
+
+        bool skorTablosuHazir = renkliKatlamasizHazir ||
+    (!string.IsNullOrEmpty(sebep) &&
+    (sebep.Contains("SKOR") || sebep.Contains("Bitiş:") || sebep.Contains("Deste bitti")));
 
         if (!skorTablosuHazir && SkorPaneli101.Instance != null)
         {
@@ -338,7 +362,8 @@ public class GameRules : MonoBehaviour
 
         if (ElBittiPaneli.Instance != null)
         {
-            ElBittiPaneli.Instance.Goster(panelMetni);
+            if (!renkliKatlamasizHazir)
+                ElBittiPaneli.Instance.Goster(panelMetni);
         }
         else
         {

@@ -129,4 +129,30 @@ public static class RenkliKatlamasiz101Kurallari
             : $"Biten:{g.bitirenOyuncu} | Renk:{aktifRenk} | Elden:{g.eldenBitti} | Carpan:{bitisCarpani}x";
         return sonuc;
     }
+    public static class RenkliKatlamali101Kurallari
+    {
+        public static int AktifSeriBaraji { get; private set; } = RenkliKatlamasiz101Kurallari.SeriBaraji;
+        public static int AktifCiftBaraji { get; private set; } = RenkliKatlamasiz101Kurallari.CiftBaraji;
+
+        public static void YeniElSifirla()
+        {
+            AktifSeriBaraji = RenkliKatlamasiz101Kurallari.SeriBaraji;
+            AktifCiftBaraji = RenkliKatlamasiz101Kurallari.CiftBaraji;
+        }
+
+        public static bool SeriAcilabilirMi(int acilanPuan) => acilanPuan >= AktifSeriBaraji;
+        public static bool CiftAcilabilirMi(int acilanCiftSayisi) => acilanCiftSayisi >= AktifCiftBaraji;
+
+        public static void SeriAcildiKaydet(int acilanPuan)
+        {
+            if (acilanPuan >= AktifSeriBaraji)
+                AktifSeriBaraji = acilanPuan + 1;
+        }
+
+        public static void CiftAcildiKaydet(int acilanCiftSayisi)
+        {
+            if (acilanCiftSayisi >= AktifCiftBaraji)
+                AktifCiftBaraji = acilanCiftSayisi + 1;
+        }
+    }
 }

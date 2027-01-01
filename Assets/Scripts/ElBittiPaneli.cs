@@ -1295,7 +1295,7 @@ public class ElBittiPaneli : MonoBehaviour
             if (senYazi != null) senYazi.text = senGosterim.ToString();
 
             if (alinanYazi != null) alinanYazi.text = senGosterim.ToString();
-
+            Debug.Log($"[PanelSkorOku] el={sonSenElPuani} toplam0={OturumSkorVeRenkYonetici.ToplamPuanlar[0]} skorYon0={(SkorPaneli101.Instance != null ? SkorPaneli101.Instance.OyuncuToplamPuanlari[0] : -999)}");
             if (toplamYazi != null) toplamYazi.text = toplamSkor.ToString();
 
             if (acilisYazi != null) acilisYazi.text = actiMi ? "VAR" : "YOK";

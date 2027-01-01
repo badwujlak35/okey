@@ -32,7 +32,7 @@ public static class HesapMakinesi
     public const int AcamamaCezasi = 202;
     public const int KendiRengindeBitisPuani = -202;
 
-    static int BitisCarpaniHesapla(HesapMakinesiGirdi girdi)
+    internal static int BitisCarpaniHesapla(HesapMakinesiGirdi girdi)
     {
         int carpani = 1;
         if (girdi.okeyAtarakBitti) carpani *= 2;

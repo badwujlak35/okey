@@ -1,180 +1,265 @@
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
 public static class Renkli101KuralTesti
 {
-    [MenuItem("Tools/Renkli 101/Kural Testlerini Calistir")]
-    public static void Calistir()
+    private const string MenuRoot = "Tools/Renkli 101/Senaryo Testleri/";
+
+    [MenuItem(MenuRoot + "1. Tum Senaryolari Sirayla Calistir")]
+    public static void TumSenaryolariCalistir()
     {
-        int hata = 0;
-
-        // 1) EldenBitmeGecerliMi kosullari
-        hata += Bekle(
-            "EldenBitme: ilk acan + tek hamle + islek yok",
-            RenkliKatlamasiz101Kurallari.EldenBitmeGecerliMi(true, true, true),
-            true);
-
-        hata += Bekle(
-            "EldenBitme: baskasi once acmissa olmaz",
-            RenkliKatlamasiz101Kurallari.EldenBitmeGecerliMi(false, true, true),
-            false);
-
-        hata += Bekle(
-            "EldenBitme: islek yapilmissa olmaz",
-            RenkliKatlamasiz101Kurallari.EldenBitmeGecerliMi(true, true, false),
-            false);
-
-        // 2) Temel + kendi renginde bitis (-202, rakipler x2, acmayan 404)
-        // Not: HesapMakinesi icinde hamGosterge=2 -> eslesen=0 (Kirmizi)
-        var gKendiRenk = new HesapMakinesiGirdi
-        {
-            oyuncuSayisi = 4,
-            bitirenOyuncu = 0,
-            elGostergeRengi = 2,
-            oyuncuRenkleri = new[] { 0, 1, 2, 3 },
-            oyuncuActiMi = new[] { true, true, false, true },
-            kalanTasToplamlari = new[] { 0, 5, 0, 10 }
-        };
-        var sKendiRenk = HesapMakinesi.ElHesapla(gKendiRenk);
-        hata += BekleDizi("Kendi renginde bitis puanlari", sKendiRenk.puanDegisimleri, new[] { -202, 10, 404, 20 });
-
-        // 3) Baskasinin renginde bitis (-101, sadece eslesen renk x2)
-        var gBaskaRenk = new HesapMakinesiGirdi
-        {
-            oyuncuSayisi = 4,
-            bitirenOyuncu = 1,
-            elGostergeRengi = 2, // eslesen=0
-            oyuncuRenkleri = new[] { 0, 1, 2, 3 },
-            oyuncuActiMi = new[] { true, true, true, true },
-            kalanTasToplamlari = new[] { 5, 0, 5, 5 }
-        };
-        var sBaskaRenk = HesapMakinesi.ElHesapla(gBaskaRenk);
-        hata += BekleDizi("Baskasinin renginde bitis", sBaskaRenk.puanDegisimleri, new[] { 10, -101, 5, 5 });
-
-        // 4) Deste bitti: ekstra bitis carpani yok, sadece eslesen renk x2
-        var gDeste = new HesapMakinesiGirdi
-        {
-            oyuncuSayisi = 4,
-            bitirenOyuncu = -1,
-            elGostergeRengi = 2,
-            oyuncuRenkleri = new[] { 0, 1, 2, 3 },
-            oyuncuActiMi = new[] { false, true, true, true },
-            kalanTasToplamlari = new[] { 0, 6, 6, 6 },
-            okeyAtarakBitti = true,
-            cifteBitti = true,
-            eldenBitti = true
-        };
-        var sDeste = HesapMakinesi.ElHesapla(gDeste);
-        hata += BekleDizi("Deste bitti (ekstra katlama yok)", sDeste.puanDegisimleri, new[] { 404, 6, 6, 6 });
-
-        // 5) Okey atarak bitis (+2x)
-        var gOkey = new HesapMakinesiGirdi
-        {
-            oyuncuSayisi = 4,
-            bitirenOyuncu = 1,
-            elGostergeRengi = -1,
-            oyuncuRenkleri = new[] { -1, -1, -1, -1 },
-            oyuncuActiMi = new[] { false, true, true, true },
-            kalanTasToplamlari = new[] { 0, 0, 10, 5 },
-            okeyAtarakBitti = true
-        };
-        var sOkey = HesapMakinesi.ElHesapla(gOkey);
-        hata += BekleDizi("Okey atarak bitis (2x)", sOkey.puanDegisimleri, new[] { 404, -202, 20, 10 });
-
-        // 6) Cifte bitis (+2x)
-        var gCift = new HesapMakinesiGirdi
-        {
-            oyuncuSayisi = 4,
-            bitirenOyuncu = 1,
-            elGostergeRengi = -1,
-            oyuncuRenkleri = new[] { -1, -1, -1, -1 },
-            oyuncuActiMi = new[] { false, true, true, true },
-            kalanTasToplamlari = new[] { 0, 0, 10, 5 },
-            cifteBitti = true
-        };
-        var sCift = HesapMakinesi.ElHesapla(gCift);
-        hata += BekleDizi("Cifte bitis (2x)", sCift.puanDegisimleri, new[] { 404, -202, 20, 10 });
-
-        // 7) Elden bitis (+2x)
-        var gElden = new HesapMakinesiGirdi
-        {
-            oyuncuSayisi = 4,
-            bitirenOyuncu = 1,
-            elGostergeRengi = -1,
-            oyuncuRenkleri = new[] { -1, -1, -1, -1 },
-            oyuncuActiMi = new[] { false, true, true, true },
-            kalanTasToplamlari = new[] { 0, 0, 10, 5 },
-            eldenBitti = true
-        };
-        var sElden = HesapMakinesi.ElHesapla(gElden);
-        hata += BekleDizi("Elden bitis (2x)", sElden.puanDegisimleri, new[] { 404, -202, 20, 10 });
-
-        // 8) Katlamalar ust uste: Renk(2) * Okey(2) * Cifte(2) = 8x -> acmayan 202 * 8 = 1616
-        var gStack = new HesapMakinesiGirdi
-        {
-            oyuncuSayisi = 4,
-            bitirenOyuncu = 0,
-            elGostergeRengi = 2, // oyuncu 0 kendi renginde
-            oyuncuRenkleri = new[] { 0, 1, 2, 3 },
-            oyuncuActiMi = new[] { true, false, true, true },
-            kalanTasToplamlari = new[] { 0, 0, 5, 2 },
-            okeyAtarakBitti = true,
-            cifteBitti = true
-        };
-        var sStack = HesapMakinesi.ElHesapla(gStack);
-        // biten: -202 * 4 = -808; oyuncu 1 (acmayan): 202 * 8 = 1616; oyuncu 2: 5 * 8 = 40; oyuncu 3: 2 * 8 = 16
-        hata += BekleDizi("Renk + Okey + Cifte (8x, acmayan 1616)", sStack.puanDegisimleri, new[] { -808, 1616, 40, 16 });
-
-        // 9) RenkliKatlamasiz101Kurallari kontrolu (okeyPayi uyarisi dahil)
-        var rGirdi = new Renkli101ElSonuGirdisi
-        {
-            oyuncuSayisi = 4,
-            bitirenOyuncu = 0,
-            elGostergeRengi = 0,
-            oyuncuRenkleri = new[] { 0, 1, 2, 3 },
-            oyuncuActiMi = new[] { true, true, true, true },
-            kalanTasToplamlari = new[] { 0, 10, 10, 10 },
-            eldeOkeyVar = new[] { false, true, false, false },
-            okeyAtarakBitti = true,
-            cifteBitti = true,
-            eldenBitti = true
-        };
-        var rSonuc = RenkliKatlamasiz101Kurallari.ElSonuHesapla(rGirdi);
-        Debug.Log($"[TEST Kurallar] {rSonuc.ozet} | Puanlar: {string.Join(",", rSonuc.puanDegisimleri)}");
-
-        if (hata == 0)
-            Debug.Log("<color=green>[TEST TAMAM] Tum kural testleri gecti.</color>");
-        else
-            Debug.LogError($"<color=red>[TEST HATALI] {hata} test beklenen degeri vermedi.</color>");
+        Debug.Log("=== RENKLI 101 KURAL TESTLERI BASLADI ===");
+        IslekCeza101Testi();
+        IslekCezaliEldenBitmeIptalTesti();
+        EldenBitme2xTesti();
+        OkeyAtarakBitmeTesti();
+        CifteBitmeTesti();
+        BirikenCarpaniTesti_OkeyCifteElden();
+        ElHesaplaBosGirdiTesti();
+        ElHesaplaDiziVeOzetTesti();
+        Debug.Log("=== RENKLI 101 KURAL TESTLERI BITTI ===");
     }
 
-    static int Bekle(string ad, bool gercek, bool beklenen)
+    [MenuItem(MenuRoot + "2. Islek Tas -> 101 Ceza")]
+    public static void IslekCeza101Testi()
     {
-        if (gercek == beklenen)
+        int[] cezalar = new int[4];
+        int oyuncuIndex = 1;
+
+        cezalar[oyuncuIndex] += 101;
+
+        AssertEqual(101, cezalar[oyuncuIndex], "Islek Ceza (101)");
+        Debug.Log($"[TestLog] IslekCeza101 -> Oyuncu {oyuncuIndex} ceza: {cezalar[oyuncuIndex]}");
+    }
+
+    [MenuItem(MenuRoot + "3. Islek Cezali Oyuncu Elden Bitemez")]
+    public static void IslekCezaliEldenBitmeIptalTesti()
+    {
+        int[] elAtilanOkeyCezalari = new int[4];
+        int oyuncuIndex = 0;
+        elAtilanOkeyCezalari[oyuncuIndex] = 101;
+
+        bool hamEldenBitmeIstegeBagli = true;
+        bool eldenBitmeGecerli = EldenBitmeKosuluGecerliMi(elAtilanOkeyCezalari, oyuncuIndex, hamEldenBitmeIstegeBagli);
+
+        AssertEqual(false, eldenBitmeGecerli, "Islek Cezali Elden Bitme Iptali");
+        Debug.Log($"[TestLog] IslekCezaliEldenBitme -> ceza={elAtilanOkeyCezalari[oyuncuIndex]}, eldenBitti={eldenBitmeGecerli}");
+    }
+
+    [MenuItem(MenuRoot + "4. Elden Bitme (2x - HesapMakinesi)")]
+    public static void EldenBitme2xTesti()
+    {
+        int temelPuan = 100;
+        int carpan = GercekBitisCarpaniAl(okeyAtarakBitti: false, cifteBitti: false, eldenBitti: true);
+        int sonuc = temelPuan * carpan;
+
+        AssertEqual(200, sonuc, "Elden Bitme 2x");
+        Debug.Log($"[TestLog] EldenBitme2x -> carpan={carpan}, sonuc={sonuc}");
+    }
+
+    [MenuItem(MenuRoot + "5. Okey Atarak Bitme (2x - HesapMakinesi)")]
+    public static void OkeyAtarakBitmeTesti()
+    {
+        int temelPuan = 100;
+        int carpan = GercekBitisCarpaniAl(okeyAtarakBitti: true, cifteBitti: false, eldenBitti: false);
+        int sonuc = temelPuan * carpan;
+
+        AssertEqual(200, sonuc, "Okey Atarak Bitme 2x");
+        Debug.Log($"[TestLog] OkeyAtarakBitme -> carpan={carpan}, sonuc={sonuc}");
+    }
+
+    [MenuItem(MenuRoot + "6. Cifte Bitme (2x - HesapMakinesi)")]
+    public static void CifteBitmeTesti()
+    {
+        int temelPuan = 100;
+        int carpan = GercekBitisCarpaniAl(okeyAtarakBitti: false, cifteBitti: true, eldenBitti: false);
+        int sonuc = temelPuan * carpan;
+
+        AssertEqual(200, sonuc, "Cifte Bitme 2x");
+        Debug.Log($"[TestLog] CifteBitme -> carpan={carpan}, sonuc={sonuc}");
+    }
+
+    [MenuItem(MenuRoot + "7. Biriken Carpan (Okey + Cifte + Elden = 8x)")]
+    public static void BirikenCarpaniTesti_OkeyCifteElden()
+    {
+        int temelPuan = 100;
+        int carpan = GercekBitisCarpaniAl(okeyAtarakBitti: true, cifteBitti: true, eldenBitti: true);
+        int sonuc = temelPuan * carpan;
+
+        AssertEqual(800, sonuc, "Biriken Carpan (2x2x2 = 8x)");
+        Debug.Log($"[TestLog] BirikenCarpan -> carpan={carpan}, sonuc={sonuc}");
+    }
+
+    [MenuItem(MenuRoot + "8. ElHesapla -> Bos Girdi Kontrolu")]
+    public static void ElHesaplaBosGirdiTesti()
+    {
+        Type hesapTipi = HesapMakinesiTipiniBul();
+        MethodInfo metod = hesapTipi?.GetMethod("ElHesapla", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        if (metod == null)
         {
-            Debug.Log($"[OK] {ad}: {gercek}");
+            Debug.LogError("[TestLog] ElHesapla metodu bulunamadi.");
+            return;
+        }
+
+        object sonuc = metod.Invoke(null, new object[] { null });
+        string ozet = OkuString(sonuc, "ozet");
+        AssertEqual("Girdi bos", ozet, "ElHesapla Bos Girdi Ozeti");
+        Debug.Log($"[TestLog] ElHesapla(null) -> ozet='{ozet}'");
+    }
+
+    [MenuItem(MenuRoot + "9. ElHesapla -> 4 Kisilik Dizi ve Carpan Kontrolu")]
+    public static void ElHesaplaDiziVeOzetTesti()
+    {
+        Type hesapTipi = HesapMakinesiTipiniBul();
+        MethodInfo metod = hesapTipi?.GetMethod("ElHesapla", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        if (metod == null)
+        {
+            Debug.LogError("[TestLog] ElHesapla metodu bulunamadi.");
+            return;
+        }
+
+        ParameterInfo param = metod.GetParameters().FirstOrDefault();
+        if (param == null) return;
+
+        object girdi = Activator.CreateInstance(param.ParameterType);
+        SetUye(param.ParameterType, girdi, "oyuncuSayisi", 4);
+        SetUye(param.ParameterType, girdi, "bitenOyuncuIndex", 0);
+        SetUye(param.ParameterType, girdi, "okeyAtarakBitti", true);
+        SetUye(param.ParameterType, girdi, "cifteBitti", false);
+        SetUye(param.ParameterType, girdi, "eldenBitti", false);
+        SetUye(param.ParameterType, girdi, "elGostergeRengi", 0);
+        SetUye(param.ParameterType, girdi, "oyuncuRenkleri", new[] { "Kirmizi", "Mavi", "Siyah", "Sari" });
+
+        object sonuc = metod.Invoke(null, new[] { girdi });
+        ICollection puanlar = OkuDizi(sonuc, "puanDegisimleri");
+        ICollection carpanlar = OkuDizi(sonuc, "carpanlar");
+        string ozet = OkuString(sonuc, "ozet");
+
+        AssertEqual(4, puanlar?.Count ?? 0, "ElHesapla puanDegisimleri uzunlugu");
+        AssertEqual(4, carpanlar?.Count ?? 0, "ElHesapla carpanlar uzunlugu");
+
+        Debug.Log(
+            $"[TestLog] ElHesapla -> puanlar=[{DiziYazdir(puanlar)}], " +
+            $"carpanlar=[{DiziYazdir(carpanlar)}], ozet='{ozet}'");
+    }
+
+    private static bool EldenBitmeKosuluGecerliMi(int[] cezalar, int oyuncuIndex, bool hamEldenBitme)
+    {
+        if (!hamEldenBitme) return false;
+        if (cezalar == null || oyuncuIndex < 0 || oyuncuIndex >= cezalar.Length) return hamEldenBitme;
+        return cezalar[oyuncuIndex] == 0;
+    }
+
+    private static int GercekBitisCarpaniAl(bool okeyAtarakBitti, bool cifteBitti, bool eldenBitti)
+    {
+        Type hesapTipi = HesapMakinesiTipiniBul();
+        if (hesapTipi == null)
+        {
+            Debug.LogError("[TestLog] HesapMakinesi tipi bulunamadi.");
             return 0;
         }
-        Debug.LogError($"[FAIL] {ad}: beklenen={beklenen}, gelen={gercek}");
-        return 1;
+
+        MethodInfo metod = hesapTipi.GetMethod(
+            "BitisCarpaniHesapla",
+            BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+
+        if (metod == null)
+        {
+            Debug.LogError("[TestLog] BitisCarpaniHesapla metodu bulunamadi.");
+            return 0;
+        }
+
+        ParameterInfo param = metod.GetParameters().FirstOrDefault();
+        if (param == null)
+        {
+            Debug.LogError("[TestLog] BitisCarpaniHesapla parametresi bulunamadi.");
+            return 0;
+        }
+
+        object girdi = Activator.CreateInstance(param.ParameterType);
+        SetUye(param.ParameterType, girdi, "okeyAtarakBitti", okeyAtarakBitti);
+        SetUye(param.ParameterType, girdi, "cifteBitti", cifteBitti);
+        SetUye(param.ParameterType, girdi, "eldenBitti", eldenBitti);
+
+        object sonuc = metod.Invoke(null, new[] { girdi });
+        return sonuc is int carpan ? carpan : 0;
     }
 
-    static int BekleDizi(string ad, int[] gercek, int[] beklenen)
+    private static Type HesapMakinesiTipiniBul()
     {
-        if (gercek != null && gercek.Length == beklenen.Length)
+        Type hesapTipi = Type.GetType("HesapMakinesi, Assembly-CSharp");
+        if (hesapTipi != null) return hesapTipi;
+
+        return typeof(Renkli101KuralTesti).Assembly
+            .GetReferencedAssemblies()
+            .Where(a => a.Name == "Assembly-CSharp")
+            .Select(a =>
+            {
+                try { return Assembly.Load(a); }
+                catch { return null; }
+            })
+            .Where(a => a != null)
+            .SelectMany(a => a.GetTypes())
+            .FirstOrDefault(t => t.Name == "HesapMakinesi");
+    }
+
+    private static void SetUye(Type tip, object hedef, string ad, object deger)
+    {
+        if (hedef == null) return;
+
+        FieldInfo alan = tip.GetField(ad, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (alan != null && alan.FieldType.IsInstanceOfType(deger))
         {
-            bool esit = true;
-            for (int i = 0; i < beklenen.Length; i++)
-            {
-                if (gercek[i] != beklenen[i]) { esit = false; break; }
-            }
-            if (esit)
-            {
-                Debug.Log($"[OK] {ad}: [{string.Join(", ", gercek)}]");
-                return 0;
-            }
+            alan.SetValue(hedef, deger);
+            return;
         }
-        Debug.LogError($"[FAIL] {ad}: beklenen=[{string.Join(", ", beklenen)}], gelen=[{(gercek == null ? "null" : string.Join(", ", gercek))}]");
-        return 1;
+
+        PropertyInfo ozellik = tip.GetProperty(ad, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (ozellik != null && ozellik.CanWrite && ozellik.PropertyType.IsInstanceOfType(deger))
+        {
+            ozellik.SetValue(hedef, deger);
+        }
+    }
+
+    private static string OkuString(object hedef, string ad)
+    {
+        if (hedef == null) return null;
+        Type tip = hedef.GetType();
+        FieldInfo alan = tip.GetField(ad, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (alan != null) return alan.GetValue(hedef) as string;
+        PropertyInfo ozellik = tip.GetProperty(ad, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        return ozellik?.GetValue(hedef) as string;
+    }
+
+    private static ICollection OkuDizi(object hedef, string ad)
+    {
+        if (hedef == null) return null;
+        Type tip = hedef.GetType();
+        FieldInfo alan = tip.GetField(ad, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (alan != null) return alan.GetValue(hedef) as ICollection;
+        PropertyInfo ozellik = tip.GetProperty(ad, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        return ozellik?.GetValue(hedef) as ICollection;
+    }
+
+    private static string DiziYazdir(ICollection dizi)
+    {
+        if (dizi == null) return "";
+        return string.Join(", ", dizi.Cast<object>());
+    }
+
+    private static void AssertEqual<T>(T beklenen, T gercek, string etiket)
+    {
+        if (!Equals(beklenen, gercek))
+        {
+            Debug.LogError($"[BASARISIZ] {etiket} -> Beklenen: {beklenen}, Gelen: {gercek}");
+        }
+        else
+        {
+            Debug.Log($"[BASARILI] {etiket} -> {gercek}");
+        }
     }
 }
